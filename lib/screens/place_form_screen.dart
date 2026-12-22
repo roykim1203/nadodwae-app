@@ -1,18 +1,17 @@
-// 화면 3 — 추가/수정 폼: Form + 입력 검증 → json-server POST(새로) / PATCH(수정) → 목록 갱신
+// 화면 3 — 폼: Form + 입력 검증. 다음 단계에서 "내 조건"(PATCH /profile)으로 바꿀 자리라
+// 템플릿의 입력 칸과 검증만 남겨 두고, 저장은 하지 않는다. (공지는 앱에서 만들지 않는다)
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../models/place.dart';
-import '../viewmodels/place_view_model.dart';
 import '../viewmodels/settings_view_model.dart';
 import '../widgets/dark_pattern_demo.dart';
 
-/// StatefulWidget: 입력 중인 글자 · 저장 중 여부처럼 이 화면 안에서 바뀌는 값을 가진다.
-class PlaceFormScreen extends StatefulWidget {
-  const PlaceFormScreen({super.key, this.initial});
+/// 폼의 드롭다운에 쓰는 템플릿 카테고리
+const _categories = ['카페', '식당', '공부', '산책', '기타'];
 
-  /// null이면 새로 추가(POST), 있으면 수정(PATCH)
-  final Place? initial;
+/// StatefulWidget: 입력 중인 글자처럼 이 화면 안에서 바뀌는 값을 가진다.
+class PlaceFormScreen extends StatefulWidget {
+  const PlaceFormScreen({super.key});
 
   @override
   State<PlaceFormScreen> createState() => _PlaceFormScreenState();
@@ -20,14 +19,11 @@ class PlaceFormScreen extends StatefulWidget {
 
 class _PlaceFormScreenState extends State<PlaceFormScreen> {
   final _formKey = GlobalKey<FormState>();
-  late final _title = TextEditingController(text: widget.initial?.title);
-  late final _memo = TextEditingController(text: widget.initial?.memo);
-  late String? _category = widget.initial?.category;
-  late int _rating = widget.initial?.rating ?? 3;
-  bool _saving = false;
+  final _title = TextEditingController();
+  final _memo = TextEditingController();
+  String? _category;
+  int _rating = 3;
   bool _triedSubmit = false; // 한 번 저장을 눌러 본 뒤부터는 입력할 때마다 다시 검사
-
-  bool get _isNew => widget.initial == null;
 
   @override
   void dispose() {
@@ -48,36 +44,13 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
   static String? validateMemo(String? v) =>
       (v ?? '').length > 100 ? '메모는 100자 이하로 적어 주세요.' : null;
 
-  Future<void> _submit() async {
+  void _submit() {
     // 검증 실패면 각 칸 아래에 빨간 안내가 뜨고 여기서 멈춘다
     setState(() => _triedSubmit = true);
     if (!_formKey.currentState!.validate()) return;
-
-    final draft = Place(
-      id: widget.initial?.id ?? '',
-      title: _title.text.trim(),
-      category: _category!,
-      memo: _memo.text.trim(),
-      rating: _rating,
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('입력을 확인했어요. 저장은 다음 단계에서 만들어요.')),
     );
-
-    setState(() => _saving = true);
-    final messenger = ScaffoldMessenger.of(context);
-    final nav = Navigator.of(context);
-    try {
-      // await: 서버가 저장을 끝낼 때까지 기다린다 (그동안 버튼은 '저장 중…')
-      final saved = await context.read<PlaceViewModel>().save(
-        draft,
-        isNew: _isNew,
-      );
-      messenger.showSnackBar(
-        SnackBar(content: Text(_isNew ? '추가했습니다.' : '수정했습니다.')),
-      );
-      nav.pop(saved);
-    } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('저장하지 못했습니다: $e')));
-      if (mounted) setState(() => _saving = false);
-    }
   }
 
   @override
@@ -85,7 +58,7 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
     final showDark = context.watch<SettingsViewModel>().showDarkPattern;
 
     return Scaffold(
-      appBar: AppBar(title: Text(_isNew ? '장소 추가' : '장소 수정')),
+      appBar: AppBar(title: const Text('폼 (내 조건으로 바꿀 자리)')),
       body: Form(
         key: _formKey,
         autovalidateMode: _triedSubmit
@@ -114,7 +87,7 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
                 border: OutlineInputBorder(),
               ),
               items: [
-                for (final c in placeCategories)
+                for (final c in _categories)
                   DropdownMenuItem(value: c, child: Text(c)),
               ],
               onChanged: (v) => setState(() => _category = v),
@@ -140,21 +113,16 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
               maxLines: 3,
               validator: validateMemo,
             ),
-            if (_isNew && showDark) ...[
+            if (showDark) ...[
               const SizedBox(height: 24),
               const DarkPatternDemo(),
             ],
             const SizedBox(height: 24),
             FilledButton.icon(
               key: const Key('btn-save'),
-              onPressed: _saving ? null : _submit,
-              icon: _saving
-                  ? const SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.save),
-              label: Text(_saving ? '저장 중…' : '저장'),
+              onPressed: _submit,
+              icon: const Icon(Icons.save),
+              label: const Text('저장'),
             ),
           ],
         ),

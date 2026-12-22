@@ -13,3 +13,4 @@
 | 12/22 | 앱 테마 적용 (lib/theme.dart, Paperlogy 글꼴) | analyze ✓ test ✓ (13개 = 기존 8 + 테마 5) build web ✓ | 도메인 이름 바꾸기 (Place → Notice) |
 | 12/22 | 수집 방식 변경 (RSS 자동 접속 → 브라우저로 저장한 목록 페이지) | analyze ✓ test ✓ (13개) build web ✓ | 수집 스크립트 만들기 (server/collect.js) |
 | 12/22 | 수집 스크립트 추가 (server/collect.js, 저장한 목록 페이지에서 새 공지만 넣기) | analyze ✓ test ✓ (13개) build web ✓ · 견본 3줄 · 원본 34줄 dry-run ✓ | Place → Notice, 공지 목록 화면 |
+| 12/22 | 장소 데이터를 공지로 바꾸기 (Place → Notice, 앱은 읽기만) | analyze ✓ test ✓ (16개) build web ✓ | 공지 목록 화면 |

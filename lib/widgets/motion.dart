@@ -22,12 +22,3 @@ Route<T> motionRoute<T>(BuildContext context, Widget page) {
         FadeTransition(opacity: animation, child: child),
   );
 }
-
-/// 카테고리 → 아이콘 (목록·상세의 Hero 아이콘)
-IconData categoryIcon(String category) => switch (category) {
-  '카페' => Icons.local_cafe,
-  '식당' => Icons.restaurant,
-  '공부' => Icons.menu_book,
-  '산책' => Icons.park,
-  _ => Icons.place,
-};

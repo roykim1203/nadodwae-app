@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../main.dart';
 import '../screens/place_form_screen.dart';
-import '../viewmodels/place_view_model.dart';
+import '../viewmodels/notice_view_model.dart';
 import '../viewmodels/settings_view_model.dart';
 import 'motion.dart';
 
@@ -13,7 +13,7 @@ class AppDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vm = context.watch<PlaceViewModel>();
+    final vm = context.watch<NoticeViewModel>();
     final settings = context.watch<SettingsViewModel>();
     final nav = Navigator.of(context);
 
@@ -39,7 +39,7 @@ class AppDrawer extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.edit_note),
-            title: const Text('3 추가 폼'),
+            title: const Text('3 폼 (내 조건으로 바꿀 자리)'),
             onTap: () {
               nav.pop();
               nav.push(motionRoute(context, const PlaceFormScreen()));
@@ -82,7 +82,7 @@ class AppDrawer extends StatelessWidget {
           ),
           SwitchListTile(
             title: const Text('다크패턴 예시 보기'),
-            subtitle: const Text('추가 폼에 나쁜 예 · 정직한 예를 나란히 표시'),
+            subtitle: const Text('폼에 나쁜 예 · 정직한 예를 나란히 표시'),
             value: settings.showDarkPattern,
             onChanged: settings.setShowDarkPattern,
           ),

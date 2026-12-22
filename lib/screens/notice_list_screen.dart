@@ -3,27 +3,26 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../config.dart';
-import '../models/place.dart';
-import '../viewmodels/place_view_model.dart';
+import '../models/notice.dart';
+import '../viewmodels/notice_view_model.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/motion.dart';
 import '../widgets/state_views.dart';
-import 'place_detail_screen.dart';
-import 'place_form_screen.dart';
+import 'notice_detail_screen.dart';
 
-/// StatelessWidget: 이 화면은 상태를 직접 갖지 않는다. 상태는 PlaceViewModel(Provider)에 있다.
-class PlaceListScreen extends StatelessWidget {
-  const PlaceListScreen({super.key});
+/// StatelessWidget: 이 화면은 상태를 직접 갖지 않는다. 상태는 NoticeViewModel(Provider)에 있다.
+class NoticeListScreen extends StatelessWidget {
+  const NoticeListScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     // watch: ViewModel이 notifyListeners()하면 이 화면이 다시 그려진다
-    final vm = context.watch<PlaceViewModel>();
+    final vm = context.watch<NoticeViewModel>();
 
     return Scaffold(
       appBar: AppBar(
         // 데모 사이트(서버 없음)에서는 제목에 표시해 json-server 버전과 헷갈리지 않게 한다
-        title: Text(demoMode ? '같이가자 · 데모' : '같이가자'),
+        title: Text(demoMode ? '나도돼 · 데모' : '나도돼'),
         actions: [
           // 즐겨찾기 수 — 상세 화면에서 바꿔도 여기 숫자가 같이 바뀐다 (Provider 공유)
           Padding(
@@ -41,8 +40,8 @@ class PlaceListScreen extends StatelessWidget {
         ],
       ),
       drawer: const AppDrawer(),
-      body: FutureBuilder<List<Place>>(
-        future: vm.placesFuture,
+      body: FutureBuilder<List<Notice>>(
+        future: vm.noticesFuture,
         builder: (context, snapshot) {
           // ① 로딩
           if (snapshot.connectionState != ConnectionState.done) {
@@ -52,58 +51,50 @@ class PlaceListScreen extends StatelessWidget {
           if (snapshot.hasError) {
             return ErrorView(message: '${snapshot.error}', onRetry: vm.load);
           }
-          final places = snapshot.data ?? const <Place>[];
+          final notices = snapshot.data ?? const <Notice>[];
           // ③ 빈
-          if (places.isEmpty) return const EmptyView();
+          if (notices.isEmpty) return const EmptyView();
           // ④ 데이터
           return RefreshIndicator(
             onRefresh: () async => vm.load(),
             child: ListView.builder(
-              padding: const EdgeInsets.only(bottom: 88),
-              itemCount: places.length,
-              itemBuilder: (context, i) => PlaceTile(places[i]),
+              itemCount: notices.length,
+              itemBuilder: (context, i) => NoticeTile(notices[i]),
             ),
           );
         },
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.of(
-          context,
-        ).push(motionRoute(context, const PlaceFormScreen())),
-        icon: const Icon(Icons.add),
-        label: const Text('추가'),
       ),
     );
   }
 }
 
-/// 장소 한 줄. 하트는 ViewModel의 즐겨찾기 상태를 읽는다.
-class PlaceTile extends StatelessWidget {
-  const PlaceTile(this.place, {super.key});
+/// 공지 한 줄. 하트는 ViewModel의 즐겨찾기 상태를 읽는다.
+class NoticeTile extends StatelessWidget {
+  const NoticeTile(this.notice, {super.key});
 
-  final Place place;
+  final Notice notice;
 
   @override
   Widget build(BuildContext context) {
-    final vm = context.watch<PlaceViewModel>();
-    final fav = vm.isFavorite(place.id);
+    final vm = context.watch<NoticeViewModel>();
+    final fav = vm.isFavorite(notice.id);
     return ListTile(
       // Hero: 목록의 아이콘이 상세 화면 위쪽 큰 아이콘으로 이어진다
       leading: Hero(
-        tag: 'place-icon-${place.id}',
-        child: CircleAvatar(child: Icon(categoryIcon(place.category))),
+        tag: 'notice-icon-${notice.id}',
+        child: const CircleAvatar(child: Icon(Icons.article_outlined)),
       ),
-      title: Text(place.title),
-      subtitle: Text('${place.category} · ${'★' * place.rating}'),
+      title: Text(notice.title),
+      subtitle: Text('${notice.category} · ${notice.date}'),
       trailing: IconButton(
         tooltip: fav ? '즐겨찾기 해제' : '즐겨찾기',
         icon: Icon(fav ? Icons.favorite : Icons.favorite_border),
         color: fav ? Colors.pink : null,
-        onPressed: () => vm.toggleFavorite(place.id),
+        onPressed: () => vm.toggleFavorite(notice.id),
       ),
       onTap: () => Navigator.of(
         context,
-      ).push(motionRoute(context, PlaceDetailScreen(place: place))),
+      ).push(motionRoute(context, NoticeDetailScreen(notice: notice))),
     );
   }
 }

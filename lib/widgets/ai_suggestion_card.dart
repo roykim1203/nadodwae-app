@@ -3,16 +3,16 @@
 import 'package:flutter/material.dart';
 
 import '../config.dart';
-import '../models/place.dart';
+import '../models/notice.dart';
 
 class AiSuggestionCard extends StatefulWidget {
   const AiSuggestionCard({
     super.key,
-    required this.place,
+    required this.notice,
     this.delay = aiMockDelay,
   });
 
-  final Place place;
+  final Notice notice;
   final Duration delay;
 
   @override
@@ -32,7 +32,7 @@ class _AiSuggestionCardState extends State<AiSuggestionCard> {
 
   Future<String> _fakeAi() async {
     await Future<void>.delayed(widget.delay); // 진짜 AI처럼 기다리는 척
-    return _presets[widget.place.category] ?? '이 장소에서 하고 싶은 일을 메모에 적어 두세요.';
+    return _presets[widget.notice.category] ?? '이 장소에서 하고 싶은 일을 메모에 적어 두세요.';
   }
 
   @override
