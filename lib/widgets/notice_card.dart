@@ -1,26 +1,41 @@
 // 공지 카드 — 목록에서 공지 한 건을 보여 준다. (모양 기준: docs/design.md 5절 "공지 카드")
-// 판정 배지 · 판정 이유 · 마감 D-day는 다음 단계에서 이 카드에 붙인다.
 import 'package:flutter/material.dart';
 
+import '../logic/judge.dart';
 import '../models/notice.dart';
 import '../theme.dart';
+import 'verdict_pill.dart';
 
 class NoticeCard extends StatelessWidget {
-  const NoticeCard(this.notice, {super.key, required this.onTap});
+  const NoticeCard(
+    this.notice, {
+    super.key,
+    required this.judgement,
+    this.dDay,
+    required this.onTap,
+  });
 
   final Notice notice;
+  final Judgement judgement;
+  final DDay? dDay; // 신청 기간이 원문에 없으면 null
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    // 카드 전체가 버튼 하나다. 화면 낭독기는 제목부터 한 번에 읽는다
+    // 마감된 공지는 배지가 이미 '마감'이라 D-day 자리를 비운다
+    final due = judgement.verdict == Verdict.closed ? null : dDay;
+
+    // 카드 전체가 버튼 하나다. 화면 낭독기는 제목, 판정 순서로 한 번에 읽는다
     return Semantics(
       button: true,
       label: [
         notice.titleOrPlaceholder,
+        judgement.verdict.label,
+        judgement.reason,
+        due?.text ?? '',
         notice.category,
         notice.majors,
-        notice.date,
+        notice.dateText,
       ].where((s) => s.isNotEmpty).join(', '),
       onTap: onTap,
       excludeSemantics: true,
@@ -38,21 +53,30 @@ class NoticeCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 1줄: 분류 · 전공 알약 (글자를 키우면 다음 줄로 넘어간다)
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                // 1줄: 분류 · 전공 알약(글자를 키우면 다음 줄로 넘어간다) · 오른쪽에 판정 배지
+                Row(
                   children: [
-                    Text(
-                      notice.category,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.slate,
+                    Expanded(
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            notice.category,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.slate,
+                            ),
+                          ),
+                          if (notice.majors.isNotEmpty)
+                            _MajorPill(notice.majors),
+                        ],
                       ),
                     ),
-                    if (notice.majors.isNotEmpty) _MajorPill(notice.majors),
+                    const SizedBox(width: 8),
+                    VerdictPill(judgement.verdict),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -66,19 +90,45 @@ class NoticeCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                const SizedBox(height: 6),
+                // 3줄: 판정 이유 (1줄)
+                Text(
+                  judgement.reason,
+                  style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 const SizedBox(height: 10),
-                // 4줄: 날짜 · 화살표 (3줄 판정 이유는 다음 단계)
+                // 4줄: 날짜 · 마감 D-day · 화살표
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        notice.date,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: AppColors.muted,
-                        ),
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: 8,
+                        children: [
+                          Text(
+                            notice.dateText,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              color: AppColors.muted,
+                            ),
+                          ),
+                          if (due != null)
+                            Text(
+                              due.text,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                                color: due.urgent
+                                    ? AppColors.checkText
+                                    : AppColors.navy,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
+                    const SizedBox(width: 8),
                     const Icon(
                       Icons.arrow_forward,
                       size: 18,

@@ -21,6 +21,31 @@ abstract final class AppColors {
   static const unreadLine = Color(0xFFBEDBFF);
   static const sheetHandle = Color(0xFFC9CAD3); // 바텀 시트 손잡이 · 점선 카드 테두리
   static const switchOff = Color(0xFF8B8C94);
+
+  // 판정 배지 (docs/design.md 4절). 어느 판정에 쓰는지는 widgets/verdict_pill.dart가 정한다
+  static const okBg = Color(0xFFDBEAFE); // 지원 가능
+  static const okText = Color(0xFF1D4ED8);
+  static const checkBg = Color(0xFFFEF3C7); // 확인 필요
+  static const checkText = Color(0xFF92400E); // 확인 필요 글자 · 마감 7일 이내 D-day
+  static const endedText = Color(0xFF5E5F64); // 마감 · 조건 미정리 글자
+  static const rawLine = Color(0xFFB0B1B7); // 조건 미정리 테두리
+  static const otherBg = Color(0xFFEEF0F6); // 다른 전공
+
+  /// 남색 띠에 겹친 흰 카드의 그림자
+  static const cardShadow = [
+    BoxShadow(
+      color: Color(0x1A000000),
+      offset: Offset(0, 10),
+      blurRadius: 15,
+      spreadRadius: -3,
+    ),
+    BoxShadow(
+      color: Color(0x1A000000),
+      offset: Offset(0, 4),
+      blurRadius: 6,
+      spreadRadius: -4,
+    ),
+  ];
 }
 
 const _font = 'Paperlogy';

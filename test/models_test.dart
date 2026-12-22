@@ -49,6 +49,22 @@ void main() {
     expect(() => Profile.fromJson([]), throwsFormatException);
   });
 
+  test('Profile 요약: 비운 칸이 있으면 몇 개인지 알려 준다', () {
+    const full = Profile(
+      major: '국제통상',
+      semesters: 4,
+      gpa: 3.2,
+      credits: 18,
+      toefl: 90,
+      korean: true,
+    );
+    expect(full.summary, '4학기 이수 · 평점 3.2 · TOEFL 90');
+    const part = Profile(major: '', semesters: 4, gpa: 3, korean: false);
+    expect(part.summary, '4학기 이수 · 평점 3.0 · 비운 칸 2개');
+    const none = Profile(major: '국제통상');
+    expect(none.summary, '아직 적은 조건이 없어요 · 비운 칸 5개');
+  });
+
   test('Major: 이름이 없으면 뺀다', () {
     expect(Major.fromJson({'id': 1, 'name': '국제통상'})!.name, '국제통상');
     expect(Major.fromJson({'id': 1}), isNull);

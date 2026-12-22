@@ -14,13 +14,15 @@ class FakeNoticeRepository implements NoticeRepository {
     this.conditions = const [],
     this.profile = demoProfile,
     this.fail = false,
+    this.failProfile = false,
   }) : notices = [...?seed];
 
   final List<Notice> notices;
   final List<Detail> details;
   final List<Condition> conditions;
   final Profile profile;
-  final bool fail; // true면 GET이 실패한다 (오류 상태 테스트)
+  final bool fail; // true면 GET이 모두 실패한다 (오류 상태 테스트)
+  final bool failProfile; // true면 내 조건만 실패한다
 
   Future<T> _reply<T>(T value) async {
     if (fail) throw Exception('가짜 서버 오류');
@@ -40,7 +42,10 @@ class FakeNoticeRepository implements NoticeRepository {
   Future<List<Major>> fetchMajors() => _reply(demoMajors);
 
   @override
-  Future<Profile> fetchProfile() => _reply(profile);
+  Future<Profile> fetchProfile() {
+    if (failProfile) return Future.error(Exception('가짜 내 조건 오류'));
+    return _reply(profile);
+  }
 }
 
 /// 테스트용으로 지어낸 공지

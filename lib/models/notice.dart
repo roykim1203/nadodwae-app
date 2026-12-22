@@ -23,6 +23,9 @@ class Notice {
   /// 화면에 보일 제목. 제목을 읽지 못한 공지도 빈 카드로 보이지 않게 한다
   String get titleOrPlaceholder => title.isEmpty ? '(제목 없음)' : title;
 
+  /// 화면에 보일 날짜 (2026-12-15 → 2026.12.15)
+  String get dateText => date.replaceAll('-', '.');
+
   /// 서버 JSON(Map) → Notice. 글자 칸은 없거나 형식이 틀리면 ""로 둔다 (앱을 멈추지 않게).
   /// 번호가 없으면 어떤 공지인지 알 수 없으므로 null을 돌려주고 목록에서 뺀다.
   static Notice? fromJson(Object? json) {

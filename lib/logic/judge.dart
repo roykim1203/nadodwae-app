@@ -209,12 +209,6 @@ DDay? dDayOf(Detail? detail, DateTime today) {
   return DDay(parts.join(' · '), urgent: toEnd != null && toEnd <= 7);
 }
 
-/// 평점은 3.0처럼 소수 첫째 자리까지는 늘 보여 준다 (3 → 3.0, 3.25 → 3.25)
-String gpaText(num gpa) {
-  final text = gpa.toStringAsFixed(2);
-  return text.endsWith('0') ? text.substring(0, text.length - 1) : text;
-}
-
 String _number(num n) => n % 1 == 0 ? '${n.toInt()}' : '$n';
 
 String _majorText(Profile p) => p.major.isEmpty ? '전공 배정 전' : '내 전공 ${p.major}';

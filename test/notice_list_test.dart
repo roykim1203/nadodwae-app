@@ -1,8 +1,12 @@
-// 목록 화면 테스트 — 4상태 · 최신순 · 분류 칩 · 채용 숨김. 가짜 Repository를 넣어 서버 없이 돈다.
+// 목록 화면 테스트 — 4상태 · 최신순 · 분류 칩 · 판정 배지 · 숨기기. 가짜 Repository를 넣어 서버 없이 돈다.
+import 'package:final_starter/data/memory_notice_repository.dart';
+import 'package:final_starter/logic/judge.dart';
 import 'package:final_starter/main.dart';
 import 'package:final_starter/models/notice.dart';
+import 'package:final_starter/models/profile.dart';
 import 'package:final_starter/viewmodels/notice_view_model.dart';
 import 'package:final_starter/widgets/notice_card.dart';
+import 'package:final_starter/widgets/verdict_pill.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,6 +24,40 @@ const _mixed = [
     majors: '바이오생활공학',
   ),
 ];
+
+/// 카드가 모두 한 화면에 들어오게 화면을 길게 편다 (화면 밖 카드는 찾을 수 없다)
+void _longScreen(WidgetTester tester, {double width = 390}) {
+  tester.view.physicalSize = Size(width, 3000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
+/// 시드와 같은 공지 6건 · 조건으로 12월 21일의 목록을 연다
+Future<void> _pumpSeed(
+  WidgetTester tester, {
+  Profile profile = demoProfile,
+  double width = 390,
+}) async {
+  _longScreen(tester, width: width);
+  await tester.pumpWidget(
+    AppRoot(
+      repository: FakeNoticeRepository(
+        seed: demoNotices,
+        details: demoDetails,
+        conditions: demoConditions,
+        profile: profile,
+      ),
+      today: DateTime(2026, 12, 21),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// 카드 한 장(공지 번호)에 이 글자가 보이는지
+Finder _inCard(int id, String text) => find.descendant(
+  of: find.byWidgetPredicate((w) => w is NoticeCard && w.notice.id == id),
+  matching: find.text(text),
+);
 
 Finder _chip(String label) => find.widgetWithText(ChoiceChip, label);
 
@@ -74,7 +112,7 @@ void main() {
 
     await tester.tap(_chip('취업'));
     await tester.pumpAndSettle();
-    expect(find.text('취업 공지가 없어요.'), findsOneWidget);
+    expect(find.text('지금 볼 수 있는 취업 공지가 없어요.'), findsOneWidget);
 
     await tester.tap(_chip('전체'));
     await tester.pumpAndSettle();
@@ -82,6 +120,7 @@ void main() {
   });
 
   testWidgets('교원 채용 공고: 처음엔 숨기고, 보기를 누르면 날짜순 자리에 보인다', (tester) async {
+    _longScreen(tester);
     await tester.pumpWidget(
       AppRoot(repository: FakeNoticeRepository(seed: _mixed)),
     );
@@ -93,15 +132,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(_titles(tester), ['견본 채용', '견본 전공 실험', '견본 장학']);
 
-    // 카드가 늘어 버튼이 화면 아래로 밀렸으므로 스크롤한 뒤 누른다
-    await tester.scrollUntilVisible(find.text('숨기기'), 100);
-    await tester.pumpAndSettle();
     await tester.tap(find.text('숨기기'));
     await tester.pumpAndSettle();
     expect(find.text('견본 채용'), findsNothing);
   });
 
-  testWidgets('카드: 전공 알약이 보이고, 화면 낭독기는 제목부터 읽는다', (tester) async {
+  testWidgets('카드: 전공 알약이 보이고, 화면 낭독기는 제목, 판정 순서로 읽는다', (tester) async {
     await tester.pumpWidget(
       AppRoot(repository: FakeNoticeRepository(seed: _mixed)),
     );
@@ -109,7 +145,9 @@ void main() {
 
     expect(find.text('바이오생활공학'), findsOneWidget);
     expect(
-      find.bySemanticsLabel('견본 전공 실험, 학사, 바이오생활공학, 2026-12-15'),
+      find.bySemanticsLabel(
+        '견본 전공 실험, 다른 전공, 바이오생활공학 공지, 학사, 바이오생활공학, 2026.12.15',
+      ),
       findsOneWidget,
     );
   });
@@ -126,6 +164,77 @@ void main() {
     );
     await tester.pumpAndSettle(); // 넘치면 여기서 오류가 나 실패한다
     expect(_titles(tester), ['견본 전공 실험', '견본 장학']);
+
+    // 판정 배지 · D-day · 내 조건 카드가 모두 있는 화면도 같다
+    await tester.pumpWidget(const SizedBox());
+    await _pumpSeed(tester, width: 360);
+    expect(find.byType(VerdictPill), findsWidgets);
+  });
+
+  testWidgets('판정 배지: 카드마다 판정 · 이유 · 마감 D-day가 보인다', (tester) async {
+    await _pumpSeed(tester);
+
+    expect(_inCard(2264, '지원 가능'), findsOneWidget);
+    expect(_inCard(2264, '학기·평점·TOEFL 충족'), findsOneWidget);
+    expect(_inCard(2264, '12/28 시작 · D-14'), findsOneWidget);
+    expect(_inCard(2261, '내일 시작 · D-7'), findsOneWidget);
+    expect(_inCard(2250, '확인 필요'), findsOneWidget);
+    expect(_inCard(2265, '누구나'), findsOneWidget);
+    // 마감 배지가 있으면 D-day 자리에 "마감"을 또 쓰지 않는다
+    expect(_inCard(2253, '마감'), findsOneWidget);
+    expect(find.text('6건 · 지원 가능 3 · 확인 필요 1'), findsOneWidget);
+  });
+
+  testWidgets('안 되는 공지 숨기기: 켜면 빠지고, 맨 아래 보기를 누르면 돌아온다', (tester) async {
+    // 전공 배정 전: 2258 · 2261은 미해당, 2253은 마감
+    await _pumpSeed(
+      tester,
+      profile: const Profile(major: '', semesters: 4, gpa: 3.2, korean: true),
+    );
+    List<int> ids() => [
+      for (final c in tester.widgetList<NoticeCard>(find.byType(NoticeCard)))
+        c.notice.id,
+    ];
+    expect(ids(), [2265, 2264, 2261, 2258, 2253, 2250]);
+    expect(find.textContaining('안 되는 공지 3건'), findsNothing);
+
+    await tester.tap(find.text('안 되는 공지 숨기기'));
+    await tester.pumpAndSettle();
+    expect(ids(), [2265, 2264, 2250]); // 누구나 · 확인 필요는 남는다
+    expect(find.text('안 되는 공지 3건은 숨겼어요'), findsOneWidget);
+
+    await tester.tap(find.text('보기'));
+    await tester.pumpAndSettle();
+    expect(ids(), hasLength(6));
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+  });
+
+  testWidgets('내 조건 카드: 어떤 조건으로 판정했는지 보인다', (tester) async {
+    await _pumpSeed(tester);
+    expect(find.text('내 조건 · 응용정보공학'), findsOneWidget);
+    expect(find.text('4학기 이수 · 평점 3.2 · TOEFL 90'), findsOneWidget);
+    // 겹친 카드의 버튼은 가려지지 않고 눌린다
+    expect(find.text('수정 →').hitTestable(), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await _pumpSeed(tester, profile: const Profile(major: '', semesters: 4));
+    expect(find.text('내 조건 · 전공 배정 전'), findsOneWidget);
+    expect(find.text('4학기 이수 · 비운 칸 4개'), findsOneWidget);
+  });
+
+  testWidgets('배지는 판정 7종 모두 글자로 구분된다', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Column(
+          children: [for (final v in Verdict.values) VerdictPill(v)],
+        ),
+      ),
+    );
+    for (final label in [
+      '지원 가능', '확인 필요', '미해당', '누구나', '마감', '조건 미정리', '다른 전공', //
+    ]) {
+      expect(find.text(label), findsOneWidget);
+    }
   });
 
   testWidgets('빈 상태: 서버가 빈 배열을 주면 안내가 보인다', (tester) async {
@@ -142,6 +251,21 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('정보를 불러오지 못했습니다.'), findsOneWidget);
+    expect(find.text('다시 시도'), findsOneWidget);
+  });
+
+  testWidgets('오류 상태: 내 조건만 실패해도 판정 없이 목록을 보여 주지 않는다', (tester) async {
+    await tester.pumpWidget(
+      AppRoot(
+        repository: FakeNoticeRepository(
+          seed: sampleNotices,
+          failProfile: true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NoticeCard), findsNothing);
     expect(find.text('다시 시도'), findsOneWidget);
   });
 

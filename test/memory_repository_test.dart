@@ -29,6 +29,6 @@ void main() {
     await tester.pumpWidget(AppRoot(repository: MemoryNoticeRepository()));
     await tester.pumpAndSettle();
 
-    expect(find.text('2027학년도 1학기 AI융합심화전공 신청 안내'), findsOneWidget);
+    expect(find.textContaining('라엘코리아 인턴채용공고'), findsOneWidget);
   });
 }

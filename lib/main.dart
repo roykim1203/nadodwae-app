@@ -1,7 +1,7 @@
 // 앱 시작점 — Provider로 상태를 앱 맨 위에 한 번 올려 두고, 화면들이 같이 쓴다.
 //
 // 화면 5개 (요구: 5개 이어짐, 3개 이상 실제 동작)
-//   1 목록   NoticeListScreen   — GET + FutureBuilder 4상태          (동작)
+//   1 목록   NoticeListScreen   — GET + FutureBuilder 4상태 + 판정 배지 (동작)
 //   2 상세   NoticeDetailScreen — Provider 공유 즐겨찾기 + Hero 전환 (동작)
 //   3 폼     PlaceFormScreen    — Form 검증. "내 조건"으로 바꿀 자리 (검증만)
 //   4·5      TodoScreen         — 내 앱의 화면으로 바꿀 자리         (TODO)
@@ -15,6 +15,7 @@ import 'screens/notice_list_screen.dart';
 import 'screens/todo_screen.dart';
 import 'theme.dart';
 import 'viewmodels/notice_view_model.dart';
+import 'viewmodels/profile_view_model.dart';
 import 'viewmodels/settings_view_model.dart';
 
 void main() {
@@ -28,18 +29,29 @@ void main() {
 
 /// Provider를 앱 위에 올린다. 테스트에서는 repository에 가짜를 넣는다.
 class AppRoot extends StatelessWidget {
-  const AppRoot({super.key, required this.repository, this.demoState});
+  const AppRoot({
+    super.key,
+    required this.repository,
+    this.demoState,
+    this.today,
+  });
 
   final NoticeRepository repository;
   final DemoState? demoState;
+  final DateTime? today; // 테스트에서만 고정한다
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (_) => NoticeViewModel(repository, demoState: demoState),
+          create: (_) => NoticeViewModel(
+            repository,
+            demoState: demoState,
+            fixedToday: today,
+          ),
         ),
+        ChangeNotifierProvider(create: (_) => ProfileViewModel(repository)),
         ChangeNotifierProvider(create: (_) => SettingsViewModel()),
       ],
       child: const FinalStarterApp(),
