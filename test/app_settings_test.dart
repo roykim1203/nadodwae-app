@@ -1,5 +1,5 @@
-// 내 조건 화면 아래쪽 테스트 — 다크패턴 예시(1개)와 앱 설정 시트.
-import 'package:final_starter/screens/profile_form_screen.dart';
+// 다크패턴 예시(내 조건 화면, 1개)와 설정 탭 테스트.
+import 'package:final_starter/screens/notice_list_screen.dart';
 import 'package:final_starter/widgets/dark_pattern_demo.dart';
 import 'package:final_starter/widgets/state_views.dart';
 import 'package:flutter/material.dart';
@@ -13,12 +13,6 @@ const _bad = '제휴 장학재단에 내 조건(학기·평점·어학) 제공�
 
 bool? _checked(WidgetTester tester) =>
     tester.widget<Checkbox>(find.byType(Checkbox)).value;
-
-Future<void> _openSettings(WidgetTester tester) async {
-  await openProfileForm(tester);
-  await tester.tap(find.text('앱 설정 · 시연 도구'));
-  await tester.pumpAndSettle();
-}
 
 void main() {
   testWidgets('다크패턴 예시: 처음엔 미리 체크, 정직한 버전은 체크 해제', (tester) async {
@@ -57,11 +51,13 @@ void main() {
     expect(find.text('다시 판정했어요 · 바뀐 공지는 없어요'), findsOneWidget);
   });
 
-  testWidgets('앱 설정: 서랍 메뉴는 없고, 시트에 출처 두 줄이 보인다', (tester) async {
+  testWidgets('설정 탭: 알림 설정 · 움직임 줄이기 · 출처가 한 화면에 있다', (tester) async {
     await pumpSeedApp(tester);
-    expect(find.byTooltip('메뉴'), findsNothing);
-    await _openSettings(tester);
+    await openTab(tester, '설정');
 
+    for (final title in ['안 되는 공지는 알리지 않기', '교원 채용 공고 숨기기', '움직임 줄이기']) {
+      expect(find.widgetWithText(SwitchListTile, title), findsOneWidget);
+    }
     expect(
       find.text(
         '학생 개인 프로젝트 · 학교 공식 앱이 아니에요\n'
@@ -69,54 +65,42 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tester.tap(find.text('완료'));
-    await tester.pumpAndSettle();
-    expect(find.text('시연 도구 · 발표용'), findsNothing);
-    expect(find.byType(ProfileFormScreen), findsOneWidget);
+    await openProfileForm(tester);
+    expect(find.textContaining('앱 설정'), findsNothing); // 내 조건에는 더 이상 없다
   });
 
-  testWidgets('앱 설정: 움직임 줄이기를 켜 두면 시트도 움직임 없이 열리고 닫힌다', (tester) async {
-    await pumpSeedApp(tester);
-    await _openSettings(tester);
-    await tester.tap(find.text('움직임 줄이기'));
+  testWidgets('공지 다시 불러오기: 몇 건인지 알리고, 실패하면 실패했다고 알린다', (tester) async {
+    final repository = await pumpSeedApp(tester);
+    await openTab(tester, '설정');
+    await tester.tap(find.text('공지 다시 불러오기'));
     await tester.pumpAndSettle();
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
-    // 방금 켰어도 시트가 움직임 없이 닫힌다
-    await tester.tap(find.text('완료'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 1));
-    expect(find.byType(Switch), findsNothing);
+    expect(find.text('공지 6건을 다시 불러왔어요'), findsOneWidget);
 
-    // 열자마자 제자리에 있고, 닫자마자 사라진다
-    await tester.tap(find.text('앱 설정 · 시연 도구'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 1));
-    final opened = tester.getTopLeft(find.text('완료'));
+    repository.fail = true;
+    await tester.tap(find.text('공지 다시 불러오기'));
     await tester.pumpAndSettle();
-    expect(tester.getTopLeft(find.text('완료')), opened);
-    await tester.tap(find.text('완료'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 1));
-    expect(find.byType(Switch), findsNothing);
+    expect(find.textContaining('공지를 불러오지 못했어요'), findsOneWidget);
   });
 
   testWidgets('시연 도구: 고르면 목록이 그 상태가 되고, 정상을 고르면 돌아온다', (tester) async {
+    Future<void> pick(String label) async {
+      await openTab(tester, '설정');
+      await tester.tap(find.widgetWithText(ChoiceChip, label));
+    }
+
     await pumpSeedApp(tester);
-    await _openSettings(tester);
-    await tester.tap(find.widgetWithText(ChoiceChip, '오류'));
+    await pick('오류');
     await tester.pumpAndSettle();
-    expect(find.byType(ProfileFormScreen), findsNothing);
+    expect(find.byType(NoticeListScreen), findsOneWidget);
     expect(find.byType(ErrorView), findsOneWidget);
     // 되돌리는 방법이 지금 있는 자리로 안내된다
-    expect(find.textContaining('앱 설정 · 시연 도구 → 정상'), findsOneWidget);
+    expect(find.textContaining('설정 탭 → 시연 도구 → 정상'), findsOneWidget);
 
-    await _openSettings(tester);
-    await tester.tap(find.widgetWithText(ChoiceChip, '빈 목록'));
+    await pick('빈 목록');
     await tester.pumpAndSettle();
     expect(find.byType(EmptyView), findsOneWidget);
 
-    await _openSettings(tester);
-    await tester.tap(find.widgetWithText(ChoiceChip, '로딩'));
+    await pick('로딩');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(LoadingView), findsOneWidget);
@@ -124,17 +108,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(LoadingView), findsNothing);
 
-    await _openSettings(tester);
-    await tester.tap(find.widgetWithText(ChoiceChip, '정상'));
+    await pick('정상');
     await tester.pumpAndSettle();
     expect(find.text(demoFirstTitle), findsOneWidget);
   });
 
-  testWidgets('좁은 화면에서 글자를 2배로 키워도 시트가 넘치지 않는다', (tester) async {
+  testWidgets('좁은 화면에서 글자를 2배로 키워도 넘치지 않는다', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     await pumpSeedApp(tester, width: 320);
-    await _openSettings(tester);
+    await openTab(tester, '설정');
     expect(tester.takeException(), isNull);
   });
 }

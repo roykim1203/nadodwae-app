@@ -13,6 +13,7 @@ import '../theme.dart';
 import '../viewmodels/alert_view_model.dart';
 import '../viewmodels/notice_view_model.dart';
 import '../viewmodels/profile_view_model.dart';
+import '../viewmodels/reload.dart';
 import '../viewmodels/settings_view_model.dart';
 import '../viewmodels/tab_view_model.dart';
 import '../widgets/band_card.dart';
@@ -73,18 +74,12 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
     final vm = context.watch<NoticeViewModel>();
     final profileVm = context.watch<ProfileViewModel>();
     final tabs = context.watch<TabViewModel>();
-    // 판정에는 공지와 내 조건이 모두 필요해서 같이 다시 읽는다
-    void reload() {
-      vm.load();
-      profileVm.load();
-      context.read<SettingsViewModel>().load();
-    }
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light, // 남색 띠 위라 상태 표시줄 글자를 밝게
       child: Scaffold(
         body: RefreshIndicator(
-          onRefresh: () async => reload(),
+          onRefresh: () async => reloadAll(context), // 아래로 당겨 새로고침
           child: FutureBuilder<List<Notice>>(
             future: vm.noticesFuture,
             builder: (context, snapshot) => CustomScrollView(
@@ -93,11 +88,10 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
                 SliverToBoxAdapter(
                   child: _Header(
                     profile: profileVm.profile,
-                    onEdit: () => tabs.go(HomeTab.profile),
-                    onRefresh: reload,
+                    onProfile: () => tabs.go(HomeTab.profile),
                   ),
                 ),
-                ..._content(snapshot, vm, profileVm, reload),
+                ..._content(snapshot, vm, profileVm),
               ],
             ),
           ),
@@ -111,7 +105,6 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
     AsyncSnapshot<List<Notice>> snapshot,
     NoticeViewModel vm,
     ProfileViewModel profileVm,
-    VoidCallback reload,
   ) {
     Widget fill(Widget child) =>
         SliverFillRemaining(hasScrollBody: false, child: child);
@@ -125,7 +118,9 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
     }
     // ② 오류
     if (error != null || profile == null) {
-      return [fill(ErrorView(message: '$error', onRetry: reload))];
+      return [
+        fill(ErrorView(message: '$error', onRetry: () => reloadAll(context))),
+      ];
     }
     final all = snapshot.data ?? const <Notice>[];
     // ③ 빈
@@ -327,15 +322,10 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
 
 /// 위쪽 남색 띠와 겹친 내 조건 카드. 글자를 키우면 띠도 같이 커지도록 높이를 고정하지 않는다.
 class _Header extends StatelessWidget {
-  const _Header({
-    required this.profile,
-    required this.onEdit,
-    required this.onRefresh,
-  });
+  const _Header({required this.profile, required this.onProfile});
 
   final Profile? profile; // 아직 읽지 못했으면 null (카드를 그리지 않는다)
-  final VoidCallback onEdit;
-  final VoidCallback onRefresh;
+  final VoidCallback onProfile;
 
   @override
   Widget build(BuildContext context) {
@@ -361,12 +351,6 @@ class _Header extends StatelessWidget {
                         demoMode ? 'GLC 공지 · 내 조건 판정 · 데모' : 'GLC 공지 · 내 조건 판정',
                       ),
                     ),
-                  ),
-                  IconButton(
-                    tooltip: '새로고침',
-                    color: onNavy,
-                    icon: const Icon(Icons.refresh),
-                    onPressed: onRefresh,
                   ),
                   const _Bell(),
                 ],
@@ -418,8 +402,8 @@ class _Header extends StatelessWidget {
         if (profile != null)
           BandCard(
             overlap: 28,
-            padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
-            child: _ProfileSummary(profile, onEdit: onEdit),
+            padding: EdgeInsets.zero, // 카드 전체가 눌리게 여백은 버튼 안에 둔다
+            child: _ProfileSummary(profile, onTap: onProfile),
           ),
         const SizedBox(height: 12),
       ],
@@ -457,51 +441,49 @@ class _Bell extends StatelessWidget {
   }
 }
 
-/// 어떤 조건으로 판정했는지 보여 주는 카드
+/// 무슨 조건으로 판정했는지 보여 주는 카드. 누르면 내 조건 탭으로 간다
 class _ProfileSummary extends StatelessWidget {
-  const _ProfileSummary(this.profile, {required this.onEdit});
+  const _ProfileSummary(this.profile, {required this.onTap});
 
   final Profile profile;
-  final VoidCallback onEdit;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final major = profile.major.isEmpty ? '전공 배정 전' : profile.major;
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '내 조건 · $major',
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.slate,
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        onTapHint: '내 조건 탭으로 가기',
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '내 조건 · $major',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.slate,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                profile.summary,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                const SizedBox(height: 2),
+                Text(
+                  profile.summary,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-        TextButton(
-          style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
-          onPressed: onEdit,
-          child: const Text(
-            '수정 →',
-            semanticsLabel: '내 조건 수정',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

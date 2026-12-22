@@ -11,9 +11,9 @@ import '../theme.dart';
 import '../viewmodels/notice_view_model.dart';
 import '../viewmodels/profile_view_model.dart';
 import '../viewmodels/tab_view_model.dart';
-import '../widgets/app_settings_sheet.dart';
 import '../widgets/band_card.dart';
 import '../widgets/dark_pattern_demo.dart';
+import '../widgets/number_pad_bar.dart';
 import '../widgets/state_views.dart';
 
 // ── 입력 검증 규칙 (테스트: test/profile_form_test.dart) ──
@@ -37,7 +37,7 @@ String? gpaError(String? input) {
   return value == null || value > 4.3 ? '0.0~4.3 사이로' : null;
 }
 
-/// 저장된 내 조건을 읽은 뒤에 폼을 그린다. 못 읽어도 앱 설정은 열 수 있다.
+/// 저장된 내 조건을 읽은 뒤에 폼을 그린다.
 class ProfileFormScreen extends StatelessWidget {
   const ProfileFormScreen({super.key});
 
@@ -50,31 +50,31 @@ class ProfileFormScreen extends StatelessWidget {
       value: SystemUiOverlayStyle.light, // 남색 띠 위라 상태 표시줄 글자를 밝게
       child: Scaffold(
         // ListView는 화면 밖 칸을 지워 검증에서 빠지게 하므로, 모든 칸을 그려 두는 스크롤을 쓴다
-        body: SingleChildScrollView(
-          key: ValueKey(vm.revision), // 저장하면 맨 위에서 새로 시작한다
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const TitleBand(
-                pill: '판정 기준',
-                title: '내 조건',
-                subtitle: '판정에만 써요 · 모르는 칸은 비워 두세요',
-              ),
-              if (profile != null)
-                _ProfileForm(profile)
-              else if (vm.error != null)
-                ErrorView(message: '${vm.error}', onRetry: vm.load)
-              else
-                const Padding(
-                  padding: EdgeInsets.all(48),
-                  child: LoadingView(),
+        body: NumberPadBar(
+          child: SingleChildScrollView(
+            key: ValueKey(vm.revision), // 저장하면 맨 위에서 새로 시작한다
+            // 폼을 끌면 키보드가 닫힌다
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.only(bottom: 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const TitleBand(
+                  pill: '판정 기준',
+                  title: '내 조건',
+                  subtitle: '판정에만 써요 · 모르는 칸은 비워 두세요',
                 ),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 12, 16, 24),
-                child: _SettingsRow(),
-              ),
-            ],
+                if (profile != null)
+                  _ProfileForm(profile)
+                else if (vm.error != null)
+                  ErrorView(message: '${vm.error}', onRetry: vm.load)
+                else
+                  const Padding(
+                    padding: EdgeInsets.all(48),
+                    child: LoadingView(),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -382,29 +382,6 @@ class _ProfileFormState extends State<_ProfileForm> {
           ),
         ],
       ],
-    );
-  }
-}
-
-/// 맨 아래 "앱 설정 · 시연 도구" 줄
-class _SettingsRow extends StatelessWidget {
-  const _SettingsRow();
-
-  @override
-  Widget build(BuildContext context) {
-    return OutlinedButton(
-      style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.text,
-        padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
-        side: const BorderSide(color: AppColors.line),
-      ),
-      onPressed: () => showAppSettings(context),
-      child: const Row(
-        children: [
-          Expanded(child: Text('앱 설정 · 시연 도구', style: TextStyle(fontSize: 14))),
-          Icon(Icons.chevron_right, color: AppColors.muted),
-        ],
-      ),
     );
   }
 }

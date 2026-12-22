@@ -66,7 +66,7 @@ void main() {
 
   testWidgets('지원 예정: 마감 가까운 순으로 D-day · 판정 · 기간 · 준비가 보인다', (tester) async {
     await pumpSeedApp(tester, planned: [2265, 2250, 2253, 2261]);
-    await openTab(tester, '지원 예정');
+    await openTab(tester, '일정');
 
     // 12월 21일 기준: 2261은 12/28, 2250은 1/5, 2253은 12/15에 끝남, 2265는 날짜 없음
     final boxes = tester.widgetList<DdayBox>(find.byType(DdayBox));
@@ -89,7 +89,7 @@ void main() {
     expect(repository.plans.map((p) => p.noticeId), [2264]);
 
     await _back(tester);
-    await openTab(tester, '지원 예정');
+    await openTab(tester, '일정');
     expect(find.byType(DdayBox), findsOneWidget);
 
     await tester.tap(find.byTooltip('지원 예정에서 빼기'));
@@ -142,7 +142,7 @@ void main() {
       AppRoot(repository: FakeNoticeRepository(fail: true)),
     );
     await tester.pumpAndSettle();
-    await openTab(tester, '지원 예정');
+    await openTab(tester, '일정');
     expect(find.byType(ErrorView), findsOneWidget);
   });
 
@@ -156,7 +156,7 @@ void main() {
     await tester.pumpAndSettle();
     final before = tester.getTopLeft(_card(2261));
 
-    await openTab(tester, '지원 예정');
+    await openTab(tester, '일정');
     expect(find.byType(PlansScreen), findsOneWidget);
     expect(find.byType(NoticeListScreen), findsNothing);
     await openTab(tester, '공지');
@@ -166,7 +166,7 @@ void main() {
 
   testWidgets('지원 예정에서 연 상세는 뒤로 가면 지원 예정으로 돌아온다', (tester) async {
     await pumpSeedApp(tester, planned: [2264]);
-    await openTab(tester, '지원 예정');
+    await openTab(tester, '일정');
     await tester.tap(find.textContaining('교환학생 모집'));
     await tester.pumpAndSettle();
     expect(find.byType(NoticeDetailScreen), findsOneWidget);
@@ -178,7 +178,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     await pumpSeedApp(tester, width: 320, planned: [2265, 2250, 2253, 2261]);
-    await openTab(tester, '지원 예정');
+    await openTab(tester, '일정');
     expect(tester.takeException(), isNull);
   });
 }

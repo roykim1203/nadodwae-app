@@ -218,4 +218,55 @@ void main() {
     await openProfileForm(tester);
     expect(tester.takeException(), isNull);
   });
+
+  group('숫자 칸의 "확인" 막대', () {
+    /// 키보드가 올라온 아이폰 크기의 화면에서 [label] 칸을 고른다
+    Future<void> focusField(WidgetTester tester, String label) async {
+      await pumpSeedApp(tester);
+      tester.view.physicalSize = const Size(390, 844);
+      await openProfileForm(tester);
+      await tester.ensureVisible(profileField(label));
+      await tester.tap(profileField(label));
+      await tester.pump();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300); // 키보드
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('키보드 바로 위에 뜨고, 고른 칸을 가리지 않고, 누르면 닫힌다', (tester) async {
+      for (final label in _optional) {
+        await focusField(tester, label);
+        final button = find.widgetWithText(TextButton, '확인');
+        final bar = tester.getRect(button);
+        expect(bar.bottom, 844 - 300, reason: label);
+        expect(bar.height, 44);
+        expect(bar.right, 390);
+        expect(
+          tester.getRect(
+            find.byType(EditableText).at(_optional.indexOf(label)),
+          ),
+          isA<Rect>().having((r) => r.bottom, '칸 아래쪽', lessThan(bar.top)),
+          reason: label,
+        );
+
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        expect(button, findsNothing);
+        expect(tester.testTextInput.isVisible, isFalse);
+        await tester.pumpWidget(const SizedBox());
+        tester.view.resetViewInsets();
+      }
+    });
+
+    testWidgets('폼을 아래로 끌어도 키보드가 닫힌다', (tester) async {
+      await focusField(tester, 'TOEFL iBT');
+      expect(find.text('확인'), findsOneWidget);
+      await tester.drag(
+        find.byType(SingleChildScrollView).last,
+        const Offset(0, 120),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('확인'), findsNothing);
+      expect(tester.testTextInput.isVisible, isFalse);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+  });
 }

@@ -1,5 +1,5 @@
-// 아래 탭 3개: 공지 · 지원 예정 · 내 조건. (모양 기준: docs/design.md 5절)
-// IndexedStack이 세 화면을 모두 살려 둬서, 탭을 옮겨도 목록의 스크롤과 고른 분류가 남는다.
+// 아래 탭 4개: 공지 · 일정 · 내 조건 · 설정. (모양 기준: docs/design.md 5절)
+// IndexedStack이 네 화면을 모두 살려 둬서, 탭을 옮겨도 목록의 스크롤과 고른 분류가 남는다.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -9,6 +9,7 @@ import '../viewmodels/tab_view_model.dart';
 import 'notice_list_screen.dart';
 import 'plans_screen.dart';
 import 'profile_form_screen.dart';
+import 'settings_screen.dart';
 
 class HomeTabs extends StatelessWidget {
   const HomeTabs({super.key});
@@ -17,6 +18,7 @@ class HomeTabs extends StatelessWidget {
     NoticeListScreen(),
     PlansScreen(),
     ProfileFormScreen(),
+    SettingsScreen(),
   ];
 
   @override
@@ -61,12 +63,16 @@ class HomeTabs extends StatelessWidget {
               label: '공지',
             ),
             const NavigationDestination(
-              icon: Icon(Icons.bookmark_border),
-              label: '지원 예정',
+              icon: Icon(Icons.calendar_month_outlined),
+              label: '일정',
             ),
             const NavigationDestination(
               icon: Icon(Icons.person_outline),
               label: '내 조건',
+            ),
+            const NavigationDestination(
+              icon: Icon(Icons.settings_outlined),
+              label: '설정',
             ),
           ],
         ),

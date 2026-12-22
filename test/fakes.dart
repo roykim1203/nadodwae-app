@@ -37,6 +37,7 @@ class FakeNoticeRepository implements NoticeRepository {
   final bool failSave; // true면 내 조건 저장만 실패한다
   bool failMajors; // true면 전공 목록만 실패한다
   bool failPlanWrite; // true면 지원 예정 담기 · 빼기만 실패한다
+  int noticeFetches = 0; // 공지를 읽은 횟수
   AlertSettings settings = const AlertSettings();
   bool failSettings = false; // true면 알림 설정 저장만 실패한다
 
@@ -46,7 +47,10 @@ class FakeNoticeRepository implements NoticeRepository {
   }
 
   @override
-  Future<List<Notice>> fetchNotices() => _reply(List.of(notices));
+  Future<List<Notice>> fetchNotices() {
+    noticeFetches++;
+    return _reply(List.of(notices));
+  }
 
   @override
   Future<List<Detail>> fetchDetails() => _reply(details);
@@ -143,16 +147,18 @@ Future<FakeNoticeRepository> pumpSeedApp(
 /// 시드 목록 맨 위 공지의 제목
 final demoFirstTitle = demoNotices.first.title;
 
-/// 아래 탭을 누른다 (공지 · 지원 예정 · 내 조건)
+/// 아래 탭을 누른다 (공지 · 일정 · 내 조건 · 설정)
 Future<void> openTab(WidgetTester tester, String label) async {
   await tester.tap(find.widgetWithText(NavigationDestination, label));
   await tester.pumpAndSettle();
 }
 
-/// 목록의 "수정 →"를 눌러 내 조건 탭을 연다
-Future<void> openProfileForm(WidgetTester tester) async {
-  await tester.tap(find.text('수정 →'));
-  await tester.pumpAndSettle();
+Future<void> openProfileForm(WidgetTester tester) => openTab(tester, '내 조건');
+
+/// 설정 탭의 시연 버튼 "새 공지 도착"을 누른다. 화면이 멈출 때까지 기다리지는 않는다
+Future<void> tapDemoArrival(WidgetTester tester) async {
+  await openTab(tester, '설정');
+  await tester.tap(find.text('새 공지 도착'));
 }
 
 /// 내 조건의 칸 (라벨로 찾는다)

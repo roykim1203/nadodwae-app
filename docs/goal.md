@@ -27,12 +27,12 @@
 |---|---|---|---|
 | 1 | 공지 목록 (분류 필터 · 판정 배지 · 새 공지 배너 · 종 · 안 되는 공지 숨기기) | 동작 | FutureBuilder 4상태, GET /notices · /conditions, Provider |
 | 2 | 공지 상세 (판정 결과 · 조건 체크 · 원문 근거) | 동작 | Navigator(오른쪽에서 밀려 들어오고, 왼쪽 끝을 밀면 뒤로), POST /plans, 원문 링크 복사 |
-| 3 | 내 조건 (전공은 필수, 학기 · 평점 · 학점 · TOEFL · 국적은 비워도 됨 · 칸마다 쓰는 공지 수) | 동작 | Form + TextFormField validator, DropdownButtonFormField(전공, GET /majors), SegmentedButton(국적), PATCH /profile, 저장하면 배지 다시 판정, 맨 아래 앱 설정 시트 |
+| 3 | 내 조건 (전공은 필수, 학기 · 평점 · 학점 · TOEFL · 국적은 비워도 됨 · 칸마다 쓰는 공지 수) | 동작 | Form + TextFormField validator, DropdownButtonFormField(전공, GET /majors), SegmentedButton(국적), PATCH /profile, 저장하면 배지 다시 판정, 숫자 키패드 위 "확인" 막대 |
 | 4 | 지원 예정 (마감 가까운 순) | 동작 | GET /plans, DELETE /plans/{id} |
-| 5 | 받은 알림 (공지 화면의 종 → 마감 7일 이내 · 새 공지 · 판정 바뀜) | 동작 | NoticeViewModel의 받은 알림(메모리), 알림 설정 바텀 시트에서 PATCH /settings |
+| 5 | 받은 알림 (공지 화면의 종 → 마감 7일 이내 · 새 공지 · 판정 바뀜) | 동작 | NoticeViewModel의 받은 알림(메모리), 설정 탭에서 PATCH /settings |
 
-- 아래 탭은 3개: 공지 · 지원 예정 · 내 조건. 받은 알림은 공지 화면 오른쪽 위 종으로 들어간다(탭에 두면 종과 겹친다).
-- 발표용 시연 도구(데모 상태 · 새 공지 도착)와 움직임 줄이기는 내 조건 맨 아래 "앱 설정 · 시연 도구" 시트에 둔다(템플릿 설정을 옮김).
+- 아래 탭은 4개: 공지 · 일정 · 내 조건 · 설정. 받은 알림은 공지 화면 오른쪽 위 종으로 들어간다(탭에 두면 종과 겹친다).
+- 알림 설정 · 움직임 줄이기 · 공지 다시 불러오기 · 발표용 시연 도구(데모 상태 · 새 공지 도착) · 출처는 설정 탭 한 화면에 모은다(실기기에서 써 보니 시트 안에 숨어 있어 찾기 어려웠다).
 
 ## 5. 데이터 (json-server)
 - 수집한 데이터와 손으로 정리한 데이터를 나눈다. 수집 스크립트는 `/notices`에만 쓰고, 정리한 `/details` · `/conditions`는 건드리지 않는다.

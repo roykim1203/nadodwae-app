@@ -12,6 +12,7 @@ import 'package:final_starter/models/notice.dart';
 import 'package:final_starter/models/profile.dart';
 import 'package:final_starter/screens/alerts_screen.dart';
 import 'package:final_starter/screens/notice_detail_screen.dart';
+import 'package:final_starter/screens/settings_screen.dart';
 import 'package:final_starter/widgets/dday_box.dart';
 import 'package:final_starter/widgets/new_notice_banner.dart';
 import 'package:final_starter/widgets/notice_card.dart';
@@ -40,10 +41,7 @@ const _hiring = Notice(
 );
 
 Future<void> _demoArrival(WidgetTester tester) async {
-  await openProfileForm(tester);
-  await tester.tap(find.text('앱 설정 · 시연 도구'));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text('새 공지 도착'));
+  await tapDemoArrival(tester);
   await tester.pumpAndSettle();
 }
 
@@ -59,15 +57,12 @@ Future<void> _tapTooltip(WidgetTester tester, String tooltip) async {
   await tester.pumpAndSettle();
 }
 
-/// 종 → 알림 설정에서 [title] 스위치를 누르고 완료 → 목록으로 돌아온다
+/// 설정 탭에서 [title] 스위치를 누르고 목록으로 돌아온다
 Future<void> _toggleSetting(WidgetTester tester, String title) async {
-  await _tapTooltip(tester, '받은 알림');
-  await _tapTooltip(tester, '알림 설정');
+  await openTab(tester, '설정');
   await tester.tap(find.text(title));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('완료'));
-  await tester.pumpAndSettle();
-  await _tapTooltip(tester, '뒤로');
+  await openTab(tester, '공지');
 }
 
 void main() {
@@ -194,7 +189,7 @@ void main() {
     Finder dot() => find.byWidgetPredicate(
       (w) => w is Badge && w.label == null && w.isLabelVisible,
     );
-    await openTab(tester, '지원 예정');
+    await openTab(tester, '일정');
     expect(dot(), findsNothing);
     repository.notices.add(
       const Notice(id: 2270, title: '견본 새 공지', date: '2026-12-21'),
@@ -226,30 +221,35 @@ void main() {
 
     await _tapTooltip(tester, '받은 알림');
     expect(find.text('견본 교원 채용'), findsNothing);
+    // 받은 알림의 설정 버튼은 설정 탭으로 간다
     await _tapTooltip(tester, '알림 설정');
+    expect(find.byType(AlertsScreen), findsNothing);
+    expect(find.byType(SettingsScreen), findsOneWidget);
     await tester.tap(find.text('교원 채용 공고 숨기기'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('완료'));
-    await tester.pumpAndSettle();
     expect(repository.settings.hideHiring, isFalse);
-    expect(find.text('견본 교원 채용'), findsOneWidget);
-    await _tapTooltip(tester, '뒤로');
+
+    await openTab(tester, '공지');
     expect(find.textContaining('교원 채용 공고'), findsNothing);
     expect(
       find.byWidgetPredicate((w) => w is NoticeCard && w.notice.id == 2271),
       findsOneWidget,
     );
+    await _tapTooltip(tester, '받은 알림, 읽지 않은 알림 1건');
+    expect(find.text('견본 교원 채용'), findsOneWidget);
   });
 
-  testWidgets('알림 설정: 저장에 실패하면 스위치를 되돌리고 시트 안에서 알린다', (tester) async {
+  testWidgets('알림 설정: 저장에 실패하면 스위치를 되돌리고 바로 아래에서 알린다', (tester) async {
     final repository = await pumpSeedApp(tester);
     repository.failSettings = true;
-    await _tapTooltip(tester, '받은 알림');
-    await _tapTooltip(tester, '알림 설정');
+    await openTab(tester, '설정');
     await tester.tap(find.text('교원 채용 공고 숨기기'));
     await tester.pumpAndSettle();
     expect(
-      tester.widgetList<Switch>(find.byType(Switch)).map((s) => s.value),
+      tester
+          .widgetList<Switch>(find.byType(Switch))
+          .take(2) // 알림 설정 2개
+          .map((s) => s.value),
       everyElement(isTrue),
     );
     expect(find.textContaining('저장하지 못해서 되돌렸어요'), findsOneWidget);

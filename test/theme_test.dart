@@ -119,7 +119,7 @@ void main() {
       bottom: NavigationBar(
         destinations: const [
           NavigationDestination(icon: Icon(Icons.article), label: '공지'),
-          NavigationDestination(icon: Icon(Icons.event), label: '지원 예정'),
+          NavigationDestination(icon: Icon(Icons.event), label: '일정'),
           NavigationDestination(icon: Icon(Icons.person), label: '내 조건'),
         ],
       ),

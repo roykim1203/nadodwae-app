@@ -29,7 +29,7 @@ const demoMode = bool.fromEnvironment('DEMO');
 
 /// 발표·데모용 시작 상태: normal · slow · error · empty
 /// 예) flutter run -d chrome --dart-define=DEMO_STATE=error
-/// 앱 안에서는 내 조건 탭 맨 아래 "앱 설정 · 시연 도구"에서 바꾼다.
+/// 앱 안에서는 설정 탭의 "시연 도구"에서 바꾼다.
 const demoStateFromDefine = String.fromEnvironment('DEMO_STATE');
 
 /// 앱이 켜져 있는 동안 새 공지를 다시 확인하는 주기(초). 기본 5분.

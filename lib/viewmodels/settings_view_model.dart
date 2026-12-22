@@ -1,4 +1,4 @@
-// 앱 설정 상태 — 움직임 줄이기 · 알림 설정(GET · PATCH /settings)
+// 설정 상태 — 움직임 줄이기 · 알림 설정(GET · PATCH /settings)
 import 'package:flutter/foundation.dart';
 
 import '../data/notice_repository.dart';
@@ -29,7 +29,7 @@ class SettingsViewModel extends ChangeNotifier {
   bool _saveFailed = false;
   bool get saveFailed => _saveFailed;
 
-  /// 못 읽으면 기본값(둘 다 켬)으로 둔다. 알림 설정 시트를 열 때 다시 읽는다
+  /// 못 읽으면 기본값(둘 다 켬)으로 둔다. 설정 탭을 열 때 다시 읽는다
   Future<void> load() async {
     final saves = _saves;
     try {

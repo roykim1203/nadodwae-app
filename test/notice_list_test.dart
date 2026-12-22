@@ -3,6 +3,7 @@ import 'package:final_starter/logic/judge.dart';
 import 'package:final_starter/main.dart';
 import 'package:final_starter/models/notice.dart';
 import 'package:final_starter/models/profile.dart';
+import 'package:final_starter/screens/profile_form_screen.dart';
 import 'package:final_starter/viewmodels/notice_view_model.dart';
 import 'package:final_starter/widgets/notice_card.dart';
 import 'package:final_starter/widgets/verdict_pill.dart';
@@ -185,13 +186,31 @@ void main() {
     await pumpSeedApp(tester);
     expect(find.text('내 조건 · 응용정보공학'), findsOneWidget);
     expect(find.text('4학기 이수 · 평점 3.2 · TOEFL 90'), findsOneWidget);
-    // 겹친 카드의 버튼은 가려지지 않고 눌린다
-    expect(find.text('수정 →').hitTestable(), findsOneWidget);
+    // 겹친 카드는 가려지지 않고 눌리고, 내 조건 탭으로 간다
+    await tester.tap(find.text('내 조건 · 응용정보공학'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProfileFormScreen), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
     await pumpSeedApp(tester, profile: const Profile(major: '', semesters: 4));
     expect(find.text('내 조건 · 전공 배정 전'), findsOneWidget);
     expect(find.text('4학기 이수 · 비운 칸 4개'), findsOneWidget);
+  });
+
+  testWidgets('목록을 아래로 당기면 다시 불러오고, 새로고침 아이콘은 없다', (tester) async {
+    final repository = await pumpSeedApp(tester);
+    tester.view.physicalSize = const Size(390, 844); // 당기는 거리는 화면 높이에 비례한다
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.refresh), findsNothing);
+    final before = repository.noticeFetches;
+    await tester.fling(
+      find.byType(NoticeCard).first,
+      const Offset(0, 400),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    expect(repository.noticeFetches, before + 1);
+    expect(find.text(demoFirstTitle), findsOneWidget);
   });
 
   testWidgets('배지는 판정 7종 모두 글자로 구분된다', (tester) async {

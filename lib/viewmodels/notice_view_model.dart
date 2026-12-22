@@ -86,7 +86,7 @@ class NoticeViewModel extends ChangeNotifier {
         await Future<void>.delayed(const Duration(seconds: 3));
       case DemoState.error:
         await Future<void>.delayed(const Duration(milliseconds: 300));
-        throw Exception('데모: 일부러 낸 오류입니다 (내 조건 탭 → 앱 설정 · 시연 도구 → 정상)');
+        throw Exception('데모: 일부러 낸 오류입니다 (설정 탭 → 시연 도구 → 정상)');
       case DemoState.empty:
         return const [];
       case DemoState.normal:

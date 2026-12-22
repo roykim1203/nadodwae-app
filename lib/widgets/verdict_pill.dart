@@ -31,7 +31,7 @@ import '../theme.dart';
       Verdict.closed => (
         background: AppColors.bgSoft,
         text: AppColors.endedText,
-        border: AppColors.sheetHandle,
+        border: AppColors.dashLine,
       ),
       Verdict.raw => (
         background: null,

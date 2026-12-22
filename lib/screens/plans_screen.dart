@@ -1,4 +1,4 @@
-// 화면 4 — 지원 예정: 담아 둔 공지를 마감 가까운 순으로. GET /plans, 빼기는 DELETE /plans/{id}
+// 화면 4 — 일정(탭): 담아 둔 공지를 마감 가까운 순으로. GET /plans, 빼기는 DELETE /plans/{id}
 // (모양 기준: docs/design.md 5절)
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -55,7 +55,7 @@ class PlansScreen extends StatelessWidget {
                 SliverToBoxAdapter(
                   child: TitleBand(
                     pill: '마감 가까운 순',
-                    title: '지원 예정',
+                    title: '일정',
                     subtitle: planned.isEmpty
                         ? '지원할 공지를 담아 두는 곳이에요'
                         : '${planned.length}건 · 마감이 7일 안이면 노란색이에요',
@@ -192,7 +192,7 @@ class _Empty extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
       child: DashedBox(
-        color: AppColors.sheetHandle,
+        color: AppColors.dashLine,
         background: Theme.of(context).colorScheme.surface,
         child: Column(
           children: [

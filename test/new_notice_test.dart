@@ -33,13 +33,6 @@ Future<void> _nextCheck(WidgetTester tester) async {
   expect(find.byType(LoadingView), findsNothing); // 확인하는 동안 목록이 그대로다
 }
 
-Future<void> _demoArrival(WidgetTester tester) async {
-  await openProfileForm(tester);
-  await tester.tap(find.text('앱 설정 · 시연 도구'));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text('새 공지 도착'));
-}
-
 /// 배너의 흐린 정도(0~1)와 위로 떨어진 거리
 (double, double) _pose(WidgetTester tester) {
   final opacity = tester.widget<Opacity>(
@@ -115,7 +108,7 @@ void main() {
     tester,
   ) async {
     final repository = await pumpSeedApp(tester);
-    await openTab(tester, '지원 예정');
+    await openTab(tester, '일정');
     repository.notices.add(_new);
     await _nextCheck(tester);
     await tester.pump(const Duration(seconds: 2));
@@ -145,19 +138,19 @@ void main() {
 
   testWidgets('시연 "새 공지 도착": 2264가 새 공지로 뜨고, 누를 때마다 다시 뜬다', (tester) async {
     final repository = await pumpSeedApp(tester);
-    await _demoArrival(tester);
+    await tapDemoArrival(tester);
     await tester.pumpAndSettle();
     expect(find.byType(NoticeListScreen), findsOneWidget); // 공지 탭으로 왔다
     expect(tester.widget<NewNoticeBanner>(_banner).notice.id, demoArrivalId);
     expect(find.byType(NoticeCard), findsNWidgets(6)); // 공지가 늘지는 않는다
 
-    await _demoArrival(tester);
+    await tapDemoArrival(tester);
     await tester.pumpAndSettle();
     expect(_banner, findsOneWidget);
 
     // 서버가 꺼져 있으면 시연 버튼은 이유를 알려 준다
     repository.fail = true;
-    await _demoArrival(tester);
+    await tapDemoArrival(tester);
     await tester.pumpAndSettle();
     expect(find.textContaining('새 공지를 찾지 못했어요'), findsOneWidget);
   });
@@ -169,14 +162,12 @@ void main() {
     await tester.pumpWidget(AppRoot(repository: MemoryNoticeRepository()));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
-    await openProfileForm(tester);
-    await tester.tap(find.text('앱 설정 · 시연 도구'));
-    await tester.pumpAndSettle();
+    await openTab(tester, '설정');
     await tester.tap(find.widgetWithText(ChoiceChip, '오류'));
     await tester.pumpAndSettle();
     expect(find.byType(ErrorView), findsOneWidget);
 
-    await _demoArrival(tester);
+    await tapDemoArrival(tester);
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();

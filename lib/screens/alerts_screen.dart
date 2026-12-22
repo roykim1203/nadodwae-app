@@ -15,7 +15,7 @@ import '../viewmodels/alert_view_model.dart';
 import '../viewmodels/notice_view_model.dart';
 import '../viewmodels/plan_view_model.dart';
 import '../viewmodels/profile_view_model.dart';
-import '../widgets/alert_settings_sheet.dart';
+import '../viewmodels/tab_view_model.dart';
 import '../widgets/band_card.dart';
 import '../widgets/dashed_box.dart';
 import '../widgets/dday_box.dart';
@@ -108,7 +108,7 @@ void _open(BuildContext context, Notice notice) => Navigator.of(
   context,
 ).push(motionRoute(context, NoticeDetailScreen(notice: notice)));
 
-/// 띠 맨 위: 왼쪽 뒤로, 오른쪽 알림 설정
+/// 띠 맨 위: 왼쪽 뒤로, 오른쪽 설정 탭으로
 class _TopRow extends StatelessWidget {
   const _TopRow();
 
@@ -141,7 +141,11 @@ class _TopRow extends StatelessWidget {
             tooltip: '알림 설정',
             color: onNavy,
             icon: const Icon(Icons.tune),
-            onPressed: () => showAlertSettings(context),
+            onPressed: () {
+              // 받은 알림을 닫고, 알림 설정이 맨 위에 있는 설정 탭을 보여 준다
+              context.read<TabViewModel>().goTop(HomeTab.settings);
+              Navigator.of(context).pop();
+            },
           ),
         ],
       ),
@@ -370,7 +374,7 @@ class _Empty extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       child: DashedBox(
-        color: AppColors.sheetHandle,
+        color: AppColors.dashLine,
         background: Theme.of(context).colorScheme.surface,
         child: const Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

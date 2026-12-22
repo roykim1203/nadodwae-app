@@ -21,7 +21,7 @@ abstract final class AppColors {
   static const unreadBg = Color(0xFFF5F8FF); // 읽지 않은 알림 줄
   static const unreadLine = Color(0xFFBEDBFF);
   static const newRing = Color(0xFFEEF4FF); // 새 공지 카드 바깥 테두리
-  static const sheetHandle = Color(0xFFC9CAD3); // 바텀 시트 손잡이 · 점선 카드 테두리
+  static const dashLine = Color(0xFFC9CAD3); // 점선 카드 테두리
   static const switchOff = Color(0xFF8B8C94);
 
   // 판정 배지 (docs/design.md 4절). 어느 판정에 쓰는지는 widgets/verdict_pill.dart가 정한다
@@ -250,18 +250,6 @@ ThemeData buildAppTheme() {
             ? _style(12, FontWeight.w700, color: AppColors.navy)
             : _style(12, FontWeight.w400, color: AppColors.muted),
       ),
-    ),
-
-    // 바텀 시트: 위쪽만 둥글게, 맨 위 손잡이 40×4
-    bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      showDragHandle: true,
-      dragHandleColor: AppColors.sheetHandle,
-      dragHandleSize: Size(40, 4),
     ),
   );
 }

@@ -1,11 +1,12 @@
 // 앱 시작점 — Provider로 상태를 앱 맨 위에 한 번 올려 두고, 화면들이 같이 쓴다.
 //
-// 화면 5개 (요구: 5개 이어짐, 3개 이상 실제 동작) — 모두 동작한다. 1 · 3 · 4는 아래 탭(HomeTabs)에 있다
+// 화면 5개 + 설정 (요구: 5개 이어짐, 3개 이상 실제 동작) — 모두 동작한다. 1 · 3 · 4와 설정은 아래 탭(HomeTabs)에 있다
 //   1 목록     NoticeListScreen   — GET + FutureBuilder 4상태 + 판정 배지
 //   2 상세     NoticeDetailScreen — 판정 결과 · 조건 줄 · 원문 근거, AI 조건 후보
 //   3 내 조건   ProfileFormScreen  — Form 검증 + PATCH /profile → 다시 판정
-//   4 지원 예정 PlansScreen        — GET · POST · DELETE /plans, 마감 가까운 순
-//   5 받은 알림 AlertsScreen       — 마감 7일 이내 · 새 공지 · 판정 바뀜, PATCH /settings (공지 화면의 종)
+//   4 일정     PlansScreen        — GET · POST · DELETE /plans, 마감 가까운 순
+//   5 받은 알림 AlertsScreen       — 마감 7일 이내 · 새 공지 · 판정 바뀜, 공지 화면의 종에서 연다
+//   설정       SettingsScreen     — 알림 설정(PATCH /settings) · 움직임 줄이기 · 다시 불러오기 · 시연 도구 · 출처
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
