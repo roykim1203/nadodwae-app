@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../config.dart';
+import '../models/alert_settings.dart';
 import '../models/condition.dart';
 import '../models/detail.dart';
 import '../models/major.dart';
@@ -28,6 +29,9 @@ abstract class NoticeRepository {
   /// 지원 예정에 담고, 서버가 번호를 붙인 결과를 돌려준다
   Future<Plan> addPlan(int noticeId);
   Future<void> removePlan(int id);
+
+  Future<AlertSettings> fetchSettings();
+  Future<AlertSettings> saveSettings(AlertSettings settings);
 }
 
 /// json-server를 쓰는 실제 구현
@@ -59,18 +63,27 @@ class HttpNoticeRepository implements NoticeRepository {
   Future<Profile> fetchProfile() async =>
       Profile.fromJson(await _get('profile'));
 
+  @override
+  Future<AlertSettings> fetchSettings() async =>
+      AlertSettings.fromJson(await _get('settings'));
+
+  /// PATCH /settings
+  @override
+  Future<AlertSettings> saveSettings(AlertSettings settings) async =>
+      AlertSettings.fromJson(await _patch('settings', settings.toJson()));
+
   /// PATCH /profile
   @override
-  Future<Profile> saveProfile(Profile profile) async {
-    final res = await _client
-        .patch(
-          _uri('profile'),
-          headers: _json,
-          body: jsonEncode(profile.toJson()),
-        )
-        .timeout(_timeout);
-    return Profile.fromJson(_decode(res));
-  }
+  Future<Profile> saveProfile(Profile profile) async =>
+      Profile.fromJson(await _patch('profile', profile.toJson()));
+
+  /// 보낸 칸만 바꾸고, 저장된 결과를 돌려받는다
+  Future<Object?> _patch(String path, Map<String, Object?> body) async =>
+      _decode(
+        await _client
+            .patch(_uri(path), headers: _json, body: jsonEncode(body))
+            .timeout(_timeout),
+      );
 
   @override
   Future<List<Plan>> fetchPlans() => _getList('plans', Plan.fromJson);

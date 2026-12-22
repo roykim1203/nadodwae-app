@@ -27,3 +27,4 @@
 | 12/23 | 아이폰 최소 버전을 iOS 15로 (맥북 Xcode 27이 iOS 15 이상만 빌드) | analyze ✓ test ✓ (88개) build web ✓ · 아이폰 빌드는 맥북에서 확인 예정 | 아래 탭 · 지원 예정 |
 | 12/23 | 아래 탭 3개(공지 · 지원 예정 · 내 조건)와 지원 예정 화면 (GET · POST · DELETE /plans, 마감 가까운 순) | analyze ✓ test ✓ (98개) build web ✓ | 새 공지 확인과 배너 |
 | 12/23 | 새 공지 확인(기본 5분, POLL_SECONDS)과 배너, 시연 버튼 "새 공지 도착" | analyze ✓ test ✓ (106개) build web ✓ | 받은 알림과 알림 설정 |
+| 12/23 | 받은 알림 화면(마감 7일 이내 · 새 공지 · 판정 바뀜)과 종, 알림 설정(PATCH /settings) | analyze ✓ test ✓ (119개) build web ✓ | AI 조건 후보 |

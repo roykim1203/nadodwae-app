@@ -87,7 +87,8 @@ class NoticeCard extends StatelessWidget {
                             ),
                             if (notice.majors.isNotEmpty)
                               NoticePill(notice.majors),
-                            if (isNew) const NoticePill('새 공지', strong: true),
+                            if (isNew)
+                              const NoticePill('새 공지', tone: PillTone.strong),
                           ],
                         ),
                       ),
@@ -165,19 +166,30 @@ class NoticeCard extends StatelessWidget {
   }
 }
 
-/// 카드 위의 작은 알약 (전공 이름 · "새 공지")
+/// 작은 알약의 색: 보통(전공) · 남색(새 공지) · 노란색(판정 바뀜)
+enum PillTone { plain, strong, warn }
+
+/// 카드 위의 작은 알약 (전공 이름 · "새 공지" · "판정 바뀜")
 class NoticePill extends StatelessWidget {
-  const NoticePill(this.text, {super.key, this.strong = false});
+  const NoticePill(this.text, {super.key, this.tone = PillTone.plain});
 
   final String text;
-  final bool strong; // 남색 바탕에 흰 글자
+  final PillTone tone;
 
   @override
   Widget build(BuildContext context) {
+    final (background, color) = switch (tone) {
+      PillTone.plain => (AppColors.bgSoft, AppColors.slate),
+      PillTone.strong => (
+        AppColors.navy,
+        Theme.of(context).colorScheme.onPrimary,
+      ),
+      PillTone.warn => (AppColors.checkBg, AppColors.checkText),
+    };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: ShapeDecoration(
-        color: strong ? AppColors.navy : AppColors.bgSoft,
+        color: background,
         shape: const StadiumBorder(),
       ),
       child: Text(
@@ -185,9 +197,7 @@ class NoticePill extends StatelessWidget {
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w700,
-          color: strong
-              ? Theme.of(context).colorScheme.onPrimary
-              : AppColors.slate,
+          color: color,
         ),
       ),
     );

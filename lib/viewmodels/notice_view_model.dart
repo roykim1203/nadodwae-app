@@ -1,6 +1,6 @@
 // ViewModel — 화면 여러 개가 같이 보는 상태(SSOT). 화면은 읽기만, 바꾸기는 여기 메서드로.
 //   목록 화면: noticesFuture(4상태, 최신 날짜순) · judgementOf(판정) · dDay · isNew
-//   새 공지: checkNew(주기마다) → arrivals → AlertViewModel이 배너로 알린다
+//   새 공지: checkNew(주기마다) → arrivals → AlertViewModel이 배너와 받은 알림으로 알린다
 //   내 조건 화면: noticesUsing · compareVerdicts(저장 전후 비교 → changes)
 //   상세 화면: judgementOf(조건 줄까지) · detailOf(기간 · 방법 · 근거) · dDay
 import 'dart:async';
@@ -175,26 +175,27 @@ class NoticeViewModel extends ChangeNotifier {
 
   // ── 판정 (규칙은 logic/judge.dart 한 곳에만 있다) ──
   List<Notice> _notices = const [];
+  List<Notice> get notices => _notices; // 읽는 중이거나 못 읽었으면 비어 있다
   Map<int, Detail> _details = const {};
   List<Condition> _conditions = const [];
 
   Detail? detailOf(Notice notice) => _details[notice.id];
 
   Judgement judgementOf(Notice notice, Profile profile) =>
-      judge(notice, detailOf(notice), _conditions, profile, _today);
+      judge(notice, detailOf(notice), _conditions, profile, now);
 
-  DDay? dDay(Notice notice) => dDayOf(detailOf(notice), _today);
+  DDay? dDay(Notice notice) => dDayOf(detailOf(notice), now);
 
   /// 마감까지 남은 날 (지원 예정 · 받은 알림의 순서에 쓴다)
   Due dueOf(Notice notice) =>
-      (notice: notice, daysLeft: daysLeftOf(detailOf(notice), _today));
+      (notice: notice, daysLeft: daysLeftOf(detailOf(notice), now));
 
   /// 내 조건의 이 칸을 쓰는 공지 수
   int noticesUsing(String profileField) =>
       countNoticesUsing(profileField, _conditions);
 
   /// 마지막으로 내 조건을 저장했을 때 판정이 바뀐 공지 (목록 순서).
-  /// 목록의 안내와 배지, 4단계의 "판정 바뀜" 알림이 같이 쓴다
+  /// 목록의 안내와 배지, "판정 바뀜" 알림이 같이 쓴다
   List<VerdictChange> _changes = const [];
   List<VerdictChange> get changes => _changes;
 
@@ -210,7 +211,7 @@ class NoticeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  DateTime get _today => fixedToday ?? DateTime.now();
+  DateTime get now => fixedToday ?? DateTime.now();
 
   // ── 데모 상태 ──
   DemoState _demoState;

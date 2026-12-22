@@ -23,6 +23,9 @@ class Notice {
   /// 화면에 보일 제목. 제목을 읽지 못한 공지도 빈 카드로 보이지 않게 한다
   String get titleOrPlaceholder => title.isEmpty ? '(제목 없음)' : title;
 
+  /// 교원 채용 공고 (학생용이 아니라서 숨길 수 있다)
+  bool get isHiring => category == '채용';
+
   /// 화면에 보일 날짜 (2026-12-15 → 2026.12.15)
   String get dateText => date.replaceAll('-', '.');
 

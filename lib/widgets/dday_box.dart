@@ -1,6 +1,7 @@
 // D-day 상자 — 지원 예정과 받은 알림의 왼쪽 칸. 7일 이내면 노란색 (기준: docs/design.md 4절)
 import 'package:flutter/material.dart';
 
+import '../logic/deadline.dart';
 import '../theme.dart';
 
 class DdayBox extends StatelessWidget {
@@ -16,10 +17,7 @@ class DdayBox extends StatelessWidget {
       0 => ('오늘', '마감'),
       final d => ('D-$d', '마감'),
     };
-    final urgent = switch (daysLeft) {
-      final d? => d >= 0 && d <= 7,
-      null => false,
-    };
+    final urgent = isDueSoon(daysLeft);
     final color = urgent ? AppColors.checkText : AppColors.navy;
 
     return Container(

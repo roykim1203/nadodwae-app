@@ -1,6 +1,6 @@
 // 화면 1 — 공지 목록: json-server GET → FutureBuilder로 로딩 · 오류 · 빈 · 데이터 4상태
 // 카드마다 내 조건으로 판정한 배지를 보여 준다. 판정 규칙은 여기 쓰지 않는다(logic/judge.dart).
-// 종 · 아래 탭은 다음 단계에서 붙인다. (모양 기준: docs/design.md 5절)
+// 오른쪽 위 종은 받은 알림으로 간다. (모양 기준: docs/design.md 5절)
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -13,6 +13,7 @@ import '../theme.dart';
 import '../viewmodels/alert_view_model.dart';
 import '../viewmodels/notice_view_model.dart';
 import '../viewmodels/profile_view_model.dart';
+import '../viewmodels/settings_view_model.dart';
 import '../viewmodels/tab_view_model.dart';
 import '../widgets/band_card.dart';
 import '../widgets/flip_verdict_pill.dart';
@@ -20,11 +21,11 @@ import '../widgets/motion.dart';
 import '../widgets/new_notice_banner.dart';
 import '../widgets/notice_card.dart';
 import '../widgets/state_views.dart';
+import 'alerts_screen.dart';
 import 'notice_detail_screen.dart';
 
 /// 분류 칩. 교원 채용 공고(채용)는 학생용이 아니라서 칩에 넣지 않고 숨긴다
 const _filters = ['일반', '학사', '장학', '취업'];
-const _hiring = '채용';
 
 /// StatefulWidget: 고른 분류 · 숨김 여부는 이 화면에서만 쓰는 값이라 setState로 바꾼다.
 /// 공지 데이터는 여러 화면이 같이 보므로 NoticeViewModel(Provider)에 있다.
@@ -37,17 +38,24 @@ class NoticeListScreen extends StatefulWidget {
 
 class _NoticeListScreenState extends State<NoticeListScreen> {
   String? _category; // null = 전체
-  bool _showHiring = false;
+  bool _showHiring = false; // 숨긴 채용 공고를 잠깐 펼쳐 봄
+  bool? _hideHiring; // 알림 설정의 "교원 채용 공고 숨기기"
   bool _hideBlocked = false; // 안 되는 공지(미해당 · 마감 · 다른 전공) 숨기기
 
   /// 아직 뒤집지 않은 배지: 공지 번호 → 이전 판정. 뒤집기 시작하면 빼서 반복하지 않는다
   Map<int, Verdict> _toFlip = {};
   List<VerdictChange> _seenChanges = const [];
 
-  /// 내 조건을 저장해 판정이 바뀌면 불린다 (ViewModel이 알릴 때마다 확인)
+  /// 내 조건을 저장해 판정이 바뀌거나 설정이 바뀌면 불린다
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final hideHiring = context.watch<SettingsViewModel>().alerts.hideHiring;
+    if (hideHiring != _hideHiring) {
+      _hideHiring = hideHiring;
+      _showHiring = false; // 스위치를 다시 켜면 펼쳐 둔 것도 접는다
+    }
+
     final changes = context.watch<NoticeViewModel>().changes;
     if (identical(changes, _seenChanges)) return;
     _seenChanges = changes;
@@ -69,6 +77,7 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
     void reload() {
       vm.load();
       profileVm.load();
+      context.read<SettingsViewModel>().load();
     }
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -122,11 +131,12 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
     // ③ 빈
     if (all.isEmpty) return [fill(const EmptyView())];
 
+    final hideHiring = _hideHiring ?? true;
     // ④ 데이터 (순서는 ViewModel이 최신 날짜순으로 맞춰 준다)
     final inCategory = [
       for (final n in all)
         if (_category == null
-            ? _showHiring || n.category != _hiring
+            ? _showHiring || !hideHiring || !n.isHiring
             : n.category == _category)
           (notice: n, judgement: vm.judgementOf(n, profile)),
     ];
@@ -138,8 +148,8 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
     int count(Verdict v) =>
         inCategory.where((item) => item.judgement.verdict == v).length;
     // 분류를 고르면 채용은 어차피 대상이 아니라서, 숨김 안내는 '전체'에서만 보여 준다
-    final hiringCount = _category == null
-        ? all.where((n) => n.category == _hiring).length
+    final hiringCount = _category == null && hideHiring
+        ? all.where((n) => n.isHiring).length
         : 0;
 
     final alerts = context.watch<AlertViewModel>();
@@ -154,7 +164,7 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
             count: alerts.banner.length,
             judgement: vm.judgementOf(arrived, profile),
             onOpen: () {
-              alerts.closeBanner();
+              alerts.openBanner(arrived);
               _open(arrived);
             },
           ),
@@ -358,6 +368,7 @@ class _Header extends StatelessWidget {
                     icon: const Icon(Icons.refresh),
                     onPressed: onRefresh,
                   ),
+                  const _Bell(),
                 ],
               ),
             ),
@@ -412,6 +423,36 @@ class _Header extends StatelessWidget {
           ),
         const SizedBox(height: 12),
       ],
+    );
+  }
+}
+
+/// 종: 읽지 않은 알림 수를 보여 주고, 누르면 받은 알림이 위로 쌓인다(아래 탭이 가려진다)
+class _Bell extends StatelessWidget {
+  const _Bell();
+
+  @override
+  Widget build(BuildContext context) {
+    final unread = context.watch<AlertViewModel>().unread.length;
+    final onNavy = Theme.of(context).colorScheme.onPrimary;
+    return IconButton(
+      tooltip: unread == 0 ? '받은 알림' : '받은 알림, 읽지 않은 알림 $unread건',
+      color: onNavy,
+      icon: ExcludeSemantics(
+        child: Badge(
+          isLabelVisible: unread > 0,
+          label: Text('$unread'),
+          backgroundColor: onNavy,
+          textColor: AppColors.navy,
+          textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900),
+          child: Icon(
+            unread > 0 ? Icons.notifications : Icons.notifications_none,
+          ),
+        ),
+      ),
+      onPressed: () => Navigator.of(
+        context,
+      ).push(motionRoute(context, const AlertsScreen())),
     );
   }
 }

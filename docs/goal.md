@@ -50,7 +50,7 @@
 - 쓰기: PATCH /profile (내 조건), POST · DELETE /plans (지원 예정), PATCH /settings (알림 설정)
 
 ## 6. 공유 상태 (Provider)
-- ViewModel: NoticeViewModel (공지 · 조건 · 새 공지 확인 · 받은 알림과 읽지 않은 수), ProfileViewModel (내 조건)
+- ViewModel: NoticeViewModel (공지 · 조건 · 새 공지 확인), ProfileViewModel (내 조건), PlanViewModel (지원 예정), AlertViewModel (배너 · 받은 알림과 읽지 않은 수), SettingsViewModel (움직임 줄이기 · 알림 설정), TabViewModel (아래 탭)
   - 받은 알림은 앱 메모리에만 둔다. 앱을 다시 켜면 비워진다(앱이 켜져 있을 때만 새 공지를 확인하기 때문).
 - 판정: `lib/logic/judge.dart` 순수 함수 (테스트 대상)
 - 같이 보는 화면: 목록 · 상세 · 지원 예정 · 받은 알림. 내 조건을 저장하면 네 화면의 배지가 같이 바뀌고, 판정이 바뀐 공지는 받은 알림에 "판정 바뀜"으로 들어간다.

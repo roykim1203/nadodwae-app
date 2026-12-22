@@ -2,6 +2,7 @@
 import 'package:final_starter/data/memory_notice_repository.dart';
 import 'package:final_starter/data/notice_repository.dart';
 import 'package:final_starter/main.dart';
+import 'package:final_starter/models/alert_settings.dart';
 import 'package:final_starter/models/condition.dart';
 import 'package:final_starter/models/detail.dart';
 import 'package:final_starter/models/major.dart';
@@ -36,6 +37,8 @@ class FakeNoticeRepository implements NoticeRepository {
   final bool failSave; // true면 내 조건 저장만 실패한다
   bool failMajors; // true면 전공 목록만 실패한다
   bool failPlanWrite; // true면 지원 예정 담기 · 빼기만 실패한다
+  AlertSettings settings = const AlertSettings();
+  bool failSettings = false; // true면 알림 설정 저장만 실패한다
 
   Future<T> _reply<T>(T value) async {
     if (fail) throw Exception('가짜 서버 오류');
@@ -67,6 +70,15 @@ class FakeNoticeRepository implements NoticeRepository {
   Future<Profile> saveProfile(Profile next) async {
     if (failSave) throw Exception('가짜 저장 오류');
     return profile = next;
+  }
+
+  @override
+  Future<AlertSettings> fetchSettings() => _reply(settings);
+
+  @override
+  Future<AlertSettings> saveSettings(AlertSettings next) async {
+    if (failSettings) throw Exception('가짜 설정 저장 오류');
+    return settings = next;
   }
 
   @override

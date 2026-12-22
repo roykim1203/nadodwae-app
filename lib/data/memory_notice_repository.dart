@@ -1,5 +1,6 @@
 // 메모리 Repository — 서버 없이 도는 데모 모드(--dart-define=DEMO=true)용.
 // 수업 과제의 "json-server에서 읽고 쓰기"는 HttpNoticeRepository로 한다. 이 파일은 데모 전용이다.
+import '../models/alert_settings.dart';
 import '../models/condition.dart';
 import '../models/detail.dart';
 import '../models/major.dart';
@@ -36,6 +37,16 @@ class MemoryNoticeRepository implements NoticeRepository {
   @override
   Future<Profile> saveProfile(Profile profile) =>
       Future.delayed(_latency, () => _profile = profile);
+
+  AlertSettings _settings = const AlertSettings();
+
+  @override
+  Future<AlertSettings> fetchSettings() =>
+      Future.delayed(_latency, () => _settings);
+
+  @override
+  Future<AlertSettings> saveSettings(AlertSettings settings) =>
+      Future.delayed(_latency, () => _settings = settings);
 
   final _plans = <Plan>[]; // 지원 예정도 메모리에만 둔다
   int _nextPlanId = 1;

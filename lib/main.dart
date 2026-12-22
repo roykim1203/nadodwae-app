@@ -5,7 +5,7 @@
 //   2 상세   NoticeDetailScreen — 판정 결과 · 조건 줄 · 원문 근거 + Hero 전환 (동작)
 //   3 내 조건 ProfileFormScreen  — Form 검증 + PATCH /profile → 다시 판정 (동작)
 //   4 지원 예정 PlansScreen       — GET · POST · DELETE /plans, 마감 가까운 순 (동작)
-//   5        TodoScreen         — 받은 알림으로 바꿀 자리             (TODO)
+//   5 받은 알림 AlertsScreen      — 마감 7일 이내 · 새 공지 · 판정 바뀜, PATCH /settings (동작, 공지 화면의 종)
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -57,11 +57,12 @@ class AppRoot extends StatelessWidget {
         ),
         ChangeNotifierProvider(create: (_) => ProfileViewModel(repository)),
         ChangeNotifierProvider(create: (_) => PlanViewModel(repository)),
-        ChangeNotifierProvider(create: (_) => SettingsViewModel()),
+        ChangeNotifierProvider(create: (_) => SettingsViewModel(repository)),
         ChangeNotifierProvider(create: (_) => TabViewModel()),
-        // 새 공지를 찾는 상태와 내 조건을 같이 보므로 둘보다 뒤에 둔다
+        // 공지 · 내 조건 · 설정을 같이 보므로 셋보다 뒤에 둔다
         ChangeNotifierProvider(
-          create: (context) => AlertViewModel(context.read(), context.read()),
+          create: (context) =>
+              AlertViewModel(context.read(), context.read(), context.read()),
         ),
       ],
       child: const FinalStarterApp(),
