@@ -97,7 +97,13 @@ class _AppSettings extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           FilledButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () {
+              // 방금 움직임 줄이기를 켰으면 시트도 내려가는 움직임 없이 바로 닫는다
+              final navigator = Navigator.of(context);
+              reduceMotion(context)
+                  ? navigator.removeRoute(ModalRoute.of(context)!)
+                  : navigator.pop();
+            },
             child: const Text('완료'),
           ),
         ],

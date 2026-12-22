@@ -339,9 +339,13 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
         ),
         if (helper != null) ...[
           const SizedBox(height: 5),
-          Text(
-            helper,
-            style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
+          Padding(
+            // 입력 칸 아래의 작은 글자와 시작 위치를 맞춘다
+            padding: const EdgeInsets.only(left: 18),
+            child: Text(
+              helper,
+              style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
+            ),
           ),
         ],
       ],

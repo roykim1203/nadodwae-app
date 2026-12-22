@@ -14,11 +14,29 @@ bool reduceMotion(BuildContext context) {
 PageRoute<T> motionRoute<T>(BuildContext context, Widget page) {
   final reduce = reduceMotion(context);
   final duration = reduce ? Duration.zero : const Duration(milliseconds: 350);
-  return PageRouteBuilder<T>(
+  return _FadeRoute<T>(
     transitionDuration: duration,
     reverseTransitionDuration: duration,
     pageBuilder: (context, animation, secondaryAnimation) => page,
     transitionsBuilder: (context, animation, secondaryAnimation, child) =>
         FadeTransition(opacity: animation, child: child),
   );
+}
+
+class _FadeRoute<T> extends PageRouteBuilder<T> {
+  _FadeRoute({
+    required super.pageBuilder,
+    required super.transitionsBuilder,
+    required super.transitionDuration,
+    required super.reverseTransitionDuration,
+  });
+
+  /// 이 화면을 연 뒤에 움직임 줄이기를 켰을 수 있어서, 닫을 때 한 번 더 확인한다
+  @override
+  bool didPop(T? result) {
+    if (reduceMotion(navigator!.context)) {
+      controller?.reverseDuration = Duration.zero;
+    }
+    return super.didPop(result);
+  }
 }

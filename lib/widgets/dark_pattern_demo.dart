@@ -26,10 +26,15 @@ class _DarkPatternDemoState extends State<DarkPatternDemo> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
+          // 한 줄에 다 들어가지 않으면(글자를 키웠을 때) 버튼이 다음 줄로 내려간다
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              children: [
+                const Text(
                   '다크패턴 예시 · 미리 체크된 선택',
                   style: TextStyle(
                     fontSize: 12,
@@ -37,11 +42,7 @@ class _DarkPatternDemoState extends State<DarkPatternDemo> {
                     color: AppColors.checkText,
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              // Flexible: 글자를 크게 키워도 버튼이 상자 밖으로 나가지 않게
-              Flexible(
-                child: OutlinedButton(
+                OutlinedButton(
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.checkText,
                     minimumSize: const Size(44, 44),
@@ -55,8 +56,8 @@ class _DarkPatternDemoState extends State<DarkPatternDemo> {
                     style: const TextStyle(fontSize: 12),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 4),
           ...(_showHonest ? _honest() : _dark()),
