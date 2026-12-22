@@ -1,5 +1,6 @@
 // 데이터 모양 — server/db.json의 "notices" 한 항목.
 // 수집 스크립트(server/collect.js)가 넣는 값이라 앱은 읽기만 한다. (toJson이 없는 이유)
+import 'json_read.dart';
 
 class Notice {
   const Notice({
@@ -26,24 +27,15 @@ class Notice {
   /// 번호가 없으면 어떤 공지인지 알 수 없으므로 null을 돌려주고 목록에서 뺀다.
   static Notice? fromJson(Object? json) {
     if (json is! Map) return null;
-    final id = int.tryParse('${json['id']}'); // 숫자 · 문자 번호 모두 받는다
+    final id = readId(json, 'id');
     if (id == null) return null;
-
-    String text(String key) {
-      final value = json[key];
-      return value is String ? value : '';
-    }
-
-    final date = text('date');
     return Notice(
       id: id,
-      title: text('title'),
-      category: text('category'),
-      date: _ymd.hasMatch(date) ? date : '',
-      link: text('link'),
-      majors: text('majors'),
+      title: readText(json, 'title'),
+      category: readText(json, 'category'),
+      date: readDate(json, 'date'),
+      link: readText(json, 'link'),
+      majors: readText(json, 'majors'),
     );
   }
-
-  static final _ymd = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 }

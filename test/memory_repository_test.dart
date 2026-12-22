@@ -14,6 +14,17 @@ void main() {
     }
   });
 
+  test('메모리 Repository: 조건을 정리한 공지는 모두 목록에 있고, 전공은 5개다', () async {
+    final repo = MemoryNoticeRepository();
+    final ids = (await repo.fetchNotices()).map((n) => n.id).toSet();
+    final details = await repo.fetchDetails();
+    final conditions = await repo.fetchConditions();
+    expect(details.map((d) => d.id).toSet(), ids);
+    expect(ids, containsAll({for (final c in conditions) c.noticeId}));
+    expect(await repo.fetchMajors(), hasLength(5));
+    expect((await repo.fetchProfile()).major, '응용정보공학');
+  });
+
   testWidgets('데모 모드 앱: 서버 없이 목록이 보인다', (tester) async {
     await tester.pumpWidget(AppRoot(repository: MemoryNoticeRepository()));
     await tester.pumpAndSettle();

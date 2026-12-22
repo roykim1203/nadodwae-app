@@ -1,0 +1,258 @@
+// 판정 규칙 테스트 — 판정이 틀리면 지원할 기회를 놓치므로 경계값과 비운 칸을 고정해 둔다.
+// 공지 6건과 조건은 시드와 같은 데모 데이터를 쓴다. 내 조건은 지어낸 값이다.
+import 'package:final_starter/data/memory_notice_repository.dart';
+import 'package:final_starter/logic/judge.dart';
+import 'package:final_starter/models/condition.dart';
+import 'package:final_starter/models/detail.dart';
+import 'package:final_starter/models/notice.dart';
+import 'package:final_starter/models/profile.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final _today = DateTime(2026, 12, 21);
+
+/// 예시 프로필에서 몇 칸만 바꾼다. 비우려면 blank에 칸 이름을 넣는다
+Profile _profile({
+  String major = '응용정보공학',
+  int semesters = 4,
+  num gpa = 3.2,
+  Set<String> blank = const {},
+}) => Profile(
+  major: major,
+  semesters: blank.contains('semesters') ? null : semesters,
+  gpa: blank.contains('gpa') ? null : gpa,
+  credits: blank.contains('credits') ? null : 18,
+  toefl: blank.contains('toefl') ? null : 90,
+  korean: blank.contains('korean') ? null : true,
+);
+
+const _allBlank = {'semesters', 'gpa', 'credits', 'toefl', 'korean'};
+
+Detail? _detail(int id) => demoDetails.where((d) => d.id == id).firstOrNull;
+
+Judgement _judge(int id, [Profile? profile]) => judge(
+  demoNotices.firstWhere((n) => n.id == id),
+  _detail(id),
+  demoConditions,
+  profile ?? _profile(),
+  _today,
+);
+
+/// 여러 공지의 판정을 한 번에
+Map<int, Verdict> _verdicts(Profile profile, List<int> ids) => {
+  for (final id in ids) id: _judge(id, profile).verdict,
+};
+
+/// 지어낸 공지 1번에 조건을 붙여 판정한다
+Judgement _judgeWith(List<Condition> conditions, [Profile? profile]) => judge(
+  const Notice(id: 1),
+  const Detail(id: 1),
+  conditions,
+  profile ?? _profile(),
+  _today,
+);
+
+void main() {
+  group('예시 프로필', () {
+    test('공지 6건의 판정', () {
+      expect(_verdicts(_profile(), [2264, 2261, 2258, 2250, 2253, 2265]), {
+        2264: Verdict.ok,
+        2261: Verdict.ok,
+        2258: Verdict.ok,
+        2250: Verdict.check,
+        2253: Verdict.closed,
+        2265: Verdict.all,
+      });
+    });
+
+    test('이유 한 줄', () {
+      expect(_judge(2264).reason, '학기·평점·TOEFL 충족');
+      expect(_judge(2250).reason, '확인 2개 · 직전 학기 성적 백분위 70점 이상·만 40세 미만');
+      expect(_judge(2253).reason, '접수 12/15 마감');
+      expect(_judge(2265).reason, '지원 자격 제한 없음');
+    });
+
+    test('조건 줄: 조건 문장과 내 값이 같이 나온다', () {
+      final rows = _judge(2264).rows;
+      expect(rows.map((r) => r.label).first, 'GLC 소속 · 최소 2개 학기 수료');
+      expect(rows.map((r) => r.mine), [
+        '내 이수 4학기',
+        '내 평점 3.2',
+        '내 TOEFL 90',
+        '예상 졸업 2029년 2월 (8학기 기준)',
+      ]);
+      expect(rows.map((r) => r.met), everyElement(Met.yes));
+    });
+  });
+
+  group('경계값', () {
+    test('평점 2.7은 미해당, 2.8은 정확히 지원 가능', () {
+      final low = _judge(2264, _profile(gpa: 2.7));
+      expect(low.verdict, Verdict.no);
+      expect(low.reason, '평점 2.8 이상 필요');
+      expect(_judge(2264, _profile(gpa: 2.8)).verdict, Verdict.ok);
+    });
+
+    test('6학기는 2028년 2월 졸업 예정이라 2264 미해당', () {
+      final j = _judge(2264, _profile(semesters: 6));
+      expect(j.verdict, Verdict.no);
+      expect(j.reason, '2028년 2월 졸업 예정자 제외');
+    });
+
+    test('max도 경계값을 포함한다: 2258은 6학기까지 가능, 7학기는 미해당', () {
+      expect(_judge(2258, _profile(semesters: 6)).verdict, Verdict.ok);
+      final over = _judge(2258, _profile(semesters: 7));
+      expect((over.verdict, over.reason), (Verdict.no, '이수 6학기까지만'));
+    });
+
+    test('마감 날짜 당일까지는 마감이 아니다', () {
+      Verdict on(int day) => judge(
+        demoNotices.firstWhere((n) => n.id == 2253),
+        _detail(2253),
+        demoConditions,
+        _profile(),
+        DateTime(2026, 12, day, 23, 59),
+      ).verdict;
+      expect(on(15), isNot(Verdict.closed));
+      expect(on(16), Verdict.closed);
+    });
+
+    test('1학기만 이수하면 2258 · 2261 · 2250 미해당', () {
+      expect(
+        _verdicts(_profile(semesters: 1), [2258, 2261, 2250]).values,
+        everyElement(Verdict.no),
+      );
+    });
+  });
+
+  group('전공', () {
+    test('문화미디어는 2261 미해당', () {
+      final j = _judge(2261, _profile(major: '문화미디어'));
+      expect((j.verdict, j.reason), (Verdict.no, '응용정보공학 전공만'));
+    });
+
+    test('배정 전이면 2258 · 2261 미해당', () {
+      expect(
+        _verdicts(_profile(major: ''), [2258, 2261]).values,
+        everyElement(Verdict.no),
+      );
+    });
+
+    test('전공 공지: 내 전공과 다르면 다른 전공, 같으면 조건 미정리', () {
+      const notice = Notice(id: 2252, majors: '바이오생활공학');
+      Judgement of(String major) =>
+          judge(notice, null, demoConditions, _profile(major: major), _today);
+
+      final other = of('응용정보공학');
+      expect((other.verdict, other.reason), (Verdict.other, '바이오생활공학 공지'));
+      expect(of('바이오생활공학').verdict, Verdict.raw);
+      expect(of('').verdict, Verdict.other); // 배정 전
+    });
+  });
+
+  group('비운 칸은 미해당이 아니라 확인 필요', () {
+    test('TOEFL 비움 → 2264 확인 필요', () {
+      final j = _judge(2264, _profile(blank: {'toefl'}));
+      expect((j.verdict, j.reason), (Verdict.check, '확인 1개 · TOEFL 비움'));
+      expect(j.rows[2].mine, contains('비워 뒀어요'));
+    });
+
+    test('이수 학기 비움 → 2264 · 2261 · 2258 · 2250 확인 필요', () {
+      final p = _profile(blank: {'semesters'});
+      expect(
+        _verdicts(p, [2264, 2261, 2258, 2250]).values,
+        everyElement(Verdict.check),
+      );
+      // 2264는 두 조건이 이수 학기를 쓰지만 같은 문구는 한 번만 나온다
+      expect(_judge(2264, p).reason, '확인 2개 · 이수 학기 비움');
+    });
+
+    test('전공만 넣고 나머지를 모두 비우면 미해당 0건', () {
+      final p = _profile(blank: _allBlank);
+      final verdicts = _verdicts(p, [for (final n in demoNotices) n.id]);
+      expect(verdicts.length, 6);
+      expect(verdicts.values, isNot(contains(Verdict.no)));
+    });
+
+    test('비운 칸이 있어도 미충족이 하나라도 있으면 미해당', () {
+      final j = _judge(2264, _profile(gpa: 2.7, blank: {'toefl'}));
+      expect(j.verdict, Verdict.no);
+    });
+  });
+
+  group('정리가 덜 됐거나 이상한 데이터', () {
+    test('/details에 없는 공지는 조건 미정리', () {
+      final j = judge(
+        const Notice(id: 9999),
+        null,
+        demoConditions,
+        _profile(),
+        _today,
+      );
+      expect((j.verdict, j.reason), (Verdict.raw, '원문에서 조건 확인'));
+    });
+
+    test('/details만 있고 조건이 한 줄도 없으면 지원 가능이 아니라 조건 미정리', () {
+      expect(_judgeWith(const []).verdict, Verdict.raw);
+    });
+
+    test('모르는 칸 이름 · 기준 없는 숫자 조건은 확인 필요', () {
+      for (final c in const [
+        Condition(id: 1, noticeId: 1, field: 'height', min: 1, label: '키'),
+        Condition(id: 1, noticeId: 1, field: 'gpa', label: '평점'),
+        Condition(id: 1, noticeId: 1, field: 'korean', label: '국적'),
+      ]) {
+        expect(_judgeWith([c]).verdict, Verdict.check, reason: c.field);
+      }
+    });
+
+    test('8학기를 마치면 졸업 시기를 단정하지 않고 확인 필요', () {
+      final j = _judge(2264, _profile(semesters: 8));
+      expect((j.verdict, j.reason), (Verdict.check, '확인 1개 · 졸업 시기'));
+    });
+  });
+
+  test('국적 조건: 외국 국적이면 2250 미해당', () {
+    final j = _judge(
+      2250,
+      const Profile(major: '국제통상', semesters: 4, credits: 18, korean: false),
+    );
+    expect((j.verdict, j.reason), (Verdict.no, '대한민국 국적만'));
+  });
+
+  test('예상 졸업: 8학기 기준으로 남은 학기를 센다', () {
+    expect(
+      [for (var s = 0; s <= 8; s++) expectedGraduation(s)],
+      [
+        '2031-02', '2030-08', '2030-02', '2029-08', '2029-02', //
+        '2028-08', '2028-02', '2027-08', null,
+      ],
+    );
+  });
+
+  test('D-day: 시작 전이면 시작 날도 알려 주고, 7일 이내면 급함', () {
+    (String, bool)? on(int id, int month, int day) {
+      final d = dDayOf(_detail(id), DateTime(2026, month, day, 18));
+      return d == null ? null : (d.text, d.urgent);
+    }
+
+    expect(on(2261, 12, 21), ('내일 시작 · D-7', true));
+    expect(on(2264, 12, 21), ('12/28 시작 · D-14', false));
+    expect(on(2261, 12, 22), ('D-6', true)); // 시작한 날부터는 마감만
+    expect(on(2261, 12, 28), ('오늘 마감', true));
+    expect(on(2261, 12, 29), ('마감', false));
+    expect(on(2265, 12, 21), isNull); // 원문에 날짜가 없는 공지
+    expect(dDayOf(null, _today), isNull);
+  });
+
+  test('안 되는 공지 = 미해당 · 마감 · 다른 전공', () {
+    expect(Verdict.values.where((v) => v.isBlocked), {
+      Verdict.no,
+      Verdict.closed,
+      Verdict.other,
+    });
+  });
+
+  test('평점은 소수 첫째 자리까지 늘 보여 준다', () {
+    expect([gpaText(3), gpaText(3.2), gpaText(3.25)], ['3.0', '3.2', '3.25']);
+  });
+}

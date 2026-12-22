@@ -1,0 +1,254 @@
+// 판정 규칙 — 공지의 조건과 내 조건을 맞춰 보는 순수 함수.
+// 화면 · 서버 · 시계를 모른다(오늘 날짜도 받아서 쓴다). 그래서 같은 값을 넣으면 늘 같은 답이 나온다.
+// 원칙: 모르는 것(비워 둔 칸 · 앱이 비교할 수 없는 조건)은 "미해당"이 아니라 "확인 필요"다.
+import '../models/condition.dart';
+import '../models/detail.dart';
+import '../models/notice.dart';
+import '../models/profile.dart';
+
+/// 판정 종류 7개. 글자는 배지에 그대로 쓴다 (docs/design.md 4절)
+enum Verdict {
+  ok('지원 가능'),
+  check('확인 필요'),
+  no('미해당'),
+  all('누구나'),
+  closed('마감'),
+  raw('조건 미정리'),
+  other('다른 전공');
+
+  const Verdict(this.label);
+  final String label;
+
+  /// "안 되는 공지" — 목록에서 숨기기와 알림에서 빼기가 이 같은 규칙을 쓴다
+  bool get isBlocked => this == no || this == closed || this == other;
+}
+
+/// 조건 한 줄의 결과
+enum Met {
+  yes('충족'),
+  no('미충족'),
+  unknown('확인 필요');
+
+  const Met(this.label);
+  final String label;
+}
+
+/// 조건 한 줄: 조건 문장 · 결과 · 내 값
+class ConditionRow {
+  const ConditionRow({
+    required this.label,
+    required this.met,
+    required this.mine,
+    required this.short,
+  });
+
+  final String label; // 조건 문장 (예: 전 학년 평점 2.8/4.3 이상)
+  final Met met;
+  final String mine; // 내 값 (예: 내 평점 3.2 · 평점을 비워 뒀어요)
+  final String short; // 판정 이유에 쓰는 짧은 말 (예: 평점 2.8 이상 필요 · 평점 비움)
+}
+
+/// 공지 하나의 판정 결과
+class Judgement {
+  const Judgement(this.verdict, this.reason, this.rows);
+
+  final Verdict verdict;
+  final String reason; // 이유 한 줄
+  final List<ConditionRow> rows;
+}
+
+/// 공지 하나를 내 조건으로 판정한다. [conditions]에는 다른 공지의 조건이 섞여 있어도 된다.
+Judgement judge(
+  Notice notice,
+  Detail? detail,
+  List<Condition> conditions,
+  Profile profile,
+  DateTime today,
+) {
+  final mine = conditions.where((c) => c.noticeId == notice.id).toList();
+  final rows = [for (final c in mine) _checkCondition(c, profile)];
+
+  // ① 다른 전공 공지
+  if (notice.majors.isNotEmpty && notice.majors != profile.major) {
+    return Judgement(Verdict.other, '${notice.majors} 공지', rows);
+  }
+  // ② 사람이 아직 정리하지 않은 공지
+  const raw = Judgement(Verdict.raw, '원문에서 조건 확인', []);
+  if (detail == null) return raw;
+  // ③ 신청이 끝난 공지
+  final daysLeft = _daysUntil(detail.end, today);
+  if (daysLeft != null && daysLeft < 0) {
+    return Judgement(Verdict.closed, '접수 ${_monthDay(detail.end)} 마감', rows);
+  }
+  // ④ 자격 제한이 없는 공지
+  if (detail.openToAll) {
+    return Judgement(Verdict.all, '지원 자격 제한 없음', rows);
+  }
+  // 조건이 한 줄도 없으면 맞춰 본 것이 없으므로 "지원 가능"이라고 하지 않는다
+  if (rows.isEmpty) return raw;
+
+  // ⑤ 조건마다 충족 · 미충족 · 확인 필요
+  final unmet = rows.where((r) => r.met == Met.no);
+  if (unmet.isNotEmpty) return Judgement(Verdict.no, unmet.first.short, rows);
+
+  final unknown = rows.where((r) => r.met == Met.unknown);
+  if (unknown.isNotEmpty) {
+    // 같은 칸을 두 조건이 쓰면 같은 문구가 나오므로 한 번만 적는다
+    final shorts = {for (final r in unknown) r.short}.join('·');
+    return Judgement(Verdict.check, '확인 ${unknown.length}개 · $shorts', rows);
+  }
+
+  final fields = {for (final c in mine) _fieldName(c.field)}.join('·');
+  return Judgement(Verdict.ok, '$fields 충족', rows);
+}
+
+/// 조건 한 줄을 내 값과 맞춰 본다
+ConditionRow _checkCondition(Condition c, Profile p) {
+  ConditionRow row(Met met, String mine, String short) =>
+      ConditionRow(label: c.label, met: met, mine: mine, short: short);
+  ConditionRow result(bool met, String mine, String need) =>
+      row(met ? Met.yes : Met.no, mine, need);
+  // 비워 둔 칸은 미충족이 아니라 확인 필요
+  ConditionRow blank(String what, String short) =>
+      row(Met.unknown, '$what 비워 뒀어요', '$short 비움');
+  // 앱이 비교할 수 없는 조건
+  final unknown = row(Met.unknown, '앱이 판정할 수 없어요 · 원문에서 확인해 주세요', c.label);
+
+  // 숫자 조건: min 이상 · max 이하 (둘 다 경계값 포함)
+  ConditionRow range(num mine, String Function(num) text) {
+    final min = c.min, max = c.max;
+    if (min == null && max == null) return unknown;
+    final low = min != null && mine < min;
+    final high = max != null && mine > max;
+    final need = [
+      if (min != null && !high) '${text(min)} 이상 필요',
+      if (max != null && !low) '${text(max)}까지만',
+    ].join(' · ');
+    return result(!low && !high, '내 ${text(mine)}', need);
+  }
+
+  final value = c.value;
+  switch (c.field) {
+    case 'semesters':
+      final mine = p.semesters;
+      if (mine == null) return blank('이수 학기를', '이수 학기');
+      return range(mine, (n) => '이수 ${_number(n)}학기');
+    case 'gpa':
+      final mine = p.gpa;
+      if (mine == null) return blank('평점을', '평점');
+      return range(mine, (n) => '평점 ${gpaText(n)}');
+    case 'credits':
+      final mine = p.credits;
+      if (mine == null) return blank('직전 학기 학점을', '학점');
+      return range(mine, (n) => '직전 학기 ${_number(n)}학점');
+    case 'toefl':
+      final mine = p.toefl;
+      if (mine == null) return blank('TOEFL 점수를', 'TOEFL');
+      return range(mine, (n) => 'TOEFL ${_number(n)}');
+    case 'korean' when value is bool:
+      final mine = p.korean;
+      if (mine == null) return blank('국적을', '국적');
+      return result(
+        mine == value,
+        mine ? '내 국적 대한민국' : '내 국적 외국',
+        value ? '대한민국 국적만' : '외국 국적만',
+      );
+    // 전공은 필수라 비운 칸이 없다. ""는 "배정 전"이라는 확실한 값이다
+    case 'majorAssigned':
+      return result(p.major.isNotEmpty, _majorText(p), '전공 배정 필요');
+    case 'majorIn' when value is String:
+      return result(p.major == value, _majorText(p), '$value 전공만');
+    case 'gradNot' when value is String:
+      final semesters = p.semesters;
+      if (semesters == null) return blank('이수 학기를', '이수 학기');
+      final grad = expectedGraduation(semesters);
+      if (grad == null) {
+        return row(Met.unknown, '8학기를 마쳐서 졸업 시기를 계산할 수 없어요', '졸업 시기');
+      }
+      return result(
+        grad != value,
+        '예상 졸업 ${_yearMonth(grad)} (8학기 기준)',
+        '${_yearMonth(value)} 졸업 예정자 제외',
+      );
+    default:
+      return unknown;
+  }
+}
+
+/// 예상 졸업 시기 'YYYY-MM' — 8학기 졸업 기준. 이미 8학기를 마쳤으면 null.
+/// 남은 학기를 2027년 1학기부터 센다. 마지막 학기가 1학기면 그해 8월, 2학기면 다음 해 2월 졸업.
+String? expectedGraduation(int semesters) {
+  const firstYear = 2027; // 해가 바뀌면 다음 1학기의 연도로 고친다
+  final left = 8 - semesters;
+  if (left <= 0) return null;
+  final year = firstYear + (left - 1) ~/ 2; // 마지막 학기가 있는 해
+  return left.isOdd ? '$year-08' : '${year + 1}-02';
+}
+
+/// 마감까지 남은 날 (예: D-7 · 내일 시작 · D-7)
+class DDay {
+  const DDay(this.text, {required this.urgent});
+
+  final String text;
+  final bool urgent; // 마감 7일 이내
+}
+
+/// 신청 기간이 원문에 없으면 null
+DDay? dDayOf(Detail? detail, DateTime today) {
+  if (detail == null) return null;
+  final toStart = _daysUntil(detail.start, today);
+  final toEnd = _daysUntil(detail.end, today);
+  if (toEnd != null && toEnd < 0) return const DDay('마감', urgent: false);
+
+  final parts = [
+    if (toStart == 1) '내일 시작',
+    if (toStart != null && toStart > 1) '${_monthDay(detail.start)} 시작',
+    if (toEnd == 0) '오늘 마감' else if (toEnd != null) 'D-$toEnd',
+  ];
+  if (parts.isEmpty) return null;
+  return DDay(parts.join(' · '), urgent: toEnd != null && toEnd <= 7);
+}
+
+/// 평점은 3.0처럼 소수 첫째 자리까지는 늘 보여 준다 (3 → 3.0, 3.25 → 3.25)
+String gpaText(num gpa) {
+  final text = gpa.toStringAsFixed(2);
+  return text.endsWith('0') ? text.substring(0, text.length - 1) : text;
+}
+
+String _number(num n) => n % 1 == 0 ? '${n.toInt()}' : '$n';
+
+String _majorText(Profile p) => p.major.isEmpty ? '전공 배정 전' : '내 전공 ${p.major}';
+
+String _fieldName(String field) => switch (field) {
+  'semesters' || 'gradNot' => '학기',
+  'gpa' => '평점',
+  'credits' => '학점',
+  'toefl' => 'TOEFL',
+  'korean' => '국적',
+  _ => '전공',
+};
+
+/// 'YYYY-MM-DD'까지 남은 날. 시각과 서머타임에 흔들리지 않게 날짜만 UTC로 바꿔 뺀다
+int? _daysUntil(String ymd, DateTime today) {
+  final day = DateTime.tryParse(ymd);
+  if (day == null) return null;
+  return DateTime.utc(
+    day.year,
+    day.month,
+    day.day,
+  ).difference(DateTime.utc(today.year, today.month, today.day)).inDays;
+}
+
+/// '2026-12-15' → '12/15'
+String _monthDay(String ymd) {
+  final day = DateTime.parse(ymd);
+  return '${day.month}/${day.day}';
+}
+
+/// '2028-02' → '2028년 2월'. 형식이 다르면 그대로 보여 준다
+String _yearMonth(String ym) {
+  final parts = ym.split('-').map(int.tryParse).toList();
+  return parts.length == 2 && !parts.contains(null)
+      ? '${parts[0]}년 ${parts[1]}월'
+      : ym;
+}

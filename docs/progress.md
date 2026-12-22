@@ -17,3 +17,4 @@
 | 12/22 | 공지 목록 화면 (남색 띠 · 공지 카드 · 분류 칩 · 채용 숨김) | analyze ✓ test ✓ (21개) build web ✓ | 상세 · 폼 · AI 카드 정리 |
 | 12/23 | 앱 이름과 첫 화면 문구를 나도돼로 (탭 제목 · 띠 문구) | analyze ✓ test ✓ (21개) build web ✓ | 2단계 (폼 · 상세 · AI 카드는 2~4단계에서 새로 만들기) |
 | 12/23 | 휴대폰 앱 이름을 나도돼로 (Android · iOS · macOS, iOS 번들 ID) | analyze ✓ test ✓ (21개) build web ✓ · 아이폰 빌드는 맥북에서 확인 예정 | 2단계 (폼 · 상세 · AI 카드는 2~4단계에서 새로 만들기) |
+| 12/23 | 판정 규칙 (lib/logic/judge.dart) · 모델 4개 · /details · /conditions · /profile · /majors 읽기 | analyze ✓ test ✓ (51개 = 기존 21 + 새 30) build web ✓ | 목록에 판정 배지 붙이기 |

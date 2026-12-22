@@ -5,11 +5,19 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../config.dart';
+import '../models/condition.dart';
+import '../models/detail.dart';
+import '../models/major.dart';
 import '../models/notice.dart';
+import '../models/profile.dart';
 
 /// 화면·ViewModel이 기대하는 약속(인터페이스). 구현은 바꿔 끼울 수 있다.
 abstract class NoticeRepository {
   Future<List<Notice>> fetchNotices();
+  Future<List<Detail>> fetchDetails();
+  Future<List<Condition>> fetchConditions();
+  Future<List<Major>> fetchMajors();
+  Future<Profile> fetchProfile();
 }
 
 /// json-server를 쓰는 실제 구현
@@ -19,16 +27,39 @@ class HttpNoticeRepository implements NoticeRepository {
 
   Uri _uri(String path) => Uri.parse('$apiBase/$path');
 
-  /// GET /notices — await로 응답을 기다린 뒤 JSON → Notice 목록
   @override
-  Future<List<Notice>> fetchNotices() async {
-    final res = await _client.get(_uri('notices')).timeout(_timeout);
+  Future<List<Notice>> fetchNotices() => _getList('notices', Notice.fromJson);
+
+  @override
+  Future<List<Detail>> fetchDetails() => _getList('details', Detail.fromJson);
+
+  @override
+  Future<List<Condition>> fetchConditions() =>
+      _getList('conditions', Condition.fromJson);
+
+  @override
+  Future<List<Major>> fetchMajors() => _getList('majors', Major.fromJson);
+
+  @override
+  Future<Profile> fetchProfile() async =>
+      Profile.fromJson(await _get('profile'));
+
+  /// GET /path — await로 응답을 기다린 뒤 JSON으로 푼다
+  Future<Object?> _get(String path) async {
+    final res = await _client.get(_uri(path)).timeout(_timeout);
     _check(res);
     // 한글이 깨지지 않도록 bytes를 UTF-8로 직접 디코딩
-    final decoded = jsonDecode(utf8.decode(res.bodyBytes));
+    return jsonDecode(utf8.decode(res.bodyBytes));
+  }
+
+  /// 배열을 받아 모델 목록으로. 번호가 없는 항목(null)은 뺀다
+  Future<List<T>> _getList<T extends Object>(
+    String path,
+    T? Function(Object?) fromJson,
+  ) async {
+    final decoded = await _get(path);
     if (decoded is! List) throw const FormatException('배열이 아닙니다');
-    // 번호가 없는 항목(null)은 빼고 목록을 만든다
-    return [for (final item in decoded) ?Notice.fromJson(item)];
+    return [for (final item in decoded) ?fromJson(item)];
   }
 
   void _check(http.Response res) {
