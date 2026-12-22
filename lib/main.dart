@@ -6,6 +6,7 @@
 //   3 내 조건   ProfileFormScreen  — Form 검증 + PATCH /profile → 다시 판정
 //   4 일정     ScheduleScreen     — 마감일 달력 + 지원 예정(GET · POST · DELETE /plans)
 //   5 받은 알림 AlertsScreen       — 마감 7일 이내 · 새 공지 · 판정 바뀜, 공지 화면의 종에서 연다
+//   시작       StartGate          — 앱을 새로 켤 때 1.15초, 그동안 공지를 미리 읽는다
 //   설정       SettingsScreen     — 알림 설정(PATCH /settings) · 움직임 줄이기 · 다시 불러오기 · 시연 도구 · 출처
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -14,6 +15,7 @@ import 'config.dart';
 import 'data/memory_notice_repository.dart';
 import 'data/notice_repository.dart';
 import 'screens/home_tabs.dart';
+import 'screens/start_screen.dart';
 import 'theme.dart';
 import 'viewmodels/alert_view_model.dart';
 import 'viewmodels/notice_view_model.dart';
@@ -79,7 +81,7 @@ class FinalStarterApp extends StatelessWidget {
       title: '나도돼',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
-      home: const HomeTabs(),
+      home: const StartGate(child: HomeTabs()),
       // 상세와 받은 알림은 Navigator.push(motionRoute)로 위에 쌓는다 (오른쪽에서 밀려 들어온다)
     );
   }

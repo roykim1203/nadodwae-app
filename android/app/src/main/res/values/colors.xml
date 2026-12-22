@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 시작 화면 배경: lib/theme.dart의 navy와 같은 값 -->
+    <color name="launch_background">#003876</color>
+</resources>
