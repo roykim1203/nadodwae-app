@@ -1,6 +1,8 @@
 // 4상태 중 로딩 · 오류 · 빈 화면 조각 (중간고사 예제와 같은 이름)
 import 'package:flutter/material.dart';
 
+import '../theme.dart';
+
 /// 로딩 상태 (닐슨 #1 시스템 상태의 가시성)
 class LoadingView extends StatelessWidget {
   const LoadingView({super.key, this.label = '불러오는 중…'});
@@ -37,7 +39,7 @@ class ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.wifi_off, size: 48),
+            const Icon(Icons.wifi_off, size: 48, color: AppColors.error),
             const SizedBox(height: 12),
             const Text('정보를 불러오지 못했습니다.'),
             if (message.isNotEmpty) ...[

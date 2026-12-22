@@ -1,6 +1,6 @@
 // ViewModel — 화면 여러 개가 같이 보는 상태(SSOT). 화면은 읽기만, 바꾸기는 여기 메서드로.
-//   목록 화면: noticesFuture(4상태) · isFavorite
-//   상세 화면: isFavorite · toggleFavorite  → 목록 하트에도 바로 반영 (Provider 공유)
+//   목록 화면: noticesFuture(4상태, 최신 날짜순)
+//   상세 화면: isFavorite · toggleFavorite
 import 'package:flutter/foundation.dart';
 
 import '../config.dart';
@@ -49,13 +49,17 @@ class NoticeViewModel extends ChangeNotifier {
         await Future<void>.delayed(const Duration(seconds: 3));
       case DemoState.error:
         await Future<void>.delayed(const Duration(milliseconds: 300));
-        throw Exception('데모: 일부러 낸 오류입니다 (☰ → 데모 상태 → 정상)');
+        throw Exception('데모: 일부러 낸 오류입니다 (왼쪽 위 메뉴 → 데모 상태 → 정상)');
       case DemoState.empty:
         return const [];
       case DemoState.normal:
         break;
     }
-    return _repo.fetchNotices();
+    // 최신 날짜순. 같은 날이면 번호가 큰(나중에 올라온) 공지가 위, 날짜가 없으면 맨 아래
+    return [...await _repo.fetchNotices()]..sort((a, b) {
+      final byDate = b.date.compareTo(a.date);
+      return byDate != 0 ? byDate : b.id.compareTo(a.id);
+    });
   }
 
   // ── 데모 상태 ──
@@ -73,6 +77,6 @@ class NoticeViewModel extends ChangeNotifier {
 
   void toggleFavorite(int id) {
     if (!_favorites.remove(id)) _favorites.add(id);
-    notifyListeners(); // 이 한 줄로 목록·상세가 함께 다시 그려진다
+    notifyListeners(); // 이 한 줄로 보고 있는 화면이 다시 그려진다
   }
 }

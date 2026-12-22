@@ -12,7 +12,7 @@ Future<void> _openForm(WidgetTester tester) async {
     AppRoot(repository: FakeNoticeRepository(seed: sampleNotices)),
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.byTooltip('Open navigation menu'));
+  await tester.tap(find.byTooltip('메뉴'));
   await tester.pumpAndSettle();
   await tester.tap(find.text('3 폼 (내 조건으로 바꿀 자리)'));
   await tester.pumpAndSettle();
