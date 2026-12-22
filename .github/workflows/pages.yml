@@ -1,6 +1,8 @@
-# 데모 사이트 배포 — 원본 템플릿 저장소에서만 돈다.
-# "Use this template"으로 복사한 학생 저장소에서는 아래 if 조건 때문에 건너뛴다(실패 표시 없음).
+# 나도돼 데모 배포 — main에 push하면 https://roykim1203.github.io/nadodwae-app/ 에 올린다.
+# roykim1203/nadodwae-app에서만 돈다. 복사한 다른 저장소에서는 아래 if 조건 때문에 건너뛴다(실패 표시 없음).
 # 서버(json-server)가 없는 Pages용이라 --dart-define=DEMO=true(메모리 Repository)로 빌드한다.
+# 그래서 바꾼 내용은 저장되지 않고, 새로고침하면 처음 데이터로 돌아간다.
+# 테스트는 여기서 돌리지 않는다. 커밋 전에 PC에서 tool/test_chrome.ps1로 돌린다.
 name: Deploy demo site (GitHub Pages)
 
 on:
@@ -19,26 +21,23 @@ concurrency:
 
 jobs:
   build:
-    if: github.repository == 'hongsw/gai3008-final-starter'
+    if: github.repository == 'roykim1203/nadodwae-app'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.44.0
+          flutter-version: 3.47.8
           channel: stable
       - run: flutter pub get
       - run: flutter analyze
-      - run: flutter test
-      - run: flutter build web --release --dart-define=DEMO=true --base-href /gai3008-final-starter/
-      # 기말 프로젝트 가이드(정적 HTML · PDF)를 /guide/ 아래에 함께 올린다. docs/ 마크다운은 올리지 않는다.
-      - run: cp -R guide build/web/guide
+      - run: flutter build web --release --dart-define=DEMO=true --base-href /nadodwae-app/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/web
 
   deploy:
-    if: github.repository == 'hongsw/gai3008-final-starter'
+    if: github.repository == 'roykim1203/nadodwae-app'
     needs: build
     runs-on: ubuntu-latest
     environment:
