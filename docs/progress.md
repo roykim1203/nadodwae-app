@@ -8,3 +8,4 @@
 | 12/22 | goal·menu·CLAUDE.md 작성, 시드 데이터 교체 | analyze ✓ test ✓ (8개, Chrome으로 실행 — flutter_tester.exe가 Windows 스마트 앱 컨트롤에 막힘) build web ✓ | 도메인 이름 바꾸기 (Place → Notice) |
 | 12/22 | pub get이 바꾼 설정 반영 (분석 제외 폴더 · 패키지 잠금) | analyze ✓ test ✓ (8개, Chrome으로 실행) build web ✓ | Chrome 테스트 스크립트 만들기 |
 | 12/22 | Chrome 테스트 스크립트 추가 (tool/test_chrome.ps1) | analyze ✓ test ✓ (8개, 새 스크립트로 실행) build web ✓ | 도메인 이름 바꾸기 (Place → Notice) |
+| 12/22 | 화면 구조 결정 (탭 4→3, 종 → 받은 알림, 비운 칸 = 확인 필요) | analyze ✓ test ✓ (8개) build web ✓ | 디자인 규칙 · 글꼴 파일 넣기 |

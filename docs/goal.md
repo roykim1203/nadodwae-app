@@ -19,16 +19,20 @@
 ## 3. 이뤘는지 판단하는 기준
 - [ ] 사용자 3명 중 2명이 공지 5개의 지원 가능 여부를 앱으로 1분 안에 말한다 (원문으로 직접 볼 때 걸린 시간과 비교)
 - [ ] 조건을 정리한 공지 6건에서 앱 판정과 원문이 다른 경우 0건 (판정 규칙 테스트로 확인)
+- [ ] 내 조건을 비워 둔 칸 때문에 "미해당"이 되는 경우 0건 — 비운 칸이 필요한 공지는 "확인 필요" (판정 규칙 테스트로 확인)
 - [ ] 수집 스크립트가 새 공지를 넣으면, 앱을 켠 상태에서 확인 주기 안에 새 공지 배너가 뜬다
 
 ## 4. 화면 5개 흐름 (3개 이상 실제 동작)
 | # | 화면 | 동작 여부 | 쓰는 기술 |
 |---|---|---|---|
-| 1 | 공지 목록 (분류 필터 · 판정 배지 · 새 공지 배너) | 동작 | FutureBuilder 4상태, GET /notices · /conditions, Provider |
+| 1 | 공지 목록 (분류 필터 · 판정 배지 · 새 공지 배너 · 종 · 안 되는 공지 숨기기) | 동작 | FutureBuilder 4상태, GET /notices · /conditions, Provider |
 | 2 | 공지 상세 (판정 결과 · 조건 체크 · 원문 근거) | 동작 | Navigator, Hero, POST /plans, 원문 링크 복사 |
-| 3 | 내 조건 (전공 · 학기 · 평점 · 학점 · TOEFL · 국적) | 동작 | Form + TextFormField validator, DropdownButtonFormField(전공, GET /majors), PATCH /profile, 저장하면 배지 다시 판정 |
+| 3 | 내 조건 (전공은 필수, 학기 · 평점 · 학점 · TOEFL · 국적은 비워도 됨 · 칸마다 쓰는 공지 수) | 동작 | Form + TextFormField validator, DropdownButtonFormField(전공, GET /majors), SegmentedButton(국적), PATCH /profile, 저장하면 배지 다시 판정, 맨 아래 앱 설정 시트 |
 | 4 | 지원 예정 (마감 가까운 순) | 동작 | GET /plans, DELETE /plans/{id} |
-| 5 | 알림 설정 (지원 가능한 공지만 · 채용 숨기기) | 동작 | PATCH /settings |
+| 5 | 받은 알림 (공지 화면의 종 → 마감 7일 이내 · 새 공지 · 판정 바뀜) | 동작 | NoticeViewModel의 받은 알림(메모리), 알림 설정 바텀 시트에서 PATCH /settings |
+
+- 아래 탭은 3개: 공지 · 지원 예정 · 내 조건. 받은 알림은 공지 화면 오른쪽 위 종으로 들어간다(탭에 두면 종과 겹친다).
+- 발표용 시연 도구(데모 상태 · 새 공지 도착)와 움직임 줄이기는 내 조건 맨 아래 "앱 설정 · 시연 도구" 시트에 둔다(템플릿 설정을 옮김).
 
 ## 5. 데이터 (json-server)
 - 수집한 데이터와 손으로 정리한 데이터를 나눈다. 수집 스크립트는 `/notices`에만 쓰고, 정리한 `/details` · `/conditions`는 건드리지 않는다.
@@ -38,19 +42,22 @@
 - `/conditions` (정리) — id, noticeId, field(semesters · gpa · credits · toefl · korean · majorAssigned · majorIn · gradNot · unknown), min, max, value, label
   - 조건이 본문에 숫자로 적힌 공지 6건만 정리한다. `/details`가 없는 공지는 "조건 미정리"로 보여 준다.
 - `/majors` — id, name (GLC 홈페이지 전공 소개 기준 5개: 국제통상 · 한국언어문화교육 · 문화미디어 · 바이오생활공학 · 응용정보공학)
-- `/profile` — major(전공 이름, 배정 전이면 빈 문자열), semesters, gpa, credits, toefl, korean (예시 값은 지어낸 값)
+- `/profile` — major(전공 이름, 배정 전이면 빈 문자열, 필수), semesters, gpa, credits, toefl, korean (모두 비우면 null, 예시 값은 지어낸 값)
 - `/plans` — id, noticeId
-- `/settings` — onlyEligible, hideHiring
+- `/settings` — onlyEligible(켜면 안 되는 공지 = 미해당 · 마감 · 다른 전공을 배너와 받은 알림에서 뺀다), hideHiring(목록과 알림에서 교원 채용 공고를 숨긴다)
+  - 목록의 "안 되는 공지 숨기기"는 화면 안에서만 쓰는 필터라 저장하지 않는다. 숨기는 규칙은 onlyEligible과 같다.
 - 쓰기: PATCH /profile (내 조건), POST · DELETE /plans (지원 예정), PATCH /settings (알림 설정)
 
 ## 6. 공유 상태 (Provider)
-- ViewModel: NoticeViewModel (공지 · 조건 · 새 공지 확인), ProfileViewModel (내 조건)
+- ViewModel: NoticeViewModel (공지 · 조건 · 새 공지 확인 · 받은 알림과 읽지 않은 수), ProfileViewModel (내 조건)
+  - 받은 알림은 앱 메모리에만 둔다. 앱을 다시 켜면 비워진다(앱이 켜져 있을 때만 새 공지를 확인하기 때문).
 - 판정: `lib/logic/judge.dart` 순수 함수 (테스트 대상)
-- 같이 보는 화면: 목록 · 상세 · 지원 예정. 내 조건을 저장하면 세 화면의 배지가 같이 바뀐다.
+- 같이 보는 화면: 목록 · 상세 · 지원 예정 · 받은 알림. 내 조건을 저장하면 네 화면의 배지가 같이 바뀌고, 판정이 바뀐 공지는 받은 알림에 "판정 바뀜"으로 들어간다.
 
 ## 7. 애니메이션 1개 + 왜 움직이나
 - 무엇이: 내 조건을 저장한 뒤 판정이 바뀐 배지만 한 번 뒤집힌다.
 - 왜 (결과를 알린다): 공지 10여 건 중 무엇이 바뀌었는지 눈이 바로 가게 한다. 움직임 줄이기가 켜져 있으면 뒤집지 않고 바로 바뀐다.
+- 보조 움직임: 새 공지 배너가 위에서 내려오며 나타난다(방금 도착했다는 걸 알린다). 같은 규칙으로 움직임 줄이기를 따른다.
 
 ## 8. 다크패턴 1개 (6유형 중)
 - 유형: 미리 체크된 선택
