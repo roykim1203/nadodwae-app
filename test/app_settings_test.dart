@@ -81,16 +81,11 @@ void main() {
     await tester.tap(find.text('움직임 줄이기'));
     await tester.pumpAndSettle();
     expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
-    // 방금 켰어도 시트와 내 조건 화면이 움직임 없이 닫힌다
+    // 방금 켰어도 시트가 움직임 없이 닫힌다
     await tester.tap(find.text('완료'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1));
     expect(find.byType(Switch), findsNothing);
-    await tester.tap(find.byTooltip('뒤로'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 1));
-    expect(find.byType(ProfileFormScreen), findsNothing);
-    await openProfileForm(tester);
 
     // 열자마자 제자리에 있고, 닫자마자 사라진다
     await tester.tap(find.text('앱 설정 · 시연 도구'));

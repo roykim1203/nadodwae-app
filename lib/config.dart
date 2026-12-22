@@ -29,7 +29,7 @@ const demoMode = bool.fromEnvironment('DEMO');
 
 /// 발표·데모용 시작 상태: normal · slow · error · empty
 /// 예) flutter run -d chrome --dart-define=DEMO_STATE=error
-/// 앱 안에서는 내 조건 맨 아래 "앱 설정 · 시연 도구"에서 바꾼다.
+/// 앱 안에서는 내 조건 탭 맨 아래 "앱 설정 · 시연 도구"에서 바꾼다.
 const demoStateFromDefine = String.fromEnvironment('DEMO_STATE');
 
 /// AI 기능 자리(mock)의 가짜 로딩 시간. 가이드: 미리 준비한 답을 5초 로딩 뒤 보여 줘도 된다.

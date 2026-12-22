@@ -16,6 +16,11 @@ class ProfileViewModel extends ChangeNotifier {
   Profile? _profile;
   Profile? get profile => _profile;
 
+  /// 저장된 값이 바뀔 때마다 1씩 커진다. 내 조건 화면은 이때만 칸을 새로 채워서,
+  /// 목록을 새로고침해도 입력하던 글자가 지워지지 않는다
+  int _revision = 0;
+  int get revision => _revision;
+
   Object? _error;
   Object? get error => _error;
 
@@ -24,7 +29,9 @@ class ProfileViewModel extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      _profile = await _repo.fetchProfile();
+      final loaded = await _repo.fetchProfile();
+      if (!mapEquals(loaded.toJson(), _profile?.toJson())) _revision++;
+      _profile = loaded;
     } catch (e) {
       _error = e;
     }
@@ -34,6 +41,7 @@ class ProfileViewModel extends ChangeNotifier {
   /// 저장에 성공해야만 값을 바꾼다. 실패하면 오류를 그대로 넘겨 화면이 알리게 한다
   Future<void> save(Profile next) async {
     _profile = await _repo.saveProfile(next);
+    _revision++;
     notifyListeners();
   }
 

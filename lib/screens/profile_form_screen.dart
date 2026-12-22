@@ -1,17 +1,20 @@
-// 화면 3 — 내 조건: Form + 입력 검증 → PATCH /profile. 저장하면 모든 공지를 다시 판정한다.
+// 화면 3 — 내 조건(탭): Form + 입력 검증 → PATCH /profile. 저장하면 모든 공지를 다시 판정한다.
 // 전공만 필수이고 나머지는 비워도 된다. 실명과 학번은 받지 않는다. (모양 기준: docs/design.md 5절)
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../logic/judge.dart';
 import '../models/major.dart';
 import '../models/profile.dart';
 import '../theme.dart';
 import '../viewmodels/notice_view_model.dart';
 import '../viewmodels/profile_view_model.dart';
+import '../viewmodels/tab_view_model.dart';
 import '../widgets/app_settings_sheet.dart';
 import '../widgets/band_card.dart';
 import '../widgets/dark_pattern_demo.dart';
+import '../widgets/state_views.dart';
 
 // ── 입력 검증 규칙 (테스트: test/profile_form_test.dart) ──
 
@@ -34,18 +37,62 @@ String? gpaError(String? input) {
   return value == null || value > 4.3 ? '0.0~4.3 사이로' : null;
 }
 
+/// 저장된 내 조건을 읽은 뒤에 폼을 그린다. 못 읽어도 앱 설정은 열 수 있다.
+class ProfileFormScreen extends StatelessWidget {
+  const ProfileFormScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final vm = context.watch<ProfileViewModel>();
+    final profile = vm.profile;
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light, // 남색 띠 위라 상태 표시줄 글자를 밝게
+      child: Scaffold(
+        // ListView는 화면 밖 칸을 지워 검증에서 빠지게 하므로, 모든 칸을 그려 두는 스크롤을 쓴다
+        body: SingleChildScrollView(
+          key: ValueKey(vm.revision), // 저장하면 맨 위에서 새로 시작한다
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const TitleBand(
+                pill: '판정 기준',
+                title: '내 조건',
+                subtitle: '판정에만 써요 · 모르는 칸은 비워 두세요',
+              ),
+              if (profile != null)
+                _ProfileForm(profile)
+              else if (vm.error != null)
+                ErrorView(message: '${vm.error}', onRetry: vm.load)
+              else
+                const Padding(
+                  padding: EdgeInsets.all(48),
+                  child: LoadingView(),
+                ),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 12, 16, 24),
+                child: _SettingsRow(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// StatefulWidget: 입력 중인 글자처럼 이 화면 안에서만 바뀌는 값을 가진다.
-/// 저장하면 true를 돌려주며 닫힌다.
-class ProfileFormScreen extends StatefulWidget {
-  const ProfileFormScreen({super.key, required this.initial});
+class _ProfileForm extends StatefulWidget {
+  const _ProfileForm(this.initial);
 
   final Profile initial; // 지금 저장돼 있는 내 조건
 
   @override
-  State<ProfileFormScreen> createState() => _ProfileFormScreenState();
+  State<_ProfileForm> createState() => _ProfileFormState();
 }
 
-class _ProfileFormScreenState extends State<ProfileFormScreen> {
+class _ProfileFormState extends State<_ProfileForm> {
   final _formKey = GlobalKey<FormState>();
   late final _semesters = _controller(widget.initial.semesters);
   late final _credits = _controller(widget.initial.credits);
@@ -83,6 +130,7 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
 
     final profileVm = context.read<ProfileViewModel>();
     final noticeVm = context.read<NoticeViewModel>();
+    final tabs = context.read<TabViewModel>();
     final messenger = ScaffoldMessenger.of(context);
     final before = profileVm.profile ?? widget.initial;
     setState(() => _saving = true);
@@ -111,7 +159,22 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
       return;
     }
     noticeVm.compareVerdicts(before, profileVm.profile ?? before);
-    if (mounted) Navigator.of(context).pop(true);
+    tabs.go(HomeTab.notices); // 바뀐 배지가 보이게 목록으로 돌아간다
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(_changeMessage(noticeVm.changes)),
+          duration: const Duration(seconds: 6), // 제목까지 읽을 시간
+        ),
+      );
+  }
+
+  static String _changeMessage(List<VerdictChange> changes) {
+    if (changes.isEmpty) return '다시 판정했어요 · 바뀐 공지는 없어요';
+    final first = changes.first;
+    return '판정이 바뀐 공지 ${changes.length}건'
+        ' · ${first.notice.titleOrPlaceholder} → ${first.to.label}';
   }
 
   @override
@@ -124,105 +187,75 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
       return count == 0 ? null : '공지 $count건이 써요';
     }
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light, // 남색 띠 위라 상태 표시줄 글자를 밝게
-      child: Scaffold(
-        // ListView는 화면 밖 칸을 지워 검증에서 빠지게 하므로, 모든 칸을 그려 두는 스크롤을 쓴다
-        body: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BandCard(
+          overlap: 28,
+          padding: const EdgeInsets.all(16),
+          child: Form(
+            key: _formKey,
+            autovalidateMode: _triedSubmit
+                ? AutovalidateMode.onUserInteraction
+                : AutovalidateMode.disabled,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const _Guide(),
+                const SizedBox(height: 14),
+                _majorField(usedBy('major')),
+                const SizedBox(height: 14),
+                _pair(
+                  _numberField(
+                    '이수한 학기',
+                    _semesters,
+                    usedBy('semesters'),
+                    (v) => integerError(v, 12),
+                  ),
+                  _numberField(
+                    '전 학년 평점 (4.3)',
+                    _gpa,
+                    usedBy('gpa'),
+                    gpaError,
+                    decimal: true,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                _pair(
+                  _numberField(
+                    '직전 학기 이수 학점',
+                    _credits,
+                    usedBy('credits'),
+                    (v) => integerError(v, 24),
+                  ),
+                  _numberField(
+                    'TOEFL iBT',
+                    _toefl,
+                    usedBy('toefl'),
+                    (v) => integerError(v, 120),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                _nationality(usedBy('korean')),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const _Band(),
-              BandCard(
-                overlap: 28,
-                padding: const EdgeInsets.all(16),
-                child: Form(
-                  key: _formKey,
-                  autovalidateMode: _triedSubmit
-                      ? AutovalidateMode.onUserInteraction
-                      : AutovalidateMode.disabled,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const _Guide(),
-                      const SizedBox(height: 14),
-                      _majorField(usedBy('major')),
-                      const SizedBox(height: 14),
-                      _pair(
-                        _numberField(
-                          '이수한 학기',
-                          _semesters,
-                          usedBy('semesters'),
-                          (v) => integerError(v, 12),
-                        ),
-                        _numberField(
-                          '전 학년 평점 (4.3)',
-                          _gpa,
-                          usedBy('gpa'),
-                          gpaError,
-                          decimal: true,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      _pair(
-                        _numberField(
-                          '직전 학기 이수 학점',
-                          _credits,
-                          usedBy('credits'),
-                          (v) => integerError(v, 24),
-                        ),
-                        _numberField(
-                          'TOEFL iBT',
-                          _toefl,
-                          usedBy('toefl'),
-                          (v) => integerError(v, 120),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      _nationality(usedBy('korean')),
-                    ],
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const DarkPatternDemo(),
-                    const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed: _saving ? null : _save,
-                      child: Text(_saving ? '저장하는 중…' : '저장하고 다시 판정'),
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.text,
-                        padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
-                        side: const BorderSide(color: AppColors.line),
-                      ),
-                      onPressed: () => showAppSettings(context),
-                      child: const Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              '앱 설정 · 시연 도구',
-                              style: TextStyle(fontSize: 14),
-                            ),
-                          ),
-                          Icon(Icons.chevron_right, color: AppColors.muted),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+              const DarkPatternDemo(),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: _saving ? null : _save,
+                child: Text(_saving ? '저장하는 중…' : '저장하고 다시 판정'),
               ),
             ],
           ),
         ),
-      ),
+      ],
     );
   }
 
@@ -353,59 +386,24 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
   }
 }
 
-/// 위쪽 남색 띠
-class _Band extends StatelessWidget {
-  const _Band();
+/// 맨 아래 "앱 설정 · 시연 도구" 줄
+class _SettingsRow extends StatelessWidget {
+  const _SettingsRow();
 
   @override
   Widget build(BuildContext context) {
-    final onNavy = Theme.of(context).colorScheme.onPrimary;
-    return Material(
-      color: AppColors.navy,
-      child: SafeArea(
-        bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 4, 16, 0),
-              child: IconButton(
-                tooltip: '뒤로',
-                color: onNavy,
-                icon: const Icon(Icons.arrow_back_ios_new, size: 20),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 2, 20, 18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const BandPill('판정 기준'),
-                  const SizedBox(height: 10),
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      '내 조건',
-                      style: TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -1,
-                        height: 1.2,
-                        color: onNavy,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    '판정에만 써요 · 모르는 칸은 비워 두세요',
-                    style: TextStyle(fontSize: 13, color: AppColors.sky),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+    return OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppColors.text,
+        padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
+        side: const BorderSide(color: AppColors.line),
+      ),
+      onPressed: () => showAppSettings(context),
+      child: const Row(
+        children: [
+          Expanded(child: Text('앱 설정 · 시연 도구', style: TextStyle(fontSize: 14))),
+          Icon(Icons.chevron_right, color: AppColors.muted),
+        ],
       ),
     );
   }

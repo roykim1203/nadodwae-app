@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../theme.dart';
 import '../viewmodels/notice_view_model.dart';
 import '../viewmodels/settings_view_model.dart';
+import '../viewmodels/tab_view_model.dart';
 import 'motion.dart';
 
 Future<void> showAppSettings(BuildContext context) =>
@@ -78,8 +79,9 @@ class _AppSettings extends StatelessWidget {
                   label: Text(state.label),
                   selected: vm.demoState == state,
                   onSelected: (_) {
-                    // 목록이 보여야 로딩(3초)을 볼 수 있어서 시트와 내 조건을 같이 닫는다
-                    Navigator.of(context).popUntil((route) => route.isFirst);
+                    // 목록이 보여야 로딩(3초)을 볼 수 있어서 시트를 닫고 공지 탭으로 간다
+                    Navigator.of(context).pop();
+                    context.read<TabViewModel>().go(HomeTab.notices);
                     vm.setDemoState(state);
                   },
                 ),

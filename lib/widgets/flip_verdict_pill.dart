@@ -78,10 +78,13 @@ class _FlipVerdictPillState extends State<FlipVerdictPill>
 
   void _startIfVisible() {
     if (!mounted || !widget.ready || !_waiting) return;
+    // 목록이 보이는 칸(아래 탭 위쪽) 안에 다 들어왔을 때만
     final box = context.findRenderObject()! as RenderBox;
-    final top = box.localToGlobal(Offset.zero).dy;
-    final bottom = top + box.size.height;
-    if (top < 0 || bottom > MediaQuery.sizeOf(context).height) return;
+    final list = _scroll?.context.storageContext.findRenderObject();
+    if (list is RenderBox) {
+      final top = box.localToGlobal(Offset.zero, ancestor: list).dy;
+      if (top < 0 || top + box.size.height > list.size.height) return;
+    }
 
     widget.onFlip?.call();
     // 움직임 줄이기면 뒤집지 않고 바로 새 판정으로

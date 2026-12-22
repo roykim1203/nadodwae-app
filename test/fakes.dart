@@ -6,8 +6,9 @@ import 'package:final_starter/models/condition.dart';
 import 'package:final_starter/models/detail.dart';
 import 'package:final_starter/models/major.dart';
 import 'package:final_starter/models/notice.dart';
+import 'package:final_starter/models/plan.dart';
 import 'package:final_starter/models/profile.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class FakeNoticeRepository implements NoticeRepository {
@@ -20,9 +21,13 @@ class FakeNoticeRepository implements NoticeRepository {
     this.failProfile = false,
     this.failSave = false,
     this.failMajors = false,
-  }) : notices = [...?seed];
+    this.failPlanWrite = false,
+    List<int> planned = const [],
+  }) : notices = [...?seed],
+       plans = [for (final id in planned) Plan(id: id + 1, noticeId: id)];
 
   final List<Notice> notices;
+  final List<Plan> plans; // 담긴 공지. 번호는 공지 번호 + 1로 붙인다
   final List<Detail> details;
   final List<Condition> conditions;
   Profile profile;
@@ -30,6 +35,7 @@ class FakeNoticeRepository implements NoticeRepository {
   final bool failProfile; // true면 내 조건만 실패한다
   final bool failSave; // true면 내 조건 저장만 실패한다
   bool failMajors; // true면 전공 목록만 실패한다
+  bool failPlanWrite; // true면 지원 예정 담기 · 빼기만 실패한다
 
   Future<T> _reply<T>(T value) async {
     if (fail) throw Exception('가짜 서버 오류');
@@ -62,6 +68,25 @@ class FakeNoticeRepository implements NoticeRepository {
     if (failSave) throw Exception('가짜 저장 오류');
     return profile = next;
   }
+
+  @override
+  Future<List<Plan>> fetchPlans() => _reply(List.of(plans));
+
+  @override
+  Future<Plan> addPlan(int noticeId) async {
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    if (failPlanWrite) throw Exception('가짜 담기 오류');
+    final plan = Plan(id: noticeId + 1, noticeId: noticeId);
+    plans.add(plan);
+    return plan;
+  }
+
+  @override
+  Future<void> removePlan(int id) async {
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    if (failPlanWrite) throw Exception('가짜 빼기 오류');
+    plans.removeWhere((p) => p.id == id);
+  }
 }
 
 /// 테스트용으로 지어낸 공지
@@ -84,6 +109,7 @@ Future<FakeNoticeRepository> pumpSeedApp(
   double width = 390,
   bool failSave = false,
   bool failMajors = false,
+  List<int> planned = const [],
 }) async {
   final repository = FakeNoticeRepository(
     seed: demoNotices,
@@ -92,6 +118,7 @@ Future<FakeNoticeRepository> pumpSeedApp(
     profile: profile,
     failSave: failSave,
     failMajors: failMajors,
+    planned: planned,
   );
   longScreen(tester, width: width);
   await tester.pumpWidget(
@@ -104,7 +131,13 @@ Future<FakeNoticeRepository> pumpSeedApp(
 /// 시드 목록 맨 위 공지의 제목
 final demoFirstTitle = demoNotices.first.title;
 
-/// 목록의 "수정 →"를 눌러 내 조건 화면을 연다
+/// 아래 탭을 누른다 (공지 · 지원 예정 · 내 조건)
+Future<void> openTab(WidgetTester tester, String label) async {
+  await tester.tap(find.widgetWithText(NavigationDestination, label));
+  await tester.pumpAndSettle();
+}
+
+/// 목록의 "수정 →"를 눌러 내 조건 탭을 연다
 Future<void> openProfileForm(WidgetTester tester) async {
   await tester.tap(find.text('수정 →'));
   await tester.pumpAndSettle();

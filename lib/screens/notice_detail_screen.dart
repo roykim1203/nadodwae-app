@@ -1,6 +1,6 @@
 // 화면 2 — 상세: 왜 그렇게 판정했는지 조건 한 줄씩과 원문 근거로 보여 준다. (모양 기준: docs/design.md 5절)
 // 목록 카드의 제목이 이 화면 제목으로 이어진다(Hero).
-// 지원 예정에 담기는 3단계, AI 조건 후보(widgets/ai_suggestion_card.dart)는 4단계에서 넣는다.
+// 아래 버튼으로 원문 링크를 복사하거나 지원 예정에 담는다(POST /plans).
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -14,6 +14,7 @@ import '../viewmodels/notice_view_model.dart';
 import '../viewmodels/profile_view_model.dart';
 import '../widgets/band_card.dart';
 import '../widgets/notice_card.dart';
+import '../widgets/plan_toggle.dart';
 import '../widgets/state_views.dart';
 import '../widgets/verdict_pill.dart';
 
@@ -50,7 +51,7 @@ class NoticeDetailScreen extends StatelessWidget {
             if (detail != null && detail.evidence.isNotEmpty) _evidence(detail),
           ],
         ),
-        bottomNavigationBar: _CopyLinkBar(notice.link),
+        bottomNavigationBar: _ActionBar(notice),
       ),
     );
   }
@@ -481,11 +482,14 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-/// 맨 아래 "원문 링크 복사". 앱에서 브라우저를 여는 데는 새 패키지가 필요해서 복사로 대신한다
-class _CopyLinkBar extends StatelessWidget {
-  const _CopyLinkBar(this.link);
+/// 맨 아래 "원문 링크 복사"와 "지원 예정에 담기".
+/// 앱에서 브라우저를 여는 데는 새 패키지가 필요해서 링크는 복사로 대신한다
+class _ActionBar extends StatelessWidget {
+  const _ActionBar(this.notice);
 
-  final String link;
+  final Notice notice;
+
+  String get link => notice.link;
 
   Future<void> _copy(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -513,12 +517,20 @@ class _CopyLinkBar extends StatelessWidget {
         minimum: const EdgeInsets.only(bottom: 6),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-          child: SizedBox(
-            width: double.infinity,
-            child: OutlinedButton(
-              onPressed: link.isEmpty ? null : () => _copy(context),
-              child: Text(link.isEmpty ? '원문 링크가 없어요' : '원문 링크 복사'),
-            ),
+          child: Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: link.isEmpty ? null : () => _copy(context),
+                  child: Text(
+                    link.isEmpty ? '원문 링크가 없어요' : '원문 링크 복사',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(child: PlanButton(notice)),
+            ],
           ),
         ),
       ),

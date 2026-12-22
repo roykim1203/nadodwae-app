@@ -29,6 +29,68 @@ class BandPill extends StatelessWidget {
   }
 }
 
+/// 알약 라벨 · 큰 제목 · 부제가 있는 남색 띠 (지원 예정 · 내 조건 · 받은 알림)
+class TitleBand extends StatelessWidget {
+  const TitleBand({
+    super.key,
+    this.pill,
+    this.top,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final String? pill;
+  final Widget? top; // 제목 위 버튼 줄 (뒤로 · 설정)
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.navy,
+      child: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ?top,
+            Padding(
+              padding: EdgeInsets.fromLTRB(20, top == null ? 20 : 4, 20, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (pill case final pill?) ...[
+                    BandPill(pill),
+                    const SizedBox(height: 10),
+                  ],
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 30,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -1,
+                        height: 1.2,
+                        color: Theme.of(context).colorScheme.onPrimary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(fontSize: 13, color: AppColors.sky),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// 남색 띠 바로 아래에 둔다. 카드를 띠 밖으로 밀어내지 않고, 이 위젯이 카드 뒤쪽에
 /// 띠의 남은 [overlap]만큼을 직접 칠한다. 그래서 카드 안의 버튼이 모두 눌리고,
 /// 글자를 키워 카드가 길어져도 겹치는 높이는 그대로다.

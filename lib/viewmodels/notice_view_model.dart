@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 
 import '../config.dart';
 import '../data/notice_repository.dart';
+import '../logic/deadline.dart';
 import '../logic/judge.dart';
 import '../models/condition.dart';
 import '../models/detail.dart';
@@ -58,7 +59,7 @@ class NoticeViewModel extends ChangeNotifier {
         await Future<void>.delayed(const Duration(seconds: 3));
       case DemoState.error:
         await Future<void>.delayed(const Duration(milliseconds: 300));
-        throw Exception('데모: 일부러 낸 오류입니다 (내 조건 수정 → 앱 설정 · 시연 도구 → 정상)');
+        throw Exception('데모: 일부러 낸 오류입니다 (내 조건 탭 → 앱 설정 · 시연 도구 → 정상)');
       case DemoState.empty:
         return const [];
       case DemoState.normal:
@@ -90,6 +91,10 @@ class NoticeViewModel extends ChangeNotifier {
       judge(notice, detailOf(notice), _conditions, profile, _today);
 
   DDay? dDay(Notice notice) => dDayOf(detailOf(notice), _today);
+
+  /// 마감까지 남은 날 (지원 예정 · 받은 알림의 순서에 쓴다)
+  Due dueOf(Notice notice) =>
+      (notice: notice, daysLeft: daysLeftOf(detailOf(notice), _today));
 
   /// 내 조건의 이 칸을 쓰는 공지 수
   int noticesUsing(String profileField) =>

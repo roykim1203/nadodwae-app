@@ -9,6 +9,7 @@ import '../models/condition.dart';
 import '../models/detail.dart';
 import '../models/major.dart';
 import '../models/notice.dart';
+import '../models/plan.dart';
 import '../models/profile.dart';
 
 /// 화면·ViewModel이 기대하는 약속(인터페이스). 구현은 바꿔 끼울 수 있다.
@@ -21,6 +22,12 @@ abstract class NoticeRepository {
 
   /// 내 조건을 저장하고, 저장된 값을 돌려준다
   Future<Profile> saveProfile(Profile profile);
+
+  Future<List<Plan>> fetchPlans();
+
+  /// 지원 예정에 담고, 서버가 번호를 붙인 결과를 돌려준다
+  Future<Plan> addPlan(int noticeId);
+  Future<void> removePlan(int id);
 }
 
 /// json-server를 쓰는 실제 구현
@@ -31,6 +38,7 @@ class HttpNoticeRepository implements NoticeRepository {
 
   final http.Client _client;
   static const _timeout = Duration(seconds: 5);
+  static const _json = {'Content-Type': 'application/json; charset=utf-8'};
 
   Uri _uri(String path) => Uri.parse('$apiBase/$path');
 
@@ -57,12 +65,34 @@ class HttpNoticeRepository implements NoticeRepository {
     final res = await _client
         .patch(
           _uri('profile'),
-          headers: const {'Content-Type': 'application/json; charset=utf-8'},
+          headers: _json,
           body: jsonEncode(profile.toJson()),
         )
         .timeout(_timeout);
     return Profile.fromJson(_decode(res));
   }
+
+  @override
+  Future<List<Plan>> fetchPlans() => _getList('plans', Plan.fromJson);
+
+  /// POST /plans
+  @override
+  Future<Plan> addPlan(int noticeId) async {
+    final res = await _client
+        .post(
+          _uri('plans'),
+          headers: _json,
+          body: jsonEncode({'noticeId': noticeId}),
+        )
+        .timeout(_timeout);
+    return Plan.fromJson(_decode(res)) ??
+        (throw const FormatException('담은 결과에 번호가 없습니다'));
+  }
+
+  /// DELETE /plans/{id}
+  @override
+  Future<void> removePlan(int id) async =>
+      _check(await _client.delete(_uri('plans/$id')).timeout(_timeout));
 
   /// GET /path — await로 응답을 기다린다
   Future<Object?> _get(String path) async =>

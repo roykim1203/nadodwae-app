@@ -55,6 +55,7 @@ void main() {
   });
 
   testWidgets('데이터 상태: 최신 공지가 위에 있고, 카드를 누르면 상세가 열린다', (tester) async {
+    longScreen(tester); // 아래 탭 막대에 카드가 가리지 않게
     await tester.pumpWidget(
       AppRoot(repository: FakeNoticeRepository(seed: sampleNotices)),
     );

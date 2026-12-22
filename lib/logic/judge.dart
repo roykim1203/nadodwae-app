@@ -216,6 +216,10 @@ class DDay {
   final bool urgent; // 마감 7일 이내
 }
 
+/// 마감까지 남은 날. 마감일이 원문에 없으면 null, 지났으면 음수
+int? daysLeftOf(Detail? detail, DateTime today) =>
+    detail == null ? null : _daysUntil(detail.end, today);
+
 /// 신청 기간이 원문에 없으면 null
 DDay? dDayOf(Detail? detail, DateTime today) {
   if (detail == null) return null;

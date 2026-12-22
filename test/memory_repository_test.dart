@@ -3,6 +3,8 @@ import 'package:final_starter/data/memory_notice_repository.dart';
 import 'package:final_starter/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'fakes.dart';
+
 void main() {
   test('메모리 Repository: 공지 6건, 번호가 겹치지 않고 빈 칸이 없다', () async {
     final notices = await MemoryNoticeRepository().fetchNotices();
@@ -26,8 +28,10 @@ void main() {
   });
 
   testWidgets('데모 모드 앱: 서버 없이 목록이 보인다', (tester) async {
+    longScreen(tester);
     await tester.pumpWidget(AppRoot(repository: MemoryNoticeRepository()));
     await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1)); // 숨은 내 조건 탭이 전공 목록을 마저 읽게
 
     expect(find.textContaining('라엘코리아 인턴채용공고'), findsOneWidget);
   });

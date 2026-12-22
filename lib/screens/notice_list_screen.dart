@@ -12,13 +12,13 @@ import '../models/profile.dart';
 import '../theme.dart';
 import '../viewmodels/notice_view_model.dart';
 import '../viewmodels/profile_view_model.dart';
+import '../viewmodels/tab_view_model.dart';
 import '../widgets/band_card.dart';
 import '../widgets/flip_verdict_pill.dart';
 import '../widgets/motion.dart';
 import '../widgets/notice_card.dart';
 import '../widgets/state_views.dart';
 import 'notice_detail_screen.dart';
-import 'profile_form_screen.dart';
 
 /// 분류 칩. 교원 채용 공고(채용)는 학생용이 아니라서 칩에 넣지 않고 숨긴다
 const _filters = ['일반', '학사', '장학', '취업'];
@@ -40,46 +40,21 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
 
   /// 아직 뒤집지 않은 배지: 공지 번호 → 이전 판정. 뒤집기 시작하면 빼서 반복하지 않는다
   Map<int, Verdict> _toFlip = {};
-  bool _listVisible = true; // 내 조건 화면이 다 사라져 목록이 보이는지
+  List<VerdictChange> _seenChanges = const [];
 
-  /// 내 조건을 고치고 돌아오면, 판정이 바뀐 공지를 알려 준다
-  Future<void> _editProfile(Profile profile) async {
-    final vm = context.read<NoticeViewModel>();
-    final route = motionRoute<bool>(
-      context,
-      ProfileFormScreen(initial: profile),
-    );
-    final saved = await Navigator.of(context).push(route);
-    if (saved != true || !mounted) return;
-
-    setState(() {
-      _toFlip = {for (final c in vm.changes) c.notice.id: c.from};
-      _listVisible = false;
-      // 숨겨 둔 공지의 판정이 바뀌었을 수 있으므로 모두 보이게 한다
-      if (vm.changes.isNotEmpty) {
-        _category = null;
-        _hideBlocked = false;
-      }
-    });
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(_changeMessage(vm.changes)),
-          duration: const Duration(seconds: 6), // 제목까지 읽을 시간
-        ),
-      );
-
-    // 화면 전환이 끝나 목록이 다 보인 뒤에 배지를 뒤집는다
-    await route.completed;
-    if (mounted) setState(() => _listVisible = true);
-  }
-
-  static String _changeMessage(List<VerdictChange> changes) {
-    if (changes.isEmpty) return '다시 판정했어요 · 바뀐 공지는 없어요';
-    final first = changes.first;
-    return '판정이 바뀐 공지 ${changes.length}건'
-        ' · ${first.notice.titleOrPlaceholder} → ${first.to.label}';
+  /// 내 조건을 저장해 판정이 바뀌면 불린다 (ViewModel이 알릴 때마다 확인)
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final changes = context.watch<NoticeViewModel>().changes;
+    if (identical(changes, _seenChanges)) return;
+    _seenChanges = changes;
+    _toFlip = {for (final c in changes) c.notice.id: c.from};
+    // 숨겨 둔 공지의 판정이 바뀌었을 수 있으므로 모두 보이게 한다
+    if (changes.isNotEmpty) {
+      _category = null;
+      _hideBlocked = false;
+    }
   }
 
   @override
@@ -87,6 +62,7 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
     // watch: ViewModel이 notifyListeners()하면 이 화면이 다시 그려진다
     final vm = context.watch<NoticeViewModel>();
     final profileVm = context.watch<ProfileViewModel>();
+    final tabs = context.watch<TabViewModel>();
     // 판정에는 공지와 내 조건이 모두 필요해서 같이 다시 읽는다
     void reload() {
       vm.load();
@@ -106,7 +82,7 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
                 SliverToBoxAdapter(
                   child: _Header(
                     profile: profileVm.profile,
-                    onEdit: _editProfile,
+                    onEdit: () => tabs.go(HomeTab.profile),
                     onRefresh: reload,
                   ),
                 ),
@@ -194,7 +170,8 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
               visible[i].judgement.verdict,
               key: ValueKey(visible[i].notice.id), // 다른 공지의 배지로 이어지지 않게
               from: _toFlip[visible[i].notice.id],
-              ready: _listVisible,
+              // 공지 탭이 보일 때 뒤집는다
+              ready: context.read<TabViewModel>().current == HomeTab.notices,
               onFlip: () => _toFlip.remove(visible[i].notice.id),
             ),
             onTap: () => Navigator.of(context).push(
@@ -329,7 +306,7 @@ class _Header extends StatelessWidget {
   });
 
   final Profile? profile; // 아직 읽지 못했으면 null (카드를 그리지 않는다)
-  final ValueChanged<Profile> onEdit;
+  final VoidCallback onEdit;
   final VoidCallback onRefresh;
 
   @override
@@ -413,7 +390,7 @@ class _Header extends StatelessWidget {
           BandCard(
             overlap: 28,
             padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
-            child: _ProfileSummary(profile, onEdit: () => onEdit(profile)),
+            child: _ProfileSummary(profile, onEdit: onEdit),
           ),
         const SizedBox(height: 12),
       ],

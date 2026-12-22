@@ -4,6 +4,7 @@ import '../models/condition.dart';
 import '../models/detail.dart';
 import '../models/major.dart';
 import '../models/notice.dart';
+import '../models/plan.dart';
 import '../models/profile.dart';
 import 'notice_repository.dart';
 
@@ -35,6 +36,23 @@ class MemoryNoticeRepository implements NoticeRepository {
   @override
   Future<Profile> saveProfile(Profile profile) =>
       Future.delayed(_latency, () => _profile = profile);
+
+  final _plans = <Plan>[]; // 지원 예정도 메모리에만 둔다
+  int _nextPlanId = 1;
+
+  @override
+  Future<List<Plan>> fetchPlans() => _copy(_plans);
+
+  @override
+  Future<Plan> addPlan(int noticeId) => Future.delayed(_latency, () {
+    final plan = Plan(id: _nextPlanId++, noticeId: noticeId);
+    _plans.add(plan);
+    return plan;
+  });
+
+  @override
+  Future<void> removePlan(int id) =>
+      Future.delayed(_latency, () => _plans.removeWhere((p) => p.id == id));
 }
 
 /// 데모 모드의 공지 (server/db.seed.json의 notices와 같은 6건)
