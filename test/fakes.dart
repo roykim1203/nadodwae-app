@@ -1,11 +1,14 @@
 // 가짜 Repository — 서버 없이 테스트하기 위해 메모리 목록으로 흉내 낸다.
 import 'package:final_starter/data/memory_notice_repository.dart';
 import 'package:final_starter/data/notice_repository.dart';
+import 'package:final_starter/main.dart';
 import 'package:final_starter/models/condition.dart';
 import 'package:final_starter/models/detail.dart';
 import 'package:final_starter/models/major.dart';
 import 'package:final_starter/models/notice.dart';
 import 'package:final_starter/models/profile.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 class FakeNoticeRepository implements NoticeRepository {
   FakeNoticeRepository({
@@ -53,3 +56,31 @@ const sampleNotices = [
   Notice(id: 1, title: '견본 장학 공지', category: '장학', date: '2026-12-10'),
   Notice(id: 2, title: '견본 학사 공지', category: '학사', date: '2026-12-15'),
 ];
+
+/// 내용이 모두 한 화면에 들어오게 화면을 길게 편다 (화면 밖은 찾을 수 없다)
+void longScreen(WidgetTester tester, {double width = 390}) {
+  tester.view.physicalSize = Size(width, 3000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
+/// 시드와 같은 공지 6건 · 조건으로 12월 21일의 목록을 연다
+Future<void> pumpSeedApp(
+  WidgetTester tester, {
+  Profile profile = demoProfile,
+  double width = 390,
+}) async {
+  longScreen(tester, width: width);
+  await tester.pumpWidget(
+    AppRoot(
+      repository: FakeNoticeRepository(
+        seed: demoNotices,
+        details: demoDetails,
+        conditions: demoConditions,
+        profile: profile,
+      ),
+      today: DateTime(2026, 12, 21),
+    ),
+  );
+  await tester.pumpAndSettle();
+}

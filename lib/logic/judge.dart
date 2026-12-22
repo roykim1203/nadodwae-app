@@ -112,7 +112,7 @@ ConditionRow _checkCondition(Condition c, Profile p) {
   ConditionRow blank(String what, String short) =>
       row(Met.unknown, '$what 비워 뒀어요', '$short 비움');
   // 앱이 비교할 수 없는 조건
-  final unknown = row(Met.unknown, '앱이 판정할 수 없어요 · 원문에서 확인해 주세요', c.label);
+  final unknown = row(Met.unknown, '원문에서 직접 확인해 주세요', c.label);
 
   // 숫자 조건: min 이상 · max 이하 (둘 다 경계값 포함)
   ConditionRow range(num mine, String Function(num) text) {

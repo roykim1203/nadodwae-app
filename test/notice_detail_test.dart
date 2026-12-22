@@ -1,0 +1,164 @@
+// 상세 화면 테스트 — 왜 그렇게 판정했는지(조건 줄 · 원문 근거)가 보이고, 원문 링크가 복사되는지 확인한다.
+import 'package:final_starter/data/memory_notice_repository.dart';
+import 'package:final_starter/main.dart';
+import 'package:final_starter/models/detail.dart';
+import 'package:final_starter/models/notice.dart';
+import 'package:final_starter/models/profile.dart';
+import 'package:final_starter/screens/notice_detail_screen.dart';
+import 'package:final_starter/widgets/notice_card.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'fakes.dart';
+
+/// 목록에서 공지 번호 [id] 카드를 눌러 상세를 연다
+Future<void> _open(
+  WidgetTester tester,
+  int id, {
+  Profile profile = demoProfile,
+  double width = 390,
+}) async {
+  await pumpSeedApp(tester, profile: profile, width: width);
+  await tester.tap(
+    find.byWidgetPredicate((w) => w is NoticeCard && w.notice.id == id),
+  );
+  await tester.pumpAndSettle();
+  expect(find.byType(NoticeDetailScreen), findsOneWidget);
+}
+
+/// 여러 모양이 섞인 글자(Text.rich)까지 찾는다
+Finder _rich(String text) => find.textContaining(text, findRichText: true);
+
+void main() {
+  testWidgets('지원 가능: 판정 · 조건 줄 · 기간 · 방법 · 참고 · 원문 근거가 보인다', (tester) async {
+    await _open(tester, 2264);
+
+    expect(find.text('지원 가능'), findsOneWidget);
+    expect(find.text('조건 4개를 모두 충족해요.'), findsOneWidget);
+    expect(find.text('12/28(월) ~ 1/4(월)'), findsOneWidget);
+    expect(find.text('12/28 시작 · D-14'), findsOneWidget);
+    expect(find.text('서류를 컬러 PDF 한 파일로 묶어 이메일로 제출'), findsOneWidget);
+    expect(find.text('지원 조건 4개'), findsOneWidget);
+    expect(find.text('전 학년 평점 2.8/4.3 이상'), findsOneWidget);
+    expect(_rich('충족 · 내 평점 3.2'), findsOneWidget);
+    expect(_rich('JLPT 기준이 따로 있음'), findsOneWidget);
+    expect(_rich('전 학년 평점이 2.8/4.3 (백분율 84점)'), findsOneWidget);
+  });
+
+  testWidgets('조건 줄: 미충족과 비워 둔 칸을 글자로 구분한다', (tester) async {
+    await _open(
+      tester,
+      2264,
+      profile: const Profile(major: '국제통상', semesters: 4, gpa: 2.7),
+    );
+
+    expect(find.text('미해당'), findsOneWidget);
+    expect(find.text('평점 2.8 이상 필요 · 이 조건이 맞지 않아요.'), findsOneWidget);
+    expect(_rich('미충족 · 내 평점 2.7'), findsOneWidget);
+    expect(_rich('확인 필요 · TOEFL 점수를 비워 뒀어요'), findsOneWidget);
+  });
+
+  testWidgets('확인 필요: 충족과 확인 필요 개수를 알려 준다', (tester) async {
+    await _open(tester, 2250);
+    expect(find.text('충족 3개 · 확인 필요 2개예요. 아래에서 확인해 주세요.'), findsOneWidget);
+  });
+
+  testWidgets('누구나: 원문에 날짜가 없으면 없다고 알려 준다', (tester) async {
+    await _open(tester, 2265);
+    expect(find.text('원문에 날짜가 적혀 있지 않아요'), findsOneWidget);
+    expect(find.textContaining('지원 조건'), findsNothing);
+    expect(find.text('원문 근거'), findsNothing);
+  });
+
+  testWidgets('조건 미정리: 지어낸 내용 없이 원문 확인만 안내한다', (tester) async {
+    await tester.pumpWidget(
+      AppRoot(
+        repository: FakeNoticeRepository(
+          seed: const [Notice(id: 9, title: '견본 공지', link: '')],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(NoticeCard));
+    await tester.pumpAndSettle();
+
+    expect(find.text('조건 미정리'), findsOneWidget);
+    expect(find.text('신청 기간'), findsNothing);
+    // 링크를 읽지 못한 공지는 버튼을 끄고 이유를 보여 준다
+    expect(find.text('원문 링크가 없어요'), findsOneWidget);
+  });
+
+  group('원문 링크 복사', () {
+    /// 기기 클립보드 대신 받은 글자를 돌려준다. [fail]이면 복사를 막은 브라우저를 흉내 낸다
+    List<String> mockClipboard(WidgetTester tester, {bool fail = false}) {
+      final copied = <String>[];
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') {
+          if (fail) throw PlatformException(code: 'copy_fail');
+          copied.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+      return copied;
+    }
+
+    testWidgets('누르면 그 공지의 주소가 복사되고 알려 준다', (tester) async {
+      final copied = mockClipboard(tester);
+      await _open(tester, 2264);
+      await tester.tap(find.text('원문 링크 복사'));
+      await tester.pumpAndSettle();
+
+      expect(copied, [
+        'https://glc.yonsei.ac.kr/?kboard_content_redirect=2264',
+      ]);
+      expect(find.textContaining('원문 링크를 복사했어요'), findsOneWidget);
+    });
+
+    testWidgets('복사에 실패하면 복사했다고 하지 않고 주소를 보여 준다', (tester) async {
+      mockClipboard(tester, fail: true);
+      await _open(tester, 2264);
+      await tester.tap(find.text('원문 링크 복사'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('원문 링크를 복사했어요'), findsNothing);
+      expect(find.textContaining('복사하지 못했어요'), findsOneWidget);
+    });
+  });
+
+  testWidgets('뒤로 가기: 목록으로 돌아오고 제목이 그대로 있다', (tester) async {
+    await _open(tester, 2264);
+    expect(find.byType(NoticeTitleHero), findsOneWidget);
+    await tester.tap(find.byTooltip('뒤로'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NoticeDetailScreen), findsNothing);
+    expect(find.byType(NoticeCard), findsNWidgets(6));
+  });
+
+  testWidgets('좁은 화면에서 글자를 2배로 키워도 넘치지 않는다', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _open(tester, 2250, width: 360); // 넘치면 여기서 오류가 나 실패한다
+  });
+
+  test('원문 근거: 강조할 부분만 나누고, 문장에 없으면 그대로 둔다', () {
+    List<String?> texts(String evidence, String hl) => [
+      for (final span in evidenceSpans(evidence, hl)) span.text,
+    ];
+    expect(texts('평점이 2.8/4.3 이상', '2.8/4.3'), ['평점이 ', '2.8/4.3', ' 이상']);
+    expect(texts('평점이 2.8 이상', '3.0'), ['평점이 2.8 이상']);
+    expect(texts('평점이 2.8 이상', ''), ['평점이 2.8 이상']);
+  });
+
+  test('신청 기간: 요일을 붙이고, 한쪽만 있으면 그쪽만 쓴다', () {
+    String period(String start, String end) =>
+        Detail(id: 1, start: start, end: end).period;
+    expect(period('2026-12-28', '2027-01-04'), '12/28(월) ~ 1/4(월)');
+    expect(period('', '2027-01-05'), '~ 1/5(화)');
+    expect(period('2026-12-27', ''), '12/27(일) ~');
+    expect(period('', ''), '');
+  });
+}

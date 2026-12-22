@@ -16,6 +16,7 @@ abstract final class AppColors {
   static const inputBg = Color(0xFFF8F9FC);
   static const inputLine = Color(0xFFE2E4EC);
   static const error = Color(0xFFB42318);
+  static const errorBg = Color(0xFFFDE8E6); // 미충족 조건 아이콘 배경
   static const snack = Color(0xFF1A1C20); // 스낵바 배경
   static const unreadBg = Color(0xFFF5F8FF); // 읽지 않은 알림 줄
   static const unreadLine = Color(0xFFBEDBFF);

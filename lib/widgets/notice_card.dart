@@ -191,14 +191,24 @@ class NoticeTitleHero extends StatelessWidget {
   Widget build(BuildContext context) {
     return Hero(
       tag: 'notice-title-${notice.id}',
-      // 두 화면의 글자 크기가 달라서, 날아가는 동안은 작은 쪽(카드 글자)으로 그려 잘리지 않게 한다
-      flightShuttleBuilder: (_, _, _, _, _) => Material(
+      // 두 화면의 글자 크기가 달라서, 날아가는 동안은 작은 쪽(카드 글자)으로 그려 잘리지 않게 한다.
+      // 색은 흰 카드 위의 진한 글자에서 남색 띠 위의 흰 글자로 이어지게 한다 (0 = 목록, 1 = 상세)
+      flightShuttleBuilder: (_, animation, _, _, _) => Material(
         type: MaterialType.transparency,
-        child: Text(
-          notice.titleOrPlaceholder,
-          style: cardStyle,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
+        child: AnimatedBuilder(
+          animation: animation,
+          builder: (context, _) => Text(
+            notice.titleOrPlaceholder,
+            style: cardStyle.copyWith(
+              color: Color.lerp(
+                AppColors.text,
+                Theme.of(context).colorScheme.onPrimary,
+                animation.value,
+              ),
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
       ),
       child: child,

@@ -1,5 +1,4 @@
 // 목록 화면 테스트 — 4상태 · 최신순 · 분류 칩 · 판정 배지 · 숨기기. 가짜 Repository를 넣어 서버 없이 돈다.
-import 'package:final_starter/data/memory_notice_repository.dart';
 import 'package:final_starter/logic/judge.dart';
 import 'package:final_starter/main.dart';
 import 'package:final_starter/models/notice.dart';
@@ -24,34 +23,6 @@ const _mixed = [
     majors: '바이오생활공학',
   ),
 ];
-
-/// 카드가 모두 한 화면에 들어오게 화면을 길게 편다 (화면 밖 카드는 찾을 수 없다)
-void _longScreen(WidgetTester tester, {double width = 390}) {
-  tester.view.physicalSize = Size(width, 3000);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-}
-
-/// 시드와 같은 공지 6건 · 조건으로 12월 21일의 목록을 연다
-Future<void> _pumpSeed(
-  WidgetTester tester, {
-  Profile profile = demoProfile,
-  double width = 390,
-}) async {
-  _longScreen(tester, width: width);
-  await tester.pumpWidget(
-    AppRoot(
-      repository: FakeNoticeRepository(
-        seed: demoNotices,
-        details: demoDetails,
-        conditions: demoConditions,
-        profile: profile,
-      ),
-      today: DateTime(2026, 12, 21),
-    ),
-  );
-  await tester.pumpAndSettle();
-}
 
 /// 카드 한 장(공지 번호)에 이 글자가 보이는지
 Finder _inCard(int id, String text) => find.descendant(
@@ -120,7 +91,7 @@ void main() {
   });
 
   testWidgets('교원 채용 공고: 처음엔 숨기고, 보기를 누르면 날짜순 자리에 보인다', (tester) async {
-    _longScreen(tester);
+    longScreen(tester);
     await tester.pumpWidget(
       AppRoot(repository: FakeNoticeRepository(seed: _mixed)),
     );
@@ -167,12 +138,12 @@ void main() {
 
     // 판정 배지 · D-day · 내 조건 카드가 모두 있는 화면도 같다
     await tester.pumpWidget(const SizedBox());
-    await _pumpSeed(tester, width: 360);
+    await pumpSeedApp(tester, width: 360);
     expect(find.byType(VerdictPill), findsWidgets);
   });
 
   testWidgets('판정 배지: 카드마다 판정 · 이유 · 마감 D-day가 보인다', (tester) async {
-    await _pumpSeed(tester);
+    await pumpSeedApp(tester);
 
     expect(_inCard(2264, '지원 가능'), findsOneWidget);
     expect(_inCard(2264, '학기·평점·TOEFL 충족'), findsOneWidget);
@@ -187,7 +158,7 @@ void main() {
 
   testWidgets('안 되는 공지 숨기기: 켜면 빠지고, 맨 아래 보기를 누르면 돌아온다', (tester) async {
     // 전공 배정 전: 2258 · 2261은 미해당, 2253은 마감
-    await _pumpSeed(
+    await pumpSeedApp(
       tester,
       profile: const Profile(major: '', semesters: 4, gpa: 3.2, korean: true),
     );
@@ -210,14 +181,14 @@ void main() {
   });
 
   testWidgets('내 조건 카드: 어떤 조건으로 판정했는지 보인다', (tester) async {
-    await _pumpSeed(tester);
+    await pumpSeedApp(tester);
     expect(find.text('내 조건 · 응용정보공학'), findsOneWidget);
     expect(find.text('4학기 이수 · 평점 3.2 · TOEFL 90'), findsOneWidget);
     // 겹친 카드의 버튼은 가려지지 않고 눌린다
     expect(find.text('수정 →').hitTestable(), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
-    await _pumpSeed(tester, profile: const Profile(major: '', semesters: 4));
+    await pumpSeedApp(tester, profile: const Profile(major: '', semesters: 4));
     expect(find.text('내 조건 · 전공 배정 전'), findsOneWidget);
     expect(find.text('4학기 이수 · 비운 칸 4개'), findsOneWidget);
   });

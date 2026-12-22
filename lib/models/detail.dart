@@ -23,6 +23,17 @@ class Detail {
   final String evidence; // 원문 근거 문장
   final String evidenceHl; // 근거 문장에서 강조할 부분
 
+  /// 신청 기간 (예: 12/28(월) ~ 1/4(월)). 원문에 날짜가 없으면 ""
+  String get period => start.isEmpty && end.isEmpty
+      ? ''
+      : '${_dayText(start)} ~ ${_dayText(end)}'.trim();
+
+  static String _dayText(String ymd) {
+    final day = DateTime.tryParse(ymd);
+    if (day == null) return '';
+    return '${day.month}/${day.day}(${'월화수목금토일'[day.weekday - 1]})';
+  }
+
   static Detail? fromJson(Object? json) {
     if (json is! Map) return null;
     final id = readId(json, 'id');

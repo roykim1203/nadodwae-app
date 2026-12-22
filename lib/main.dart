@@ -2,7 +2,7 @@
 //
 // 화면 5개 (요구: 5개 이어짐, 3개 이상 실제 동작)
 //   1 목록   NoticeListScreen   — GET + FutureBuilder 4상태 + 판정 배지 (동작)
-//   2 상세   NoticeDetailScreen — Provider 공유 즐겨찾기 + Hero 전환 (동작)
+//   2 상세   NoticeDetailScreen — 판정 결과 · 조건 줄 · 원문 근거 + Hero 전환 (동작)
 //   3 폼     PlaceFormScreen    — Form 검증. "내 조건"으로 바꿀 자리 (검증만)
 //   4·5      TodoScreen         — 내 앱의 화면으로 바꿀 자리         (TODO)
 import 'package:flutter/material.dart';

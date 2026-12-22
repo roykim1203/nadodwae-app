@@ -50,7 +50,8 @@
 | bgSoft | `#F3F3F9` | 안 고른 칩, 정보 상자, 구분선 |
 | line | `#EBECF3` | 카드 테두리 |
 | inputBg / inputLine | `#F8F9FC` / `#E2E4EC` | 입력 칸 |
-| error | `#B42318` | 입력 오류, 오류 화면 아이콘 |
+| error | `#B42318` | 입력 오류, 오류 화면 아이콘, 상세의 미충족 조건 |
+| errorBg | `#FDE8E6` | 상세의 미충족 조건 아이콘 배경 |
 | snack | `#1A1C20` | 하단 알림 줄(스낵바) 배경, 버튼 글자는 sky |
 | unreadBg / unreadLine | `#F5F8FF` / `#BEDBFF` | 받은 알림에서 읽지 않은 줄 |
 | sheetHandle | `#C9CAD3` | 바텀 시트 손잡이, 점선 카드 테두리 |

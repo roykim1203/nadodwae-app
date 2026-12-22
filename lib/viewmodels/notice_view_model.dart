@@ -1,6 +1,6 @@
 // ViewModel — 화면 여러 개가 같이 보는 상태(SSOT). 화면은 읽기만, 바꾸기는 여기 메서드로.
 //   목록 화면: noticesFuture(4상태, 최신 날짜순) · judgementOf(판정) · dDay
-//   상세 화면: isFavorite · toggleFavorite
+//   상세 화면: judgementOf(조건 줄까지) · detailOf(기간 · 방법 · 근거) · dDay
 import 'package:flutter/foundation.dart';
 
 import '../config.dart';
@@ -95,15 +95,5 @@ class NoticeViewModel extends ChangeNotifier {
   void setDemoState(DemoState s) {
     _demoState = s;
     load();
-  }
-
-  // ── 즐겨찾기 (메모리에만 둔다) ──
-  final Set<int> _favorites = {};
-  bool isFavorite(int id) => _favorites.contains(id);
-  int get favoriteCount => _favorites.length;
-
-  void toggleFavorite(int id) {
-    if (!_favorites.remove(id)) _favorites.add(id);
-    notifyListeners(); // 이 한 줄로 보고 있는 화면이 다시 그려진다
   }
 }

@@ -19,3 +19,4 @@
 | 12/23 | 휴대폰 앱 이름을 나도돼로 (Android · iOS · macOS, iOS 번들 ID) | analyze ✓ test ✓ (21개) build web ✓ · 아이폰 빌드는 맥북에서 확인 예정 | 2단계 (폼 · 상세 · AI 카드는 2~4단계에서 새로 만들기) |
 | 12/23 | 판정 규칙 (lib/logic/judge.dart) · 모델 4개 · /details · /conditions · /profile · /majors 읽기 | analyze ✓ test ✓ (51개 = 기존 21 + 새 30) build web ✓ | 목록에 판정 배지 붙이기 |
 | 12/23 | 목록 배지 (판정 · 이유 · D-day, 안 되는 공지 숨기기, 내 조건 카드) | analyze ✓ test ✓ (57개) build web ✓ | 상세 화면 (판정 카드 · 조건 줄 · 원문 근거) |
+| 12/23 | 상세 화면 (판정 카드 · 조건 줄 · 신청 기간 · 원문 근거 · 링크 복사) | analyze ✓ test ✓ (68개) build web ✓ | 3단계 (내 조건 화면 · 지원 예정) |
