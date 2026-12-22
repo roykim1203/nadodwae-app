@@ -32,5 +32,14 @@ const demoMode = bool.fromEnvironment('DEMO');
 /// 앱 안에서는 내 조건 탭 맨 아래 "앱 설정 · 시연 도구"에서 바꾼다.
 const demoStateFromDefine = String.fromEnvironment('DEMO_STATE');
 
+/// 앱이 켜져 있는 동안 새 공지를 다시 확인하는 주기(초). 기본 5분.
+/// 예) 발표 때 짧게: flutter run --dart-define=POLL_SECONDS=10
+/// 0처럼 너무 짧은 값이 들어와도 서버에 몰아서 묻지 않게 5초보다 짧아지지 않는다.
+const pollSeconds = _pollFromDefine < 5 ? 5 : _pollFromDefine;
+const _pollFromDefine = int.fromEnvironment('POLL_SECONDS', defaultValue: 300);
+
+/// 시연 버튼 "새 공지 도착"이 처음 보는 공지로 칠 번호 (교환학생 모집)
+const demoArrivalId = 2264;
+
 /// AI 기능 자리(mock)의 가짜 로딩 시간. 가이드: 미리 준비한 답을 5초 로딩 뒤 보여 줘도 된다.
 const aiMockDelay = Duration(seconds: 3);

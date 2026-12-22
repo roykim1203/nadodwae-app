@@ -13,6 +13,7 @@ class NoticeCard extends StatelessWidget {
     required this.judgement,
     this.dDay,
     this.badge,
+    this.isNew = false,
     required this.onTap,
   });
 
@@ -20,6 +21,7 @@ class NoticeCard extends StatelessWidget {
   final Judgement judgement;
   final DDay? dDay; // 신청 기간이 원문에 없으면 null
   final Widget? badge; // 기본 배지 대신 쓸 배지 (목록의 뒤집히는 배지)
+  final bool isNew; // 앱을 켠 뒤에 처음 본 공지
   final VoidCallback onTap;
 
   @override
@@ -35,110 +37,126 @@ class NoticeCard extends StatelessWidget {
         judgement.verdict.label,
         judgement.reason,
         due?.text ?? '',
+        isNew ? '새 공지' : '',
         notice.category,
         notice.majors,
         notice.dateText,
       ].where((s) => s.isNotEmpty).join(', '),
       onTap: onTap,
       excludeSemantics: true,
-      child: Material(
-        color: Theme.of(context).colorScheme.surface,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(16)),
-          side: BorderSide(color: AppColors.line),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
+          boxShadow: [
+            if (isNew)
+              const BoxShadow(color: AppColors.newRing, spreadRadius: 3),
+          ],
         ),
-        clipBehavior: Clip.antiAlias, // 누른 자국이 둥근 모서리 밖으로 나가지 않게
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // 1줄: 분류 · 전공 알약(글자를 키우면 다음 줄로 넘어간다) · 오른쪽에 판정 배지
-                Row(
-                  children: [
-                    Expanded(
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            notice.category,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.slate,
-                            ),
-                          ),
-                          if (notice.majors.isNotEmpty)
-                            _MajorPill(notice.majors),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    badge ?? VerdictPill(judgement.verdict),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                // 2줄: 제목 (최대 2줄)
-                NoticeTitleHero(
-                  notice,
-                  child: Text(
-                    notice.titleOrPlaceholder,
-                    style: NoticeTitleHero.cardStyle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                // 3줄: 판정 이유 (1줄)
-                Text(
-                  judgement.reason,
-                  style: const TextStyle(fontSize: 13, color: AppColors.muted),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 10),
-                // 4줄: 날짜 · 마감 D-day · 화살표
-                Row(
-                  children: [
-                    Expanded(
-                      child: Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        spacing: 8,
-                        children: [
-                          Text(
-                            notice.dateText,
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              color: AppColors.muted,
-                            ),
-                          ),
-                          if (due != null)
+        child: Material(
+          color: Theme.of(context).colorScheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: const BorderRadius.all(Radius.circular(16)),
+            side: BorderSide(
+              color: isNew ? AppColors.unreadLine : AppColors.line,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias, // 누른 자국이 둥근 모서리 밖으로 나가지 않게
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // 1줄: 분류 · 전공 알약(글자를 키우면 다음 줄로 넘어간다) · 오른쪽에 판정 배지
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
                             Text(
-                              due.text,
-                              style: TextStyle(
-                                fontSize: 12.5,
+                              notice.category,
+                              style: const TextStyle(
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
-                                color: due.urgent
-                                    ? AppColors.checkText
-                                    : AppColors.navy,
+                                color: AppColors.slate,
                               ),
                             ),
-                        ],
+                            if (notice.majors.isNotEmpty)
+                              NoticePill(notice.majors),
+                            if (isNew) const NoticePill('새 공지', strong: true),
+                          ],
+                        ),
                       ),
+                      const SizedBox(width: 8),
+                      badge ?? VerdictPill(judgement.verdict),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  // 2줄: 제목 (최대 2줄)
+                  NoticeTitleHero(
+                    notice,
+                    child: Text(
+                      notice.titleOrPlaceholder,
+                      style: NoticeTitleHero.cardStyle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(width: 8),
-                    const Icon(
-                      Icons.arrow_forward,
-                      size: 18,
-                      color: AppColors.navy,
+                  ),
+                  const SizedBox(height: 6),
+                  // 3줄: 판정 이유 (1줄)
+                  Text(
+                    judgement.reason,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.muted,
                     ),
-                  ],
-                ),
-              ],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 10),
+                  // 4줄: 날짜 · 마감 D-day · 화살표
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          spacing: 8,
+                          children: [
+                            Text(
+                              notice.dateText,
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                color: AppColors.muted,
+                              ),
+                            ),
+                            if (due != null)
+                              Text(
+                                due.text,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: due.urgent
+                                      ? AppColors.checkText
+                                      : AppColors.navy,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Icon(
+                        Icons.arrow_forward,
+                        size: 18,
+                        color: AppColors.navy,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -147,26 +165,29 @@ class NoticeCard extends StatelessWidget {
   }
 }
 
-/// 전공 공지에만 붙는 알약 (예: 바이오생활공학)
-class _MajorPill extends StatelessWidget {
-  const _MajorPill(this.name);
+/// 카드 위의 작은 알약 (전공 이름 · "새 공지")
+class NoticePill extends StatelessWidget {
+  const NoticePill(this.text, {super.key, this.strong = false});
 
-  final String name;
+  final String text;
+  final bool strong; // 남색 바탕에 흰 글자
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: const ShapeDecoration(
-        color: AppColors.bgSoft,
-        shape: StadiumBorder(),
+      decoration: ShapeDecoration(
+        color: strong ? AppColors.navy : AppColors.bgSoft,
+        shape: const StadiumBorder(),
       ),
       child: Text(
-        name,
-        style: const TextStyle(
+        text,
+        style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w700,
-          color: AppColors.slate,
+          color: strong
+              ? Theme.of(context).colorScheme.onPrimary
+              : AppColors.slate,
         ),
       ),
     );

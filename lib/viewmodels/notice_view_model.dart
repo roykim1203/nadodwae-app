@@ -1,11 +1,15 @@
 // ViewModel — 화면 여러 개가 같이 보는 상태(SSOT). 화면은 읽기만, 바꾸기는 여기 메서드로.
-//   목록 화면: noticesFuture(4상태, 최신 날짜순) · judgementOf(판정) · dDay
+//   목록 화면: noticesFuture(4상태, 최신 날짜순) · judgementOf(판정) · dDay · isNew
+//   새 공지: checkNew(주기마다) → arrivals → AlertViewModel이 배너로 알린다
 //   내 조건 화면: noticesUsing · compareVerdicts(저장 전후 비교 → changes)
 //   상세 화면: judgementOf(조건 줄까지) · detailOf(기간 · 방법 · 근거) · dDay
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../config.dart';
 import '../data/notice_repository.dart';
+import '../logic/alerts.dart';
 import '../logic/deadline.dart';
 import '../logic/judge.dart';
 import '../models/condition.dart';
@@ -29,13 +33,33 @@ enum DemoState {
   );
 }
 
+/// 서버에서 한 번에 읽는 세 가지
+typedef _Fetched = ({
+  List<Notice> notices,
+  List<Detail> details,
+  List<Condition> conditions,
+});
+
 class NoticeViewModel extends ChangeNotifier {
   NoticeViewModel(this._repo, {DemoState? demoState, this.fixedToday})
     : _demoState = demoState ?? DemoState.fromName(demoStateFromDefine) {
     load();
+    _poll = Timer.periodic(
+      const Duration(seconds: pollSeconds),
+      (_) => checkNew(),
+    );
   }
 
   final NoticeRepository _repo;
+  late final Timer _poll;
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _poll.cancel();
+    _disposed = true;
+    super.dispose();
+  }
 
   /// 테스트에서만 날짜를 고정한다. 앱에서는 null이라 진짜 오늘을 쓴다
   final DateTime? fixedToday;
@@ -52,7 +76,10 @@ class NoticeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  int _version = 0; // 다시 읽을 때마다 커진다. 그 전에 시작한 요청의 결과는 쓰지 않는다
+
   Future<List<Notice>> _fetchWithDemo() async {
+    final version = ++_version;
     _notices = const []; // 읽는 동안에는 비교할 공지가 없다
     switch (_demoState) {
       case DemoState.slow:
@@ -65,19 +92,85 @@ class NoticeViewModel extends ChangeNotifier {
       case DemoState.normal:
         break;
     }
-    // 세 가지를 한꺼번에 읽는다. 하나라도 실패하면 틀린 판정 대신 오류 화면을 보여 준다
+    final fetched = await _fetchAll();
+    if (!_disposed && version == _version) {
+      _apply(fetched);
+      notifyListeners(); // 공지 수를 보여 주는 내 조건 탭도 다시 그린다
+    }
+    return fetched.notices;
+  }
+
+  /// 세 가지를 한꺼번에 읽는다. 하나라도 실패하면 틀린 판정 대신 오류를 낸다
+  Future<_Fetched> _fetchAll() async {
     late List<Notice> notices;
+    late List<Detail> details;
+    late List<Condition> conditions;
     await Future.wait([
       _repo.fetchNotices().then((v) => notices = v),
-      _repo.fetchDetails().then((v) => _details = {for (final d in v) d.id: d}),
-      _repo.fetchConditions().then((v) => _conditions = v),
+      _repo.fetchDetails().then((v) => details = v),
+      _repo.fetchConditions().then((v) => conditions = v),
     ]);
     // 최신 날짜순. 같은 날이면 번호가 큰(나중에 올라온) 공지가 위, 날짜가 없으면 맨 아래
-    return _notices = notices
-      ..sort((a, b) {
-        final byDate = b.date.compareTo(a.date);
-        return byDate != 0 ? byDate : b.id.compareTo(a.id);
-      });
+    notices.sort((a, b) {
+      final byDate = b.date.compareTo(a.date);
+      return byDate != 0 ? byDate : b.id.compareTo(a.id);
+    });
+    return (notices: notices, details: details, conditions: conditions);
+  }
+
+  /// 읽은 것을 화면이 볼 값으로 바꾸고, 처음 보는 공지를 [arrivals]에 더한다
+  void _apply(_Fetched fetched) {
+    _notices = fetched.notices;
+    _details = {for (final d in fetched.details) d.id: d};
+    _conditions = fetched.conditions;
+    _arrivals = [..._arrivals, ...firstSeen(_notices, _seen)];
+    _seen = {...?_seen, for (final n in _notices) n.id};
+  }
+
+  // ── 새 공지 확인 (앱이 켜져 있는 동안 주기마다) ──
+  Set<int>? _seen; // 본 적 있는 공지 번호. 첫 불러오기 전에는 null
+
+  /// 앱을 켠 뒤에 처음 본 공지 (도착한 순서)
+  List<Notice> _arrivals = const [];
+  List<Notice> get arrivals => _arrivals;
+  bool isNew(Notice notice) => _arrivals.any((n) => n.id == notice.id);
+
+  Future<void>? _checking;
+
+  /// 목록을 로딩 화면으로 바꾸지 않고 다시 읽는다. 실패하면 조용히 다음 주기를 기다린다
+  Future<void> checkNew() =>
+      _checking ??= _check().whenComplete(() => _checking = null);
+
+  Future<void> _check() async {
+    // 일부러 보고 있는 오류 · 빈 목록을 덮지 않는다
+    if (_demoState == DemoState.error || _demoState == DemoState.empty) return;
+    final version = _version;
+    try {
+      final fetched = await _fetchAll();
+      if (_disposed || version != _version) return;
+      _apply(fetched);
+    } catch (_) {
+      return;
+    }
+    // 이미 끝난 Future라 FutureBuilder가 로딩을 거치지 않고 바로 새 목록을 그린다
+    _noticesFuture = SynchronousFuture(_notices);
+    notifyListeners();
+  }
+
+  /// 시연: 이 공지를 처음 보는 것으로 치고, 주기마다 하는 확인을 그대로 한 번 한다.
+  /// 새 공지로 찾지 못했으면(서버 꺼짐 등) false
+  Future<bool> checkAsIfNew(int id) async {
+    if (_demoState != DemoState.normal) setDemoState(DemoState.normal);
+    try {
+      await _noticesFuture;
+    } catch (_) {
+      return false;
+    }
+    await _checking; // 이미 하고 있던 확인과 섞이지 않게
+    final before = _arrivals.length;
+    _seen?.remove(id);
+    await checkNew();
+    return _arrivals.length > before;
   }
 
   // ── 판정 (규칙은 logic/judge.dart 한 곳에만 있다) ──

@@ -31,7 +31,7 @@ class FakeNoticeRepository implements NoticeRepository {
   final List<Detail> details;
   final List<Condition> conditions;
   Profile profile;
-  final bool fail; // true면 GET이 모두 실패한다 (오류 상태 테스트)
+  bool fail; // true면 GET이 모두 실패한다 (오류 상태 테스트)
   final bool failProfile; // true면 내 조건만 실패한다
   final bool failSave; // true면 내 조건 저장만 실패한다
   bool failMajors; // true면 전공 목록만 실패한다

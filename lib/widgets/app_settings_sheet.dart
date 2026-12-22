@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../config.dart';
 import '../theme.dart';
 import '../viewmodels/notice_view_model.dart';
 import '../viewmodels/settings_view_model.dart';
@@ -19,6 +20,20 @@ Future<void> showAppSettings(BuildContext context) =>
           : null,
       builder: (_) => const _AppSettings(),
     );
+
+/// 시연: 시트를 닫고 공지 탭에서, 주기마다 하는 새 공지 확인을 그대로 한 번 한다
+Future<void> _arrive(BuildContext context) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final vm = context.read<NoticeViewModel>();
+  context.read<TabViewModel>().goTop(HomeTab.notices);
+  Navigator.of(context).pop();
+  if (await vm.checkAsIfNew(demoArrivalId)) return;
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      const SnackBar(content: Text('새 공지를 찾지 못했어요 · 서버를 확인하고 다시 눌러 주세요.')),
+    );
+}
 
 class _AppSettings extends StatelessWidget {
   const _AppSettings();
@@ -52,7 +67,7 @@ class _AppSettings extends StatelessWidget {
               style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
             ),
             subtitle: const Text(
-              '배지 뒤집기와 화면 전환 없이 바로 바꿔요. '
+              '배지 뒤집기 · 새 공지 배너 · 화면 전환 없이 바로 바꿔요. '
               '기기에서 ‘동작 줄이기’를 켜 두면 이 스위치와 상관없이 움직이지 않아요.',
               style: small,
             ),
@@ -68,7 +83,15 @@ class _AppSettings extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 2),
-          const Text('고르면 공지 목록으로 가서 그 상태를 보여 줘요. 정상을 고르면 돌아와요.', style: small),
+          const Text(
+            '누르면 공지 목록으로 가서 보여 줘요. 로딩 · 오류 · 빈 목록은 정상을 고르면 돌아와요.',
+            style: small,
+          ),
+          const SizedBox(height: 10),
+          FilledButton(
+            onPressed: () => _arrive(context),
+            child: const Text('새 공지 도착'),
+          ),
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,

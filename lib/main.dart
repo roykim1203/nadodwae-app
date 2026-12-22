@@ -15,6 +15,7 @@ import 'data/notice_repository.dart';
 import 'screens/home_tabs.dart';
 import 'screens/todo_screen.dart';
 import 'theme.dart';
+import 'viewmodels/alert_view_model.dart';
 import 'viewmodels/notice_view_model.dart';
 import 'viewmodels/plan_view_model.dart';
 import 'viewmodels/profile_view_model.dart';
@@ -58,6 +59,10 @@ class AppRoot extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => PlanViewModel(repository)),
         ChangeNotifierProvider(create: (_) => SettingsViewModel()),
         ChangeNotifierProvider(create: (_) => TabViewModel()),
+        // 새 공지를 찾는 상태와 내 조건을 같이 보므로 둘보다 뒤에 둔다
+        ChangeNotifierProvider(
+          create: (context) => AlertViewModel(context.read(), context.read()),
+        ),
       ],
       child: const FinalStarterApp(),
     );

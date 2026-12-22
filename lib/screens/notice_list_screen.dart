@@ -10,12 +10,14 @@ import '../logic/judge.dart';
 import '../models/notice.dart';
 import '../models/profile.dart';
 import '../theme.dart';
+import '../viewmodels/alert_view_model.dart';
 import '../viewmodels/notice_view_model.dart';
 import '../viewmodels/profile_view_model.dart';
 import '../viewmodels/tab_view_model.dart';
 import '../widgets/band_card.dart';
 import '../widgets/flip_verdict_pill.dart';
 import '../widgets/motion.dart';
+import '../widgets/new_notice_banner.dart';
 import '../widgets/notice_card.dart';
 import '../widgets/state_views.dart';
 import 'notice_detail_screen.dart';
@@ -140,7 +142,23 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
         ? all.where((n) => n.category == _hiring).length
         : 0;
 
+    final alerts = context.watch<AlertViewModel>();
+    final arrived = alerts.banner.firstOrNull;
+
     return [
+      if (arrived != null)
+        SliverToBoxAdapter(
+          child: NewNoticeBanner(
+            arrived,
+            key: ValueKey(alerts.bannerNo),
+            count: alerts.banner.length,
+            judgement: vm.judgementOf(arrived, profile),
+            onOpen: () {
+              alerts.closeBanner();
+              _open(arrived);
+            },
+          ),
+        ),
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         sliver: SliverToBoxAdapter(child: _filterChips()),
@@ -174,12 +192,8 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
               ready: context.read<TabViewModel>().current == HomeTab.notices,
               onFlip: () => _toFlip.remove(visible[i].notice.id),
             ),
-            onTap: () => Navigator.of(context).push(
-              motionRoute(
-                context,
-                NoticeDetailScreen(notice: visible[i].notice),
-              ),
-            ),
+            isNew: vm.isNew(visible[i].notice),
+            onTap: () => _open(visible[i].notice),
           ),
         ),
       ),
@@ -207,6 +221,10 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
       const SliverToBoxAdapter(child: SizedBox(height: 24)),
     ];
   }
+
+  void _open(Notice notice) => Navigator.of(
+    context,
+  ).push(motionRoute(context, NoticeDetailScreen(notice: notice)));
 
   Widget _filterChips() {
     return Wrap(

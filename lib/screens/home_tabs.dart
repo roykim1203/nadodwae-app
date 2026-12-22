@@ -9,30 +9,14 @@ import 'notice_list_screen.dart';
 import 'plans_screen.dart';
 import 'profile_form_screen.dart';
 
-class HomeTabs extends StatefulWidget {
+class HomeTabs extends StatelessWidget {
   const HomeTabs({super.key});
 
-  @override
-  State<HomeTabs> createState() => _HomeTabsState();
-}
-
-class _HomeTabsState extends State<HomeTabs> {
   static const _screens = [
     NoticeListScreen(),
     PlansScreen(),
     ProfileFormScreen(),
   ];
-
-  // 탭마다 따로 둔다. 하나를 같이 쓰면 아이폰에서 상태 표시줄을 눌렀을 때 세 화면이 다 맨 위로 간다
-  final _scrolls = [for (final _ in _screens) ScrollController()];
-
-  @override
-  void dispose() {
-    for (final s in _scrolls) {
-      s.dispose();
-    }
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +32,7 @@ class _HomeTabsState extends State<HomeTabs> {
             HeroMode(
               enabled: i == index,
               child: PrimaryScrollController(
-                controller: _scrolls[i],
+                controller: tabs.scrolls[HomeTab.values[i]]!,
                 child: screen,
               ),
             ),
