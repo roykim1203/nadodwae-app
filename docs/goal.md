@@ -37,7 +37,8 @@
 ## 5. 데이터 (json-server)
 - 수집한 데이터와 손으로 정리한 데이터를 나눈다. 수집 스크립트는 `/notices`에만 쓰고, 정리한 `/details` · `/conditions`는 건드리지 않는다.
 - `/notices` (수집) — id(게시판 공지 번호), title, category(일반 · 학사 · 장학 · 취업 · 채용), date, link, majors(전공 공지면 전공 이름, GLC 전체면 빈 문자열)
-  - `server/collect.js`가 GLC 공지 RSS에서 새 공지만 POST로 넣는다. 이미 있는 공지는 고치지 않는다. majors는 제목에 전공 이름이 있으면 붙인다 (예: 12/2 바이오생활전공실험2 → 바이오생활공학).
+  - 학교 사이트는 프로그램(curl · Node)의 접속을 403으로 막는다(12/22 확인, 브라우저로는 열림). 차단을 피하지 않고, 사람이 브라우저로 저장한 목록 페이지 `server/inbox/glc-list.html`(커밋하지 않음)을 `server/collect.js`가 읽어 새 공지만 POST로 넣는다. 이미 있는 공지는 고치지 않는다. 최근 30일 공지만 넣는다.
+  - 목록 페이지 한 장에 공지 번호 · 분류 · 제목 · 날짜가 다 있다(RSS에는 분류가 없다). majors는 제목에 전공 이름이 있으면 붙인다 (예: 12/2 바이오생활전공실험2 → 바이오생활공학).
 - `/details` (정리) — id(공지 번호와 같음), openToAll, start, end, how, note, evidence, evidenceHl
 - `/conditions` (정리) — id, noticeId, field(semesters · gpa · credits · toefl · korean · majorAssigned · majorIn · gradNot · unknown), min, max, value, label
   - 조건이 본문에 숫자로 적힌 공지 6건만 정리한다. `/details`가 없는 공지는 "조건 미정리"로 보여 준다.
