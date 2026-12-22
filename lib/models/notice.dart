@@ -1,6 +1,8 @@
 // 데이터 모양 — server/db.json의 "notices" 한 항목.
-// 수집 스크립트(server/collect.js)가 넣는 값이라 앱은 읽기만 한다. (toJson이 없는 이유)
+// GLC 공지는 수집 스크립트(server/collect.js)가 넣고, 연세대와 전공 공지는 한 번 옮겨 둔 값이다.
+// 앱은 읽기만 한다. (toJson이 없는 이유)
 import 'json_read.dart';
+import 'period.dart';
 
 class Notice {
   const Notice({
@@ -10,15 +12,32 @@ class Notice {
     this.date = '',
     this.link = '',
     this.majors = '',
+    this.source = 'GLC',
+    this.start = '',
+    this.end = '',
+    this.eventEnd = '',
   });
 
   /// 게시판 공지 번호. /details · /conditions · /plans가 이 번호로 공지를 찾는다
   final int id;
   final String title;
-  final String category; // 일반 · 학사 · 장학 · 취업 · 채용 (못 찾으면 기타)
+  final String category; // 일반 · 학사 · 장학 · 취업 · 모집 · 채용 · 전공 (못 찾으면 기타)
   final String date; // YYYY-MM-DD
   final String link; // 원문 주소
-  final String majors; // 전공 공지면 전공 이름, GLC 전체면 빈 문자열
+  final String majors; // 전공 공지면 전공 이름, 전체 공지면 빈 문자열
+  final String source; // 올라온 곳: 연세대 · GLC · 전공 이름
+  final String start; // 신청 시작 YYYY-MM-DD, 없으면 ""
+  final String end; // 신청 마감 YYYY-MM-DD, 없으면 ""
+  final String eventEnd; // 행사 끝나는 날 YYYY-MM-DD, 없으면 ""
+
+  Period get period => (start: start, end: end);
+
+  /// 어느 게시판의 공지인지 (상세 화면)
+  String get sourceText => switch (source) {
+    '연세대' => '연세대 공지사항',
+    'GLC' => 'GLC 공지 게시판',
+    _ => '$source전공 홈페이지',
+  };
 
   /// 화면에 보일 제목. 제목을 읽지 못한 공지도 빈 카드로 보이지 않게 한다
   String get titleOrPlaceholder => title.isEmpty ? '(제목 없음)' : title;
@@ -35,6 +54,7 @@ class Notice {
     if (json is! Map) return null;
     final id = readId(json, 'id');
     if (id == null) return null;
+    final source = readText(json, 'source');
     return Notice(
       id: id,
       title: readText(json, 'title'),
@@ -42,6 +62,10 @@ class Notice {
       date: readDate(json, 'date'),
       link: readText(json, 'link'),
       majors: readText(json, 'majors'),
+      source: source.isEmpty ? 'GLC' : source, // 예전 데이터에는 출처가 없다
+      start: readDate(json, 'start'),
+      end: readDate(json, 'end'),
+      eventEnd: readDate(json, 'eventEnd'),
     );
   }
 }

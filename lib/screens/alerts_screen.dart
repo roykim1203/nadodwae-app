@@ -217,7 +217,7 @@ class _DueCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final period = context.read<NoticeViewModel>().detailOf(due.notice)?.period;
+    final period = context.read<NoticeViewModel>().periodTextOf(due.notice);
     return _Card(
       onTap: () => _open(context, due.notice),
       child: Row(
@@ -241,7 +241,7 @@ class _DueCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  period ?? '',
+                  period,
                   style: const TextStyle(fontSize: 12, color: AppColors.muted),
                 ),
               ],

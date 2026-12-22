@@ -79,6 +79,7 @@ function parseList(html, savedDate) {
       date: toDate(toText(cell(row, 'kboard-list-date')), savedDate),
       link: `https://glc.yonsei.ac.kr/?kboard_content_redirect=${id}`,
       majors: MAJOR_WORDS.find(([word]) => title.includes(word))?.[1] ?? '',
+      source: 'GLC', // 저장한 페이지로 모으는 곳은 GLC 게시판뿐이다
     });
   }
   return [...notices.values()];

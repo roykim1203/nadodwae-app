@@ -4,6 +4,7 @@
 import '../models/condition.dart';
 import '../models/detail.dart';
 import '../models/notice.dart';
+import '../models/period.dart';
 import '../models/profile.dart';
 
 /// 판정 종류 7개. 글자는 배지에 그대로 쓴다 (docs/design.md 4절)
@@ -81,14 +82,18 @@ Judgement judge(
   if (notice.majors.isNotEmpty && notice.majors != profile.major) {
     return Judgement(Verdict.other, '${notice.majors} 공지', rows);
   }
-  // ② 사람이 아직 정리하지 않은 공지
+  // ② 신청이나 행사가 끝난 공지 (당일까지는 끝난 것이 아니다)
+  final end = periodOf(notice, detail).end;
+  if (_isPast(end, today)) {
+    return Judgement(Verdict.closed, '접수 ${_monthDay(end)} 마감', rows);
+  }
+  if (_isPast(notice.eventEnd, today)) {
+    final day = _monthDay(notice.eventEnd);
+    return Judgement(Verdict.closed, '행사 $day 종료', rows);
+  }
+  // ③ 아직 조건을 정리하지 않은 공지
   const raw = Judgement(Verdict.raw, '원문에서 조건 확인', []);
   if (detail == null) return raw;
-  // ③ 신청이 끝난 공지
-  final daysLeft = _daysUntil(detail.end, today);
-  if (daysLeft != null && daysLeft < 0) {
-    return Judgement(Verdict.closed, '접수 ${_monthDay(detail.end)} 마감', rows);
-  }
   // ④ 자격 제한이 없는 공지
   if (detail.openToAll) {
     return Judgement(Verdict.all, '지원 자격 제한 없음', rows);
@@ -162,6 +167,9 @@ ConditionRow _checkCondition(Condition c, Profile p) {
         mine ? '내 국적 대한민국' : '내 국적 외국',
         value ? '대한민국 국적만' : '외국 국적만',
       );
+    // 이 앱을 쓰는 학생은 모두 글로벌인재대학 소속이라 내 조건에서 묻지 않는다
+    case 'glc' when value is bool:
+      return result(value, '내 소속 글로벌인재대학', '글로벌인재대학은 대상 아님');
     // 전공은 필수라 비운 칸이 없다. ""는 "배정 전"이라는 확실한 값이다
     case 'majorAssigned':
       return result(p.major.isNotEmpty, _majorText(p), '전공 배정 필요');
@@ -216,20 +224,28 @@ class DDay {
   final bool urgent; // 마감 7일 이내
 }
 
+/// 신청 기간. 원문을 읽고 정리한 값이 먼저고, 없으면 목록의 공지에 적힌 값을 쓴다
+Period periodOf(Notice notice, Detail? detail) => (
+  start: _firstOf(detail?.start, notice.start),
+  end: _firstOf(detail?.end, notice.end),
+);
+
+String _firstOf(String? a, String b) => a == null || a.isEmpty ? b : a;
+
 /// 마감까지 남은 날. 마감일이 원문에 없으면 null, 지났으면 음수
-int? daysLeftOf(Detail? detail, DateTime today) =>
-    detail == null ? null : _daysUntil(detail.end, today);
+int? daysLeftOf(Notice notice, Detail? detail, DateTime today) =>
+    _daysUntil(periodOf(notice, detail).end, today);
 
 /// 신청 기간이 원문에 없으면 null
-DDay? dDayOf(Detail? detail, DateTime today) {
-  if (detail == null) return null;
-  final toStart = _daysUntil(detail.start, today);
-  final toEnd = _daysUntil(detail.end, today);
+DDay? dDayOf(Notice notice, Detail? detail, DateTime today) {
+  final (:start, :end) = periodOf(notice, detail);
+  final toStart = _daysUntil(start, today);
+  final toEnd = _daysUntil(end, today);
   if (toEnd != null && toEnd < 0) return const DDay('마감', urgent: false);
 
   final parts = [
     if (toStart == 1) '내일 시작',
-    if (toStart != null && toStart > 1) '${_monthDay(detail.start)} 시작',
+    if (toStart != null && toStart > 1) '${_monthDay(start)} 시작',
     if (toEnd == 0) '오늘 마감' else if (toEnd != null) 'D-$toEnd',
   ];
   if (parts.isEmpty) return null;
@@ -246,8 +262,11 @@ String _fieldName(String field) => switch (field) {
   'credits' => '학점',
   'toefl' => 'TOEFL',
   'korean' => '국적',
+  'glc' => '소속',
   _ => '전공',
 };
+
+bool _isPast(String ymd, DateTime today) => (_daysUntil(ymd, today) ?? 0) < 0;
 
 /// 'YYYY-MM-DD'까지 남은 날. 시각과 서머타임에 흔들리지 않게 날짜만 UTC로 바꿔 뺀다
 int? _daysUntil(String ymd, DateTime today) {

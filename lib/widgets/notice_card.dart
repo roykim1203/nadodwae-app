@@ -38,8 +38,9 @@ class NoticeCard extends StatelessWidget {
         judgement.reason,
         due?.text ?? '',
         isNew ? '새 공지' : '',
+        notice.source,
         notice.category,
-        notice.majors,
+        if (notice.majors != notice.source) notice.majors,
         notice.dateText,
       ].where((s) => s.isNotEmpty).join(', '),
       onTap: onTap,
@@ -68,7 +69,7 @@ class NoticeCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // 1줄: 분류 · 전공 알약(글자를 키우면 다음 줄로 넘어간다) · 오른쪽에 판정 배지
+                  // 1줄: 분류 · 출처 알약 · 전공 알약(글자를 키우면 다음 줄로 넘어간다) · 오른쪽에 판정 배지
                   Row(
                     children: [
                       Expanded(
@@ -85,7 +86,9 @@ class NoticeCard extends StatelessWidget {
                                 color: AppColors.slate,
                               ),
                             ),
-                            if (notice.majors.isNotEmpty)
+                            NoticePill(notice.source),
+                            if (notice.majors.isNotEmpty &&
+                                notice.majors != notice.source)
                               NoticePill(notice.majors),
                             if (isNew)
                               const NoticePill('새 공지', tone: PillTone.strong),
@@ -168,10 +171,10 @@ class NoticeCard extends StatelessWidget {
   }
 }
 
-/// 작은 알약의 색: 보통(전공) · 남색(새 공지) · 노란색(판정 바뀜)
+/// 작은 알약의 색: 보통(출처 · 전공) · 남색(새 공지) · 노란색(판정 바뀜)
 enum PillTone { plain, strong, warn }
 
-/// 카드 위의 작은 알약 (전공 이름 · "새 공지" · "판정 바뀜")
+/// 카드 위의 작은 알약 (출처 · 전공 이름 · "새 공지" · "판정 바뀜")
 class NoticePill extends StatelessWidget {
   const NoticePill(this.text, {super.key, this.tone = PillTone.plain});
 

@@ -1,0 +1,114 @@
+// 공지 나누기 테스트 — 전체 · 연세대 · GLC · 내 전공, 전공 배정 전과 아직 모으지 않은 전공의 안내.
+import 'package:final_starter/data/memory_notice_repository.dart';
+import 'package:final_starter/logic/scope.dart';
+import 'package:final_starter/models/profile.dart';
+import 'package:final_starter/screens/profile_form_screen.dart';
+import 'package:final_starter/widgets/notice_card.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'fakes.dart';
+
+/// 세 곳의 공지가 섞인 5건
+final _mixed = [
+  for (final id in [1945086, 100506, 2261, 2252, 2263]) demoNotice(id),
+];
+
+Set<int> _idsIn(NoticeScope scope, String major) => {
+  for (final n in demoNotices)
+    if (inScope(scope, n, demoConditions, major)) n.id,
+};
+
+List<int> _shown(WidgetTester tester) => [
+  for (final c in tester.widgetList<NoticeCard>(find.byType(NoticeCard)))
+    c.notice.id,
+];
+
+Future<void> _pick(WidgetTester tester, String label) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byType(SegmentedButton<NoticeScope>),
+      matching: find.text(label),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  test('규칙: 올라온 곳으로 나누고, 내 전공에는 그 전공만 지원할 수 있는 공지도 넣는다', () {
+    expect(_idsIn(NoticeScope.all, ''), hasLength(61));
+    expect(_idsIn(NoticeScope.yonsei, ''), hasLength(30));
+    expect(_idsIn(NoticeScope.glc, ''), hasLength(20));
+
+    final mine = _idsIn(NoticeScope.major, '응용정보공학');
+    expect(mine, hasLength(12)); // 전공 홈페이지 11건 + AI융합심화전공
+    expect(mine, contains(2261));
+    expect(_idsIn(NoticeScope.major, '바이오생활공학'), {2252});
+    expect(_idsIn(NoticeScope.major, ''), isEmpty); // 배정 전
+  });
+
+  testWidgets('네 칸을 누르면 그곳의 공지만 보이고, 카드에 출처가 보인다', (tester) async {
+    await pumpSeedApp(tester, notices: _mixed);
+    expect(_shown(tester), [1945086, 100506, 2261, 2252]); // 채용 2263은 숨김
+    expect(find.widgetWithText(NoticePill, '연세대'), findsOneWidget);
+    expect(find.widgetWithText(NoticePill, 'GLC'), findsNWidgets(2));
+    expect(find.widgetWithText(NoticePill, '응용정보공학'), findsOneWidget);
+
+    await _pick(tester, '연세대');
+    expect(_shown(tester), [1945086]);
+    expect(find.textContaining('교원 채용 공고'), findsNothing); // GLC에만 있다
+
+    await _pick(tester, 'GLC');
+    expect(_shown(tester), [2261, 2252]);
+
+    await _pick(tester, '내 전공');
+    expect(_shown(tester), [100506, 2261]);
+    expect(find.byType(ChoiceChip), findsNothing); // 분류 칩은 숨긴다
+    expect(find.textContaining('아직 모으지 않아요'), findsNothing);
+  });
+
+  testWidgets('다른 전공: 홈페이지 공지를 아직 모으지 않는다고 알리고 GLC의 전공 공지를 보여 준다', (
+    tester,
+  ) async {
+    await pumpSeedApp(
+      tester,
+      notices: _mixed,
+      profile: const Profile(major: '바이오생활공학'),
+    );
+    await _pick(tester, '내 전공');
+    expect(
+      find.text('이 전공 홈페이지 공지는 아직 모으지 않아요. GLC 공지 중 전공 공지만 보여 줘요.'),
+      findsOneWidget,
+    );
+    expect(_shown(tester), [2252]);
+  });
+
+  testWidgets('전공 배정 전: 안내와 내 조건으로 가는 버튼이 보인다', (tester) async {
+    await pumpSeedApp(
+      tester,
+      notices: _mixed,
+      profile: const Profile(major: ''),
+    );
+    await _pick(tester, '내 전공');
+    expect(find.text('내 조건에서 전공을 고르면 전공 공지를 보여 줘요'), findsOneWidget);
+    expect(_shown(tester), isEmpty);
+    await tester.tap(find.text('내 조건에서 전공 고르기'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProfileFormScreen), findsOneWidget);
+  });
+
+  testWidgets('폭 360에서도 네 칸과 분류 칩 6개가 각각 한 줄에 들어간다', (tester) async {
+    await pumpSeedApp(tester, notices: _mixed, width: 360);
+    final chips = find.byType(ChoiceChip);
+    expect(chips, findsNWidgets(6));
+    expect({
+      for (var i = 0; i < 6; i++) tester.getTopLeft(chips.at(i)).dy,
+    }, hasLength(1));
+    expect(tester.getSize(chips.first).height, greaterThanOrEqualTo(44));
+    // 글자가 두 줄이 되면 칸이 높아진다
+    expect(
+      tester.getSize(find.byType(SegmentedButton<NoticeScope>)).height,
+      48,
+    );
+  });
+}

@@ -118,9 +118,19 @@ void longScreen(WidgetTester tester, {double width = 390}) {
   addTearDown(tester.view.reset);
 }
 
-/// 시드와 같은 공지 6건 · 조건으로 12월 21일의 목록을 연다. 쓴 가짜 Repository를 돌려준다
+/// 시드(데모 데이터)의 공지 한 건
+Notice demoNotice(int id) => demoNotices.firstWhere((n) => n.id == id);
+
+/// 화면 테스트에 쓰는 GLC 공지 6건. 61건을 다 그리면 무엇을 확인하는지 흐려져서 줄여 쓴다
+final sixNotices = [
+  for (final id in const [2265, 2264, 2261, 2258, 2253, 2250]) demoNotice(id),
+];
+bool _isSix(int id) => sixNotices.any((n) => n.id == id);
+
+/// 시드의 GLC 공지 6건 · 조건으로 12월 21일의 목록을 연다. 쓴 가짜 Repository를 돌려준다
 Future<FakeNoticeRepository> pumpSeedApp(
   WidgetTester tester, {
+  List<Notice>? notices, // null이면 6건
   Profile profile = demoProfile,
   double width = 390,
   bool failSave = false,
@@ -128,9 +138,15 @@ Future<FakeNoticeRepository> pumpSeedApp(
   List<int> planned = const [],
 }) async {
   final repository = FakeNoticeRepository(
-    seed: demoNotices,
-    details: demoDetails,
-    conditions: demoConditions,
+    seed: notices ?? sixNotices,
+    details: [
+      for (final d in demoDetails)
+        if (notices != null || _isSix(d.id)) d,
+    ],
+    conditions: [
+      for (final c in demoConditions)
+        if (notices != null || _isSix(c.noticeId)) c,
+    ],
     profile: profile,
     failSave: failSave,
     failMajors: failMajors,
@@ -144,8 +160,8 @@ Future<FakeNoticeRepository> pumpSeedApp(
   return repository;
 }
 
-/// 시드 목록 맨 위 공지의 제목
-final demoFirstTitle = demoNotices.first.title;
+/// 6건 중 맨 위 공지의 제목
+final demoFirstTitle = sixNotices.first.title;
 
 /// 아래 탭을 누른다 (공지 · 일정 · 내 조건 · 설정)
 Future<void> openTab(WidgetTester tester, String label) async {

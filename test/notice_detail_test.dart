@@ -1,8 +1,8 @@
 // 상세 화면 테스트 — 왜 그렇게 판정했는지(조건 줄 · 원문 근거)가 보이고, 원문 링크가 복사되는지 확인한다.
 import 'package:final_starter/data/memory_notice_repository.dart';
 import 'package:final_starter/main.dart';
-import 'package:final_starter/models/detail.dart';
 import 'package:final_starter/models/notice.dart';
+import 'package:final_starter/models/period.dart';
 import 'package:final_starter/models/profile.dart';
 import 'package:final_starter/screens/notice_detail_screen.dart';
 import 'package:final_starter/widgets/notice_card.dart';
@@ -86,6 +86,23 @@ void main() {
     expect(find.text('신청 기간'), findsNothing);
     // 링크를 읽지 못한 공지는 버튼을 끄고 이유를 보여 준다
     expect(find.text('원문 링크가 없어요'), findsOneWidget);
+  });
+
+  testWidgets('조건을 정리하지 않은 공지도 목록에 기간이 있으면 보여 주고, 올라온 곳을 적는다', (tester) async {
+    await pumpSeedApp(tester, notices: [demoNotice(1945047)]);
+    await tester.tap(find.byType(NoticeCard));
+    await tester.pumpAndSettle();
+    expect(find.text('조건 미정리'), findsOneWidget);
+    expect(find.text('9/1(화) ~ 1/3(일)'), findsOneWidget);
+    expect(find.textContaining('연세대 공지사항'), findsOneWidget);
+  });
+
+  testWidgets('글로벌인재대학 제외: 내 소속과 함께 미충족으로 보인다', (tester) async {
+    await pumpSeedApp(tester, notices: [demoNotice(1945040)]);
+    await tester.tap(find.byType(NoticeCard));
+    await tester.pumpAndSettle();
+    expect(find.text('글로벌인재대학은 대상 아님 · 이 조건이 맞지 않아요.'), findsOneWidget);
+    expect(_rich('미충족 · 내 소속 글로벌인재대학'), findsOneWidget);
   });
 
   group('원문 링크 복사', () {
@@ -199,7 +216,7 @@ void main() {
 
   test('신청 기간: 요일을 붙이고, 한쪽만 있으면 그쪽만 쓴다', () {
     String period(String start, String end) =>
-        Detail(id: 1, start: start, end: end).period;
+        periodText((start: start, end: end));
     expect(period('2026-12-28', '2027-01-04'), '12/28(월) ~ 1/4(월)');
     expect(period('', '2027-01-05'), '~ 1/5(화)');
     expect(period('2026-12-27', ''), '12/27(일) ~');

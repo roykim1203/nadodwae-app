@@ -1,5 +1,5 @@
 // 판정 규칙 테스트 — 판정이 틀리면 지원할 기회를 놓치므로 경계값과 비운 칸을 고정해 둔다.
-// 공지 6건과 조건은 시드와 같은 데모 데이터를 쓴다. 내 조건은 지어낸 값이다.
+// 공지와 조건은 시드와 같은 데모 데이터를 쓴다. 내 조건은 지어낸 값이다.
 import 'package:final_starter/data/memory_notice_repository.dart';
 import 'package:final_starter/logic/judge.dart';
 import 'package:final_starter/models/condition.dart';
@@ -29,12 +29,12 @@ const _allBlank = {'semesters', 'gpa', 'credits', 'toefl', 'korean'};
 
 Detail? _detail(int id) => demoDetails.where((d) => d.id == id).firstOrNull;
 
-Judgement _judge(int id, [Profile? profile]) => judge(
+Judgement _judge(int id, [Profile? profile, DateTime? today]) => judge(
   demoNotices.firstWhere((n) => n.id == id),
   _detail(id),
   demoConditions,
   profile ?? _profile(),
-  _today,
+  today ?? _today,
 );
 
 /// 여러 공지의 판정을 한 번에
@@ -166,11 +166,15 @@ void main() {
       expect(_judge(2264, p).reason, '확인 2개 · 이수 학기 비움');
     });
 
-    test('전공만 넣고 나머지를 모두 비우면 미해당 0건', () {
+    test('전공만 넣고 나머지를 모두 비우면, 비운 칸 때문에 미해당이 되는 공지는 0건', () {
       final p = _profile(blank: _allBlank);
       final verdicts = _verdicts(p, [for (final n in demoNotices) n.id]);
-      expect(verdicts.length, 6);
-      expect(verdicts.values, isNot(contains(Verdict.no)));
+      expect(verdicts.length, 61);
+      // 남는 2건은 비운 칸이 아니라 소속(글로벌인재대학 제외) 때문이다
+      expect(verdicts.keys.where((id) => verdicts[id] == Verdict.no).toSet(), {
+        1945040,
+        1945071,
+      });
     });
 
     test('비운 칸이 있어도 미충족이 하나라도 있으면 미해당', () {
@@ -211,6 +215,71 @@ void main() {
     });
   });
 
+  group('연세대 공식 장학금 (오늘 = 2026-12-23)', () {
+    final today = DateTime(2026, 12, 23);
+
+    test('예시 프로필(4학기 · 평점 3.2)의 판정', () {
+      Verdict of(int id) => _judge(id, null, today).verdict;
+      expect(
+        {
+          for (final id in [1945040, 1945071, 1945085, 1945061, 1945054])
+            id: of(id),
+        },
+        {
+          1945040: Verdict.no,
+          1945071: Verdict.no,
+          1945085: Verdict.no,
+          1945061: Verdict.no,
+          1945054: Verdict.check,
+        },
+      );
+    });
+
+    test('글로벌인재대학 제외: 다른 조건을 다 채워도 미해당이고, 내 소속을 보여 준다', () {
+      final j = _judge(1945040, null, today);
+      expect((j.verdict, j.reason), (Verdict.no, '글로벌인재대학은 대상 아님'));
+      expect(j.rows.first.mine, '내 소속 글로벌인재대학');
+      expect(j.rows.skip(1).map((r) => r.met), everyElement(Met.yes));
+    });
+
+    test('2학기를 마친 평점 3.5 학생: 1945085 · 1945061 확인 필요', () {
+      final p = _profile(semesters: 2, gpa: 3.5);
+      expect(_judge(1945085, p, today).verdict, Verdict.check);
+      expect(_judge(1945061, p, today).verdict, Verdict.check);
+    });
+  });
+
+  group('조건을 정리하지 않은 공지의 마감', () {
+    (Verdict, String) on(Notice notice, int day) {
+      final j = judge(
+        notice,
+        null,
+        const [],
+        _profile(),
+        DateTime(2026, 12, day, 23, 59),
+      );
+      return (j.verdict, j.reason);
+    }
+
+    const raw = (Verdict.raw, '원문에서 조건 확인');
+
+    test('접수 마감: 당일까지는 조건 미정리, 다음 날부터 마감', () {
+      const notice = Notice(id: 1, end: '2026-12-17');
+      expect(on(notice, 17), raw);
+      expect(on(notice, 18), (Verdict.closed, '접수 12/17 마감'));
+    });
+
+    test('행사 끝나는 날: 당일까지는 조건 미정리, 다음 날부터 마감', () {
+      const notice = Notice(id: 1, eventEnd: '2026-12-16');
+      expect(on(notice, 16), raw);
+      expect(on(notice, 17), (Verdict.closed, '행사 12/16 종료'));
+    });
+
+    test('날짜를 모르면 마감이라고 하지 않는다', () {
+      expect(on(const Notice(id: 1), 31), raw);
+    });
+  });
+
   test('국적 조건: 외국 국적이면 2250 미해당', () {
     final j = _judge(
       2250,
@@ -231,7 +300,8 @@ void main() {
 
   test('D-day: 시작 전이면 시작 날도 알려 주고, 7일 이내면 급함', () {
     (String, bool)? on(int id, int month, int day) {
-      final d = dDayOf(_detail(id), DateTime(2026, month, day, 18));
+      final notice = demoNotices.firstWhere((n) => n.id == id);
+      final d = dDayOf(notice, _detail(id), DateTime(2026, month, day, 18));
       return d == null ? null : (d.text, d.urgent);
     }
 
@@ -241,7 +311,10 @@ void main() {
     expect(on(2261, 12, 28), ('오늘 마감', true));
     expect(on(2261, 12, 29), ('마감', false));
     expect(on(2265, 12, 21), isNull); // 원문에 날짜가 없는 공지
-    expect(dDayOf(null, _today), isNull);
+    expect(dDayOf(const Notice(id: 1), null, _today), isNull);
+    // 조건을 정리하지 않은 공지는 목록에 적힌 기간으로 계산한다
+    expect(on(1945059, 12, 23), ('1/6 시작 · D-23', false));
+    expect(on(1945043, 12, 23), ('D-5', true));
   });
 
   test('안 되는 공지 = 미해당 · 마감 · 다른 전공', () {

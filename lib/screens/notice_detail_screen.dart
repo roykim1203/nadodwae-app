@@ -32,6 +32,7 @@ class NoticeDetailScreen extends StatelessWidget {
 
     final judgement = vm.judgementOf(notice, profile);
     final detail = vm.detailOf(notice);
+    final period = vm.periodTextOf(notice);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light, // 남색 띠 위라 상태 표시줄 글자를 밝게
@@ -47,7 +48,8 @@ class NoticeDetailScreen extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             if (judgement.verdict == Verdict.raw) AiCandidatesCard(notice),
-            if (detail != null) _period(detail, vm.dDay(notice)),
+            if (detail != null || period.isNotEmpty)
+              _period(period, detail?.how ?? '', vm.dDay(notice)),
             if (judgement.rows.isNotEmpty) _conditions(judgement.rows),
             if (detail != null && detail.note.isNotEmpty) _note(detail.note),
             if (detail != null && detail.evidence.isNotEmpty) _evidence(detail),
@@ -59,7 +61,7 @@ class NoticeDetailScreen extends StatelessWidget {
   }
 
   /// 신청 기간 · 마감 D-day · 신청 방법
-  Widget _period(Detail detail, DDay? dDay) {
+  Widget _period(String period, String how, DDay? dDay) {
     return _Section(
       children: [
         Wrap(
@@ -81,13 +83,13 @@ class NoticeDetailScreen extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          detail.period.isEmpty ? '원문에 날짜가 적혀 있지 않아요' : detail.period,
+          period.isEmpty ? '원문에 날짜가 적혀 있지 않아요' : period,
           style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
         ),
-        if (detail.how.isNotEmpty) ...[
+        if (how.isNotEmpty) ...[
           const SizedBox(height: 6),
           Text(
-            detail.how,
+            how,
             style: const TextStyle(
               fontSize: 13,
               height: 1.55,
@@ -261,7 +263,7 @@ class _Band extends StatelessWidget {
                       Text(
                         [
                           if (notice.date.isNotEmpty) notice.dateText,
-                          'GLC 공지 게시판',
+                          notice.sourceText,
                         ].join(' · '),
                         style: const TextStyle(
                           fontSize: 11.5,
@@ -312,7 +314,7 @@ class _VerdictSummary extends StatelessWidget {
         '충족 ${count(Met.yes)}개 · 확인 필요 ${count(Met.unknown)}개예요. 아래에서 확인해 주세요.',
       Verdict.no => '${judgement.reason} · 이 조건이 맞지 않아요.',
       Verdict.all => '지원 자격 제한이 없어요.',
-      Verdict.closed => '접수가 끝난 공지예요.',
+      Verdict.closed => '${judgement.reason} · 이미 끝난 공지예요.',
       Verdict.raw => '아직 조건을 정리하지 않은 공지예요. 원문에서 확인해 주세요.',
       Verdict.other => '내 전공($major)이 아닌 ${notice.majors} 전공 공지예요.',
     };

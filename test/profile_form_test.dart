@@ -62,7 +62,8 @@ void main() {
     expect(count('semesters'), ids({'semesters', 'gradNot'}).length);
     expect(count('major'), ids({'majorAssigned', 'majorIn'}).length);
     // 2264는 학기 수료와 졸업 시기 두 줄이 모두 학기를 쓰지만 한 건이다
-    expect(count('semesters'), 4);
+    expect(count('semesters'), 8);
+    expect(count('glc'), 0); // 소속은 내 조건에서 묻지 않는다
     expect(count('toefl'), 1);
     expect(count('unknown'), 0);
   });

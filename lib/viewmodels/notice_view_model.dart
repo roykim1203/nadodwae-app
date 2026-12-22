@@ -12,9 +12,11 @@ import '../data/notice_repository.dart';
 import '../logic/alerts.dart';
 import '../logic/deadline.dart';
 import '../logic/judge.dart';
+import '../logic/scope.dart';
 import '../models/condition.dart';
 import '../models/detail.dart';
 import '../models/notice.dart';
+import '../models/period.dart';
 import '../models/profile.dart';
 
 /// 로딩·오류·빈 상태를 일부러 보기 위한 데모 스위치
@@ -184,11 +186,22 @@ class NoticeViewModel extends ChangeNotifier {
   Judgement judgementOf(Notice notice, Profile profile) =>
       judge(notice, detailOf(notice), _conditions, profile, now);
 
-  DDay? dDay(Notice notice) => dDayOf(detailOf(notice), now);
+  DDay? dDay(Notice notice) => dDayOf(notice, detailOf(notice), now);
+
+  /// 신청 기간 (예: 12/28(월) ~ 1/4(월)). 모르면 ""
+  String periodTextOf(Notice notice) =>
+      periodText(periodOf(notice, detailOf(notice)));
+
+  /// 목록 맨 위 4칸(전체 · 연세대 · GLC · 내 전공) 중 [scope]에서 보여 줄 공지인가
+  bool isIn(NoticeScope scope, Notice notice, Profile profile) =>
+      inScope(scope, notice, _conditions, profile.major);
+
+  /// 이 전공의 홈페이지 공지를 옮겨 두었나
+  bool hasSource(String major) => _notices.any((n) => n.source == major);
 
   /// 마감까지 남은 날 (지원 예정 · 받은 알림의 순서에 쓴다)
   Due dueOf(Notice notice) =>
-      (notice: notice, daysLeft: daysLeftOf(detailOf(notice), now));
+      (notice: notice, daysLeft: daysLeftOf(notice, detailOf(notice), now));
 
   /// 내 조건의 이 칸을 쓰는 공지 수
   int noticesUsing(String profileField) =>

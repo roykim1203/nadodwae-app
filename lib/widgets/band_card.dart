@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 
-/// 남색 띠 안의 흰 알약 라벨 (예: GLC 공지 · 내 조건 판정)
+/// 남색 띠 안의 흰 알약 라벨 (예: GLC 학생용 · 내 조건 판정)
 class BandPill extends StatelessWidget {
   const BandPill(this.text, {super.key});
 

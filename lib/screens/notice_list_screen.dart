@@ -1,4 +1,5 @@
 // 화면 1 — 공지 목록: json-server GET → FutureBuilder로 로딩 · 오류 · 빈 · 데이터 4상태
+// 맨 위 4칸(전체 · 연세대 · GLC · 내 전공)으로 올라온 곳을 나눠 본다(규칙은 logic/scope.dart).
 // 카드마다 내 조건으로 판정한 배지를 보여 준다. 판정 규칙은 여기 쓰지 않는다(logic/judge.dart).
 // 오른쪽 위 종은 받은 알림으로 간다. (모양 기준: docs/design.md 5절)
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import 'package:provider/provider.dart';
 
 import '../config.dart';
 import '../logic/judge.dart';
+import '../logic/scope.dart';
 import '../models/notice.dart';
 import '../models/profile.dart';
 import '../theme.dart';
@@ -26,9 +28,9 @@ import 'alerts_screen.dart';
 import 'notice_detail_screen.dart';
 
 /// 분류 칩. 교원 채용 공고(채용)는 학생용이 아니라서 칩에 넣지 않고 숨긴다
-const _filters = ['일반', '학사', '장학', '취업'];
+const _filters = ['일반', '학사', '장학', '취업', '모집'];
 
-/// StatefulWidget: 고른 분류 · 숨김 여부는 이 화면에서만 쓰는 값이라 setState로 바꾼다.
+/// StatefulWidget: 고른 칸 · 분류 · 숨김 여부는 이 화면에서만 쓰는 값이라 setState로 바꾼다.
 /// 공지 데이터는 여러 화면이 같이 보므로 NoticeViewModel(Provider)에 있다.
 class NoticeListScreen extends StatefulWidget {
   const NoticeListScreen({super.key});
@@ -38,6 +40,7 @@ class NoticeListScreen extends StatefulWidget {
 }
 
 class _NoticeListScreenState extends State<NoticeListScreen> {
+  NoticeScope _scope = NoticeScope.all; // 맨 위 4칸 중 고른 칸
   String? _category; // null = 전체
   bool _showHiring = false; // 숨긴 채용 공고를 잠깐 펼쳐 봄
   bool? _hideHiring; // 알림 설정의 "교원 채용 공고 숨기기"
@@ -63,6 +66,7 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
     _toFlip = {for (final c in changes) c.notice.id: c.from};
     // 숨겨 둔 공지의 판정이 바뀌었을 수 있으므로 모두 보이게 한다
     if (changes.isNotEmpty) {
+      _scope = NoticeScope.all;
       _category = null;
       _hideBlocked = false;
     }
@@ -126,10 +130,38 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
     // ③ 빈
     if (all.isEmpty) return [fill(const EmptyView())];
 
+    final alerts = context.watch<AlertViewModel>();
+    final arrived = alerts.banner.firstOrNull;
+    final top = [
+      if (arrived != null)
+        SliverToBoxAdapter(
+          child: NewNoticeBanner(
+            arrived,
+            key: ValueKey(alerts.bannerNo),
+            count: alerts.banner.length,
+            judgement: vm.judgementOf(arrived, profile),
+            onOpen: () {
+              alerts.openBanner(arrived);
+              _open(arrived);
+            },
+          ),
+        ),
+      SliverToBoxAdapter(child: _scopeButtons()),
+    ];
+    final isMajorScope = _scope == NoticeScope.major;
+    // 전공 배정 전이면 "내 전공"에 보여 줄 공지를 정할 수 없다
+    if (isMajorScope && profile.major.isEmpty) {
+      return [...top, const SliverToBoxAdapter(child: _PickMajor())];
+    }
+
     final hideHiring = _hideHiring ?? true;
     // ④ 데이터 (순서는 ViewModel이 최신 날짜순으로 맞춰 준다)
-    final inCategory = [
+    final scoped = [
       for (final n in all)
+        if (vm.isIn(_scope, n, profile)) n,
+    ];
+    final inCategory = [
+      for (final n in scoped)
         if (_category == null
             ? _showHiring || !hideHiring || !n.isHiring
             : n.category == _category)
@@ -144,30 +176,21 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
         inCategory.where((item) => item.judgement.verdict == v).length;
     // 분류를 고르면 채용은 어차피 대상이 아니라서, 숨김 안내는 '전체'에서만 보여 준다
     final hiringCount = _category == null && hideHiring
-        ? all.where((n) => n.isHiring).length
+        ? scoped.where((n) => n.isHiring).length
         : 0;
 
-    final alerts = context.watch<AlertViewModel>();
-    final arrived = alerts.banner.firstOrNull;
-
     return [
-      if (arrived != null)
-        SliverToBoxAdapter(
-          child: NewNoticeBanner(
-            arrived,
-            key: ValueKey(alerts.bannerNo),
-            count: alerts.banner.length,
-            judgement: vm.judgementOf(arrived, profile),
-            onOpen: () {
-              alerts.openBanner(arrived);
-              _open(arrived);
-            },
-          ),
+      ...top,
+      // 전공 공지는 몇 건뿐이라 분류로 더 나누지 않는다
+      if (!isMajorScope)
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          sliver: SliverToBoxAdapter(child: _filterChips()),
         ),
-      SliverPadding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        sliver: SliverToBoxAdapter(child: _filterChips()),
-      ),
+      if (isMajorScope && !vm.hasSource(profile.major))
+        const SliverToBoxAdapter(
+          child: _InfoBox('이 전공 홈페이지 공지는 아직 모으지 않아요. GLC 공지 중 전공 공지만 보여 줘요.'),
+        ),
       SliverToBoxAdapter(
         child: _countLine(
           '${inCategory.length}건 · 지원 가능 ${count(Verdict.ok)}'
@@ -177,7 +200,12 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
       if (visible.isEmpty)
         SliverToBoxAdapter(
           child: EmptyView(
-            message: ['지금 볼 수 있는', ?_category, '공지가 없어요.'].join(' '),
+            message: [
+              '지금 볼 수 있는',
+              if (_scope != NoticeScope.all) _scope.label,
+              ?_category,
+              '공지가 없어요.',
+            ].join(' '),
           ),
         ),
       SliverPadding(
@@ -231,13 +259,35 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
     context,
   ).push(motionRoute(context, NoticeDetailScreen(notice: notice)));
 
+  /// 올라온 곳으로 나누는 4칸
+  Widget _scopeButtons() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: SegmentedButton<NoticeScope>(
+        segments: [
+          for (final s in NoticeScope.values)
+            ButtonSegment(value: s, label: Text(s.label)),
+        ],
+        selected: {_scope},
+        showSelectedIcon: false, // 고른 칸은 남색으로 칠한다
+        expandedInsets: EdgeInsets.zero, // 칸 너비를 꽉 채운다
+        onSelectionChanged: (picked) => setState(() {
+          _scope = picked.first;
+          _category = null; // 칸마다 있는 분류가 달라서 처음으로 돌린다
+        }),
+      ),
+    );
+  }
+
+  /// 6개가 폭 360에서도 한 줄에 들어가게 칩의 안쪽 여백을 줄였다
   Widget _filterChips() {
     return Wrap(
-      spacing: 8,
+      spacing: 4,
       children: [
         for (final c in [null, ..._filters])
           ChoiceChip(
             label: Text(c ?? '전체'),
+            labelPadding: const EdgeInsets.symmetric(horizontal: 4),
             showCheckmark: false, // 체크 표시가 끼면 칩 너비가 바뀌어 옆 칩이 밀린다
             selected: _category == c,
             onSelected: (_) => setState(() => _category = c),
@@ -320,6 +370,59 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
   }
 }
 
+/// 목록 위의 안내 상자
+class _InfoBox extends StatelessWidget {
+  const _InfoBox(this.text, {this.action});
+
+  final String text;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      padding: const EdgeInsets.all(14),
+      decoration: const BoxDecoration(
+        color: AppColors.bgSoft,
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            text,
+            style: const TextStyle(
+              fontSize: 13,
+              height: 1.5,
+              color: AppColors.body,
+            ),
+          ),
+          if (action case final action?) ...[
+            const SizedBox(height: 12),
+            action,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// 전공 배정 전에 "내 전공"을 골랐을 때
+class _PickMajor extends StatelessWidget {
+  const _PickMajor();
+
+  @override
+  Widget build(BuildContext context) {
+    return _InfoBox(
+      '내 조건에서 전공을 고르면 전공 공지를 보여 줘요',
+      action: OutlinedButton(
+        onPressed: () => context.read<TabViewModel>().go(HomeTab.profile),
+        child: const Text('내 조건에서 전공 고르기'),
+      ),
+    );
+  }
+}
+
 /// 위쪽 남색 띠와 겹친 내 조건 카드. 글자를 키우면 띠도 같이 커지도록 높이를 고정하지 않는다.
 class _Header extends StatelessWidget {
   const _Header({required this.profile, required this.onProfile});
@@ -348,7 +451,9 @@ class _Header extends StatelessWidget {
                       alignment: Alignment.centerLeft,
                       child: BandPill(
                         // 서버 없는 데모 모드는 json-server 버전과 헷갈리지 않게 표시한다
-                        demoMode ? 'GLC 공지 · 내 조건 판정 · 데모' : 'GLC 공지 · 내 조건 판정',
+                        demoMode
+                            ? 'GLC 학생용 · 내 조건 판정 · 데모'
+                            : 'GLC 학생용 · 내 조건 판정',
                       ),
                     ),
                   ),
@@ -384,7 +489,7 @@ class _Header extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    '글로벌인재대학 공지를 내 조건으로 판정해요',
+                    '연세대 · GLC · 전공 공지를 내 조건으로 판정해요',
                     style: TextStyle(fontSize: 13, color: AppColors.sky),
                   ),
                 ],

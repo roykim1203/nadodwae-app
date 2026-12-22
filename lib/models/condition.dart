@@ -16,11 +16,12 @@ class Condition {
   final int noticeId;
 
   /// 내 조건의 어느 칸과 비교하나: semesters · gpa · credits · toefl · korean ·
-  /// majorAssigned · majorIn · gradNot · unknown(앱이 비교할 수 없는 조건)
+  /// majorAssigned · majorIn · gradNot · glc(false = 글로벌인재대학 학생은 대상이 아님) ·
+  /// unknown(앱이 비교할 수 없는 조건)
   final String field;
   final num? min; // 이 값 이상
   final num? max; // 이 값 이하
-  final Object? value; // 비교할 값 (true · 전공 이름 · 졸업 시기)
+  final Object? value; // 비교할 값 (true · false · 전공 이름 · 졸업 시기)
   final String label; // 화면에 보일 조건 문장
 
   /// 어느 공지의 조건인지 모르면 null. 칸 이름이 비었으면 unknown으로 둬서

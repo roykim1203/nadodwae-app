@@ -80,7 +80,7 @@ void main() {
 
   testWidgets('화면 밖에 있던 배지는 스크롤해서 보일 때 뒤집힌다', (tester) async {
     await pumpSeedApp(tester);
-    tester.view.physicalSize = const Size(390, 640);
+    tester.view.physicalSize = const Size(390, 740);
     await tester.pumpAndSettle();
     await openProfileForm(tester);
     await tester.ensureVisible(profileField('이수한 학기'));

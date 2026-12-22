@@ -119,7 +119,7 @@ void main() {
     expect(find.text('바이오생활공학'), findsOneWidget);
     expect(
       find.bySemanticsLabel(
-        '견본 전공 실험, 다른 전공, 바이오생활공학 공지, 학사, 바이오생활공학, 2026.12.15',
+        '견본 전공 실험, 다른 전공, 바이오생활공학 공지, GLC, 학사, 바이오생활공학, 2026.12.15',
       ),
       findsOneWidget,
     );

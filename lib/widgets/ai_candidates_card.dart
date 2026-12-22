@@ -66,7 +66,7 @@ class _AiCandidatesCardState extends State<AiCandidatesCard> {
             FutureBuilder<AiAnswer?>(future: _answer, builder: _result),
           const SizedBox(height: 12),
           const Text(
-            '판정에는 쓰지 않아요. 원문에서 확인한 조건만 판정에 써요.',
+            '판정에는 쓰지 않아요. 원문을 읽고 따로 정리한 조건만 판정에 써요.',
             style: TextStyle(
               fontSize: 12.5,
               height: 1.5,

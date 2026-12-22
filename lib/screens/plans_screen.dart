@@ -107,9 +107,8 @@ class _PlanCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final vm = context.watch<NoticeViewModel>();
     final notice = due.notice;
-    final detail = vm.detailOf(notice);
-    final period = detail?.period ?? '';
-    final how = detail?.how ?? '';
+    final period = vm.periodTextOf(notice);
+    final how = vm.detailOf(notice)?.how ?? '';
 
     return Material(
       color: Theme.of(context).colorScheme.surface,

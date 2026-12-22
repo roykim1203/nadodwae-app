@@ -229,7 +229,7 @@ class _DemoSection extends StatelessWidget {
   }
 }
 
-/// 출처 (문구는 docs/design.md 1절에 정해 둔 그대로)
+/// 출처와 AI 안내 (문구는 docs/design.md 1절에 정해 둔 그대로)
 class _Credits extends StatelessWidget {
   const _Credits();
 
@@ -239,7 +239,8 @@ class _Credits extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(20, 8, 20, 0),
       child: Text(
         '학생 개인 프로젝트 · 학교 공식 앱이 아니에요\n'
-        '디자인 참고: 응용정보공학전공 홈페이지 · 글꼴: Paperlogy (SIL OFL 1.1)',
+        '디자인 참고: 응용정보공학전공 홈페이지 · 글꼴: Paperlogy (SIL OFL 1.1)\n'
+        '공지 조건 요약은 AI가 원문을 읽고 정리했어요. 신청하기 전에 꼭 원문을 확인하세요.',
         style: TextStyle(fontSize: 11.5, height: 1.6, color: AppColors.muted),
       ),
     );

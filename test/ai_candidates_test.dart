@@ -4,7 +4,6 @@ import 'dart:convert';
 
 import 'package:final_starter/config.dart';
 import 'package:final_starter/data/ai_answer_source.dart';
-import 'package:final_starter/data/memory_notice_repository.dart';
 import 'package:final_starter/main.dart';
 import 'package:final_starter/models/notice.dart';
 import 'package:final_starter/widgets/ai_candidates_card.dart';
@@ -18,7 +17,7 @@ import 'fakes.dart';
 
 const _button = 'AI로 조건 후보 보기';
 const _label = 'AI가 만든 후보 · 준비한 예시 답변';
-const _notUsed = '판정에는 쓰지 않아요. 원문에서 확인한 조건만 판정에 써요.';
+const _notUsed = '판정에는 쓰지 않아요. 원문을 읽고 따로 정리한 조건만 판정에 써요.';
 
 const _file = '''
 {"notices": {"2259": {"candidates": [
@@ -44,7 +43,7 @@ class _FakeBundle extends CachingAssetBundle {
 Future<void> _open(
   WidgetTester tester,
   AssetBundle bundle, {
-  Notice notice = demoOnlyNotice,
+  Notice? notice,
   double width = 390,
 }) async {
   longScreen(tester, width: width);
@@ -52,7 +51,7 @@ Future<void> _open(
     DefaultAssetBundle(
       bundle: bundle,
       child: AppRoot(
-        repository: FakeNoticeRepository(seed: [notice]),
+        repository: FakeNoticeRepository(seed: [notice ?? demoNotice(2259)]),
         today: DateTime(2026, 12, 21),
       ),
     ),
