@@ -140,6 +140,30 @@ ThemeData buildAppTheme() {
       shape: const StadiumBorder(),
     ),
 
+    // 여러 칸 중 하나 고르기(국적): 칩과 같은 색, 높이 44 이상
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        minimumSize: const WidgetStatePropertyAll(Size(0, 44)),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 8),
+        ),
+        side: const WidgetStatePropertyAll(
+          BorderSide(color: AppColors.inputLine),
+        ),
+        textStyle: WidgetStatePropertyAll(_style(13.5, FontWeight.w700)),
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.navy
+              : AppColors.bgSoft,
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? Colors.white
+              : AppColors.body,
+        ),
+      ),
+    ),
+
     // 스위치: 색만 바꾼다. 못 누르는 상태는 Material 기본 흐린 색을 그대로 쓴다(null)
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(

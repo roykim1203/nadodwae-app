@@ -57,6 +57,15 @@ class Judgement {
   final List<ConditionRow> rows;
 }
 
+/// 내 조건을 저장한 뒤 판정이 바뀐 공지 하나
+class VerdictChange {
+  const VerdictChange(this.notice, {required this.from, required this.to});
+
+  final Notice notice;
+  final Verdict from; // 이전 판정
+  final Verdict to; // 새 판정
+}
+
 /// 공지 하나를 내 조건으로 판정한다. [conditions]에는 다른 공지의 조건이 섞여 있어도 된다.
 Judgement judge(
   Notice notice,
@@ -174,6 +183,20 @@ ConditionRow _checkCondition(Condition c, Profile p) {
       return unknown;
   }
 }
+
+/// 이 조건이 내 조건의 어느 칸을 쓰나. 앱이 비교할 수 없는 조건이면 null
+String? _profileField(String field) => switch (field) {
+  'semesters' || 'gradNot' => 'semesters', // 졸업 시기는 이수 학기로 계산한다
+  'majorAssigned' || 'majorIn' => 'major',
+  'gpa' || 'credits' || 'toefl' || 'korean' => field,
+  _ => null,
+};
+
+/// 내 조건의 한 칸을 쓰는 공지 수. 한 공지가 두 번 써도 한 번만 센다
+int countNoticesUsing(String profileField, List<Condition> conditions) => {
+  for (final c in conditions)
+    if (_profileField(c.field) == profileField) c.noticeId,
+}.length;
 
 /// 예상 졸업 시기 'YYYY-MM' — 8학기 졸업 기준. 이미 8학기를 마쳤으면 null.
 /// 남은 학기를 2027년 1학기부터 센다. 마지막 학기가 1학기면 그해 8월, 2학기면 다음 해 2월 졸업.

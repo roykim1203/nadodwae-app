@@ -27,8 +27,14 @@ class MemoryNoticeRepository implements NoticeRepository {
   @override
   Future<List<Major>> fetchMajors() => _copy(demoMajors);
 
+  Profile _profile = demoProfile; // 저장하면 메모리에서만 바뀐다 (새로고침하면 처음으로)
+
   @override
-  Future<Profile> fetchProfile() => Future.delayed(_latency, () => demoProfile);
+  Future<Profile> fetchProfile() => Future.delayed(_latency, () => _profile);
+
+  @override
+  Future<Profile> saveProfile(Profile profile) =>
+      Future.delayed(_latency, () => _profile = profile);
 }
 
 /// 데모 모드의 공지 (server/db.seed.json의 notices와 같은 6건)

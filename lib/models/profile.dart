@@ -38,6 +38,16 @@ class Profile {
   }
 
   /// 전공을 읽지 못하면 오류로 처리한다. ""로 두면 "배정 전"이 되어 판정이 틀리기 때문이다.
+  /// 서버로 보낼 모양. 비운 칸도 null로 보내야 서버에 남은 옛 값이 지워진다
+  Map<String, Object?> toJson() => {
+    'major': major,
+    'semesters': semesters,
+    'gpa': gpa,
+    'credits': credits,
+    'toefl': toefl,
+    'korean': korean,
+  };
+
   static Profile fromJson(Object? json) {
     if (json is! Map || json['major'] is! String) {
       throw const FormatException('내 조건에 전공이 없습니다');

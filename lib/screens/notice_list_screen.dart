@@ -18,6 +18,7 @@ import '../widgets/motion.dart';
 import '../widgets/notice_card.dart';
 import '../widgets/state_views.dart';
 import 'notice_detail_screen.dart';
+import 'profile_form_screen.dart';
 
 /// 분류 칩. 교원 채용 공고(채용)는 학생용이 아니라서 칩에 넣지 않고 숨긴다
 const _filters = ['일반', '학사', '장학', '취업'];
@@ -36,6 +37,38 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
   String? _category; // null = 전체
   bool _showHiring = false;
   bool _hideBlocked = false; // 안 되는 공지(미해당 · 마감 · 다른 전공) 숨기기
+
+  /// 내 조건을 고치고 돌아오면, 판정이 바뀐 공지를 알려 준다
+  Future<void> _editProfile(Profile profile) async {
+    final vm = context.read<NoticeViewModel>();
+    final saved = await Navigator.of(
+      context,
+    ).push(motionRoute<bool>(context, ProfileFormScreen(initial: profile)));
+    if (saved != true || !mounted) return;
+
+    // 숨겨 둔 공지의 판정이 바뀌었을 수 있으므로 모두 보이게 한다
+    if (vm.changes.isNotEmpty) {
+      setState(() {
+        _category = null;
+        _hideBlocked = false;
+      });
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(_changeMessage(vm.changes)),
+          duration: const Duration(seconds: 6), // 제목까지 읽을 시간
+        ),
+      );
+  }
+
+  static String _changeMessage(List<VerdictChange> changes) {
+    if (changes.isEmpty) return '다시 판정했어요 · 바뀐 공지는 없어요';
+    final first = changes.first;
+    return '판정이 바뀐 공지 ${changes.length}건'
+        ' · ${first.notice.titleOrPlaceholder} → ${first.to.label}';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +93,11 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 SliverToBoxAdapter(
-                  child: _Header(profile: profileVm.profile, onRefresh: reload),
+                  child: _Header(
+                    profile: profileVm.profile,
+                    onEdit: _editProfile,
+                    onRefresh: reload,
+                  ),
                 ),
                 ..._content(snapshot, vm, profileVm, reload),
               ],
@@ -267,9 +304,14 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
 
 /// 위쪽 남색 띠와 겹친 내 조건 카드. 글자를 키우면 띠도 같이 커지도록 높이를 고정하지 않는다.
 class _Header extends StatelessWidget {
-  const _Header({required this.profile, required this.onRefresh});
+  const _Header({
+    required this.profile,
+    required this.onEdit,
+    required this.onRefresh,
+  });
 
   final Profile? profile; // 아직 읽지 못했으면 null (카드를 그리지 않는다)
+  final ValueChanged<Profile> onEdit;
   final VoidCallback onRefresh;
 
   @override
@@ -310,24 +352,9 @@ class _Header extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: ShapeDecoration(
-                      color: onNavy,
-                      shape: const StadiumBorder(),
-                    ),
-                    child: const Text(
-                      // 서버 없는 데모 모드는 json-server 버전과 헷갈리지 않게 표시한다
-                      demoMode ? 'GLC 공지 · 내 조건 판정 · 데모' : 'GLC 공지 · 내 조건 판정',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.slate,
-                      ),
-                    ),
+                  const BandPill(
+                    // 서버 없는 데모 모드는 json-server 버전과 헷갈리지 않게 표시한다
+                    demoMode ? 'GLC 공지 · 내 조건 판정 · 데모' : 'GLC 공지 · 내 조건 판정',
                   ),
                   const SizedBox(height: 10),
                   Semantics(
@@ -372,7 +399,7 @@ class _Header extends StatelessWidget {
           BandCard(
             overlap: 28,
             padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
-            child: _ProfileSummary(profile),
+            child: _ProfileSummary(profile, onEdit: () => onEdit(profile)),
           ),
         const SizedBox(height: 12),
       ],
@@ -382,9 +409,10 @@ class _Header extends StatelessWidget {
 
 /// 어떤 조건으로 판정했는지 보여 주는 카드
 class _ProfileSummary extends StatelessWidget {
-  const _ProfileSummary(this.profile);
+  const _ProfileSummary(this.profile, {required this.onEdit});
 
   final Profile profile;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -416,7 +444,7 @@ class _ProfileSummary extends StatelessWidget {
         ),
         TextButton(
           style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
-          onPressed: () {}, // 3단계에서 내 조건 화면을 만들면 연결한다
+          onPressed: onEdit,
           child: const Text(
             '수정 →',
             semanticsLabel: '내 조건 수정',

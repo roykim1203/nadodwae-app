@@ -11,7 +11,7 @@ bool reduceMotion(BuildContext context) {
 }
 
 /// 화면 이동 라우트. 움직임 줄이기면 전환 시간이 0 → Hero도 날아가지 않고 바로 바뀐다.
-Route<T> motionRoute<T>(BuildContext context, Widget page) {
+PageRoute<T> motionRoute<T>(BuildContext context, Widget page) {
   final reduce = reduceMotion(context);
   final duration = reduce ? Duration.zero : const Duration(milliseconds: 350);
   return PageRouteBuilder<T>(

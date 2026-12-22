@@ -3,6 +3,32 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 
+/// 남색 띠 안의 흰 알약 라벨 (예: GLC 공지 · 내 조건 판정)
+class BandPill extends StatelessWidget {
+  const BandPill(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      decoration: ShapeDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        shape: const StadiumBorder(),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: AppColors.slate,
+        ),
+      ),
+    );
+  }
+}
+
 /// 남색 띠 바로 아래에 둔다. 카드를 띠 밖으로 밀어내지 않고, 이 위젯이 카드 뒤쪽에
 /// 띠의 남은 [overlap]만큼을 직접 칠한다. 그래서 카드 안의 버튼이 모두 눌리고,
 /// 글자를 키워 카드가 길어져도 겹치는 높이는 그대로다.

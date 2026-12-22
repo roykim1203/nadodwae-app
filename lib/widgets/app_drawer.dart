@@ -3,10 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../main.dart';
-import '../screens/place_form_screen.dart';
 import '../viewmodels/notice_view_model.dart';
 import '../viewmodels/settings_view_model.dart';
-import 'motion.dart';
 
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
@@ -37,13 +35,11 @@ class AppDrawer extends StatelessWidget {
             subtitle: Text('목록에서 항목을 누르면 열립니다'),
             enabled: false,
           ),
-          ListTile(
-            leading: const Icon(Icons.edit_note),
-            title: const Text('3 폼 (내 조건으로 바꿀 자리)'),
-            onTap: () {
-              nav.pop();
-              nav.push(motionRoute(context, const PlaceFormScreen()));
-            },
+          const ListTile(
+            leading: Icon(Icons.edit_note),
+            title: Text('3 내 조건'),
+            subtitle: Text('목록 위 "수정 →"를 누르면 열립니다'),
+            enabled: false,
           ),
           ListTile(
             leading: const Icon(Icons.construction),

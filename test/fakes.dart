@@ -18,14 +18,18 @@ class FakeNoticeRepository implements NoticeRepository {
     this.profile = demoProfile,
     this.fail = false,
     this.failProfile = false,
+    this.failSave = false,
+    this.failMajors = false,
   }) : notices = [...?seed];
 
   final List<Notice> notices;
   final List<Detail> details;
   final List<Condition> conditions;
-  final Profile profile;
+  Profile profile;
   final bool fail; // true면 GET이 모두 실패한다 (오류 상태 테스트)
   final bool failProfile; // true면 내 조건만 실패한다
+  final bool failSave; // true면 내 조건 저장만 실패한다
+  bool failMajors; // true면 전공 목록만 실패한다
 
   Future<T> _reply<T>(T value) async {
     if (fail) throw Exception('가짜 서버 오류');
@@ -42,12 +46,21 @@ class FakeNoticeRepository implements NoticeRepository {
   Future<List<Condition>> fetchConditions() => _reply(conditions);
 
   @override
-  Future<List<Major>> fetchMajors() => _reply(demoMajors);
+  Future<List<Major>> fetchMajors() async {
+    if (failMajors) throw Exception('가짜 전공 목록 오류');
+    return _reply(demoMajors);
+  }
 
   @override
   Future<Profile> fetchProfile() {
     if (failProfile) return Future.error(Exception('가짜 내 조건 오류'));
     return _reply(profile);
+  }
+
+  @override
+  Future<Profile> saveProfile(Profile next) async {
+    if (failSave) throw Exception('가짜 저장 오류');
+    return profile = next;
   }
 }
 
@@ -64,23 +77,39 @@ void longScreen(WidgetTester tester, {double width = 390}) {
   addTearDown(tester.view.reset);
 }
 
-/// 시드와 같은 공지 6건 · 조건으로 12월 21일의 목록을 연다
-Future<void> pumpSeedApp(
+/// 시드와 같은 공지 6건 · 조건으로 12월 21일의 목록을 연다. 쓴 가짜 Repository를 돌려준다
+Future<FakeNoticeRepository> pumpSeedApp(
   WidgetTester tester, {
   Profile profile = demoProfile,
   double width = 390,
+  bool failSave = false,
+  bool failMajors = false,
 }) async {
+  final repository = FakeNoticeRepository(
+    seed: demoNotices,
+    details: demoDetails,
+    conditions: demoConditions,
+    profile: profile,
+    failSave: failSave,
+    failMajors: failMajors,
+  );
   longScreen(tester, width: width);
   await tester.pumpWidget(
-    AppRoot(
-      repository: FakeNoticeRepository(
-        seed: demoNotices,
-        details: demoDetails,
-        conditions: demoConditions,
-        profile: profile,
-      ),
-      today: DateTime(2026, 12, 21),
-    ),
+    AppRoot(repository: repository, today: DateTime(2026, 12, 21)),
   );
   await tester.pumpAndSettle();
+  return repository;
 }
+
+/// 목록의 "수정 →"를 눌러 내 조건 화면을 연다
+Future<void> openProfileForm(WidgetTester tester) async {
+  await tester.tap(find.text('수정 →'));
+  await tester.pumpAndSettle();
+}
+
+/// 내 조건의 칸 (라벨로 찾는다)
+Finder profileField(String label) => find.byKey(Key('field-$label'));
+
+/// "저장하고 다시 판정"을 누른다. 화면이 멈출 때까지 기다리지는 않는다
+Future<void> tapSave(WidgetTester tester) =>
+    tester.tap(find.text('저장하고 다시 판정'));

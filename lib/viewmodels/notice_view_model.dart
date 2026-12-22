@@ -1,5 +1,6 @@
 // ViewModel — 화면 여러 개가 같이 보는 상태(SSOT). 화면은 읽기만, 바꾸기는 여기 메서드로.
 //   목록 화면: noticesFuture(4상태, 최신 날짜순) · judgementOf(판정) · dDay
+//   내 조건 화면: noticesUsing · compareVerdicts(저장 전후 비교 → changes)
 //   상세 화면: judgementOf(조건 줄까지) · detailOf(기간 · 방법 · 근거) · dDay
 import 'package:flutter/foundation.dart';
 
@@ -51,6 +52,7 @@ class NoticeViewModel extends ChangeNotifier {
   }
 
   Future<List<Notice>> _fetchWithDemo() async {
+    _notices = const []; // 읽는 동안에는 비교할 공지가 없다
     switch (_demoState) {
       case DemoState.slow:
         await Future<void>.delayed(const Duration(seconds: 3));
@@ -70,13 +72,15 @@ class NoticeViewModel extends ChangeNotifier {
       _repo.fetchConditions().then((v) => _conditions = v),
     ]);
     // 최신 날짜순. 같은 날이면 번호가 큰(나중에 올라온) 공지가 위, 날짜가 없으면 맨 아래
-    return notices..sort((a, b) {
-      final byDate = b.date.compareTo(a.date);
-      return byDate != 0 ? byDate : b.id.compareTo(a.id);
-    });
+    return _notices = notices
+      ..sort((a, b) {
+        final byDate = b.date.compareTo(a.date);
+        return byDate != 0 ? byDate : b.id.compareTo(a.id);
+      });
   }
 
   // ── 판정 (규칙은 logic/judge.dart 한 곳에만 있다) ──
+  List<Notice> _notices = const [];
   Map<int, Detail> _details = const {};
   List<Condition> _conditions = const [];
 
@@ -86,6 +90,27 @@ class NoticeViewModel extends ChangeNotifier {
       judge(notice, detailOf(notice), _conditions, profile, _today);
 
   DDay? dDay(Notice notice) => dDayOf(detailOf(notice), _today);
+
+  /// 내 조건의 이 칸을 쓰는 공지 수
+  int noticesUsing(String profileField) =>
+      countNoticesUsing(profileField, _conditions);
+
+  /// 마지막으로 내 조건을 저장했을 때 판정이 바뀐 공지 (목록 순서).
+  /// 목록의 안내와 배지, 4단계의 "판정 바뀜" 알림이 같이 쓴다
+  List<VerdictChange> _changes = const [];
+  List<VerdictChange> get changes => _changes;
+
+  /// 저장 전후의 판정을 비교해 [changes]에 남긴다
+  void compareVerdicts(Profile before, Profile after) {
+    final changes = <VerdictChange>[];
+    for (final n in _notices) {
+      final from = judgementOf(n, before).verdict;
+      final to = judgementOf(n, after).verdict;
+      if (from != to) changes.add(VerdictChange(n, from: from, to: to));
+    }
+    _changes = changes;
+    notifyListeners();
+  }
 
   DateTime get _today => fixedToday ?? DateTime.now();
 

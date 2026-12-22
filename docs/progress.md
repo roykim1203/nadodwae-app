@@ -20,3 +20,4 @@
 | 12/23 | 판정 규칙 (lib/logic/judge.dart) · 모델 4개 · /details · /conditions · /profile · /majors 읽기 | analyze ✓ test ✓ (51개 = 기존 21 + 새 30) build web ✓ | 목록에 판정 배지 붙이기 |
 | 12/23 | 목록 배지 (판정 · 이유 · D-day, 안 되는 공지 숨기기, 내 조건 카드) | analyze ✓ test ✓ (57개) build web ✓ | 상세 화면 (판정 카드 · 조건 줄 · 원문 근거) |
 | 12/23 | 상세 화면 (판정 카드 · 조건 줄 · 신청 기간 · 원문 근거 · 링크 복사) | analyze ✓ test ✓ (68개) build web ✓ | 3단계 (내 조건 화면 · 지원 예정) |
+| 12/23 | 내 조건 화면 (입력 검증 · PATCH /profile · 저장 뒤 다시 판정과 바뀐 공지 안내) | analyze ✓ test ✓ (79개) build web ✓ | 배지 뒤집기 |

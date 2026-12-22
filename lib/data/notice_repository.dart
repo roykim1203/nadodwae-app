@@ -18,11 +18,18 @@ abstract class NoticeRepository {
   Future<List<Condition>> fetchConditions();
   Future<List<Major>> fetchMajors();
   Future<Profile> fetchProfile();
+
+  /// 내 조건을 저장하고, 저장된 값을 돌려준다
+  Future<Profile> saveProfile(Profile profile);
 }
 
 /// json-server를 쓰는 실제 구현
 class HttpNoticeRepository implements NoticeRepository {
-  final _client = http.Client();
+  /// [client]는 테스트에서 서버 흉내를 넣을 때만 준다
+  HttpNoticeRepository({http.Client? client})
+    : _client = client ?? http.Client();
+
+  final http.Client _client;
   static const _timeout = Duration(seconds: 5);
 
   Uri _uri(String path) => Uri.parse('$apiBase/$path');
@@ -44,9 +51,25 @@ class HttpNoticeRepository implements NoticeRepository {
   Future<Profile> fetchProfile() async =>
       Profile.fromJson(await _get('profile'));
 
-  /// GET /path — await로 응답을 기다린 뒤 JSON으로 푼다
-  Future<Object?> _get(String path) async {
-    final res = await _client.get(_uri(path)).timeout(_timeout);
+  /// PATCH /profile
+  @override
+  Future<Profile> saveProfile(Profile profile) async {
+    final res = await _client
+        .patch(
+          _uri('profile'),
+          headers: const {'Content-Type': 'application/json; charset=utf-8'},
+          body: jsonEncode(profile.toJson()),
+        )
+        .timeout(_timeout);
+    return Profile.fromJson(_decode(res));
+  }
+
+  /// GET /path — await로 응답을 기다린다
+  Future<Object?> _get(String path) async =>
+      _decode(await _client.get(_uri(path)).timeout(_timeout));
+
+  /// 응답 → JSON. 실패한 응답이면 오류를 낸다
+  Object? _decode(http.Response res) {
     _check(res);
     // 한글이 깨지지 않도록 bytes를 UTF-8로 직접 디코딩
     return jsonDecode(utf8.decode(res.bodyBytes));
