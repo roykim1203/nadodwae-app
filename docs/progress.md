@@ -5,4 +5,4 @@
 | 날짜 | 한 일 | 확인 | 다음 |
 |---|---|---|---|
 | (예) 12/10 | 시작 템플릿 복사, 앱 실행 확인 | analyze ✓ test ✓ build web ✓ | 도메인 이름 바꾸기 |
-|  |  |  |  |
+| 12/22 | goal·menu·CLAUDE.md 작성, 시드 데이터 교체 | analyze ✓ test ✓ (8개, Chrome으로 실행 — flutter_tester.exe가 Windows 스마트 앱 컨트롤에 막힘) build web ✓ | 도메인 이름 바꾸기 (Place → Notice) |
