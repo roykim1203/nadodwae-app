@@ -28,3 +28,4 @@
 | 12/23 | 아래 탭 3개(공지 · 지원 예정 · 내 조건)와 지원 예정 화면 (GET · POST · DELETE /plans, 마감 가까운 순) | analyze ✓ test ✓ (98개) build web ✓ | 새 공지 확인과 배너 |
 | 12/23 | 새 공지 확인(기본 5분, POLL_SECONDS)과 배너, 시연 버튼 "새 공지 도착" | analyze ✓ test ✓ (106개) build web ✓ | 받은 알림과 알림 설정 |
 | 12/23 | 받은 알림 화면(마감 7일 이내 · 새 공지 · 판정 바뀜)과 종, 알림 설정(PATCH /settings) | analyze ✓ test ✓ (119개) build web ✓ | AI 조건 후보 |
+| 12/23 | AI 조건 후보 (조건 미정리 공지 상세, 준비한 답 + 5초 로딩, 판정에는 쓰지 않음), 데모에만 2259 추가 | analyze ✓ test ✓ (125개) build web ✓ | 쓰지 않는 템플릿 정리 |

@@ -23,6 +23,10 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  # AI 조건 후보의 준비한 예시 답변 (앱은 AI를 부르지 않는다)
+  assets:
+    - assets/ai/condition_candidates.json
+
   # 글꼴: 패키지가 아니라 앱에 넣은 파일 (docs/design.md 2절, 라이선스 assets/fonts/OFL.txt)
   fonts:
     - family: Paperlogy

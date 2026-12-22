@@ -41,5 +41,5 @@ const _pollFromDefine = int.fromEnvironment('POLL_SECONDS', defaultValue: 300);
 /// 시연 버튼 "새 공지 도착"이 처음 보는 공지로 칠 번호 (교환학생 모집)
 const demoArrivalId = 2264;
 
-/// AI 기능 자리(mock)의 가짜 로딩 시간. 가이드: 미리 준비한 답을 5초 로딩 뒤 보여 줘도 된다.
-const aiMockDelay = Duration(seconds: 3);
+/// AI 조건 후보의 로딩 시간. 실시간 AI 대신 준비한 답을 5초 로딩 뒤 보여 준다(교수님 가이드 허용).
+const aiMockDelay = Duration(seconds: 5);

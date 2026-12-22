@@ -1,5 +1,6 @@
 // 화면 2 — 상세: 왜 그렇게 판정했는지 조건 한 줄씩과 원문 근거로 보여 준다. (모양 기준: docs/design.md 5절)
 // 목록 카드의 제목이 이 화면 제목으로 이어진다(Hero).
+// 조건 미정리 공지에는 AI 조건 후보 카드가 나온다(판정에는 쓰지 않는다).
 // 아래 버튼으로 원문 링크를 복사하거나 지원 예정에 담는다(POST /plans).
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +13,7 @@ import '../models/profile.dart';
 import '../theme.dart';
 import '../viewmodels/notice_view_model.dart';
 import '../viewmodels/profile_view_model.dart';
+import '../widgets/ai_candidates_card.dart';
 import '../widgets/band_card.dart';
 import '../widgets/notice_card.dart';
 import '../widgets/plan_toggle.dart';
@@ -45,6 +47,7 @@ class NoticeDetailScreen extends StatelessWidget {
               child: _VerdictSummary(notice, judgement, profile),
             ),
             const SizedBox(height: 14),
+            if (judgement.verdict == Verdict.raw) AiCandidatesCard(notice),
             if (detail != null) _period(detail, vm.dDay(notice)),
             if (judgement.rows.isNotEmpty) _conditions(judgement.rows),
             if (detail != null && detail.note.isNotEmpty) _note(detail.note),

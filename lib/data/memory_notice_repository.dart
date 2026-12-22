@@ -18,7 +18,8 @@ class MemoryNoticeRepository implements NoticeRepository {
       Future.delayed(_latency, () => List.of(items));
 
   @override
-  Future<List<Notice>> fetchNotices() => _copy(demoNotices);
+  Future<List<Notice>> fetchNotices() =>
+      _copy(const [...demoNotices, demoOnlyNotice]);
 
   @override
   Future<List<Detail>> fetchDetails() => _copy(demoDetails);
@@ -65,6 +66,16 @@ class MemoryNoticeRepository implements NoticeRepository {
   Future<void> removePlan(int id) =>
       Future.delayed(_latency, () => _plans.removeWhere((p) => p.id == id));
 }
+
+/// 시드에는 없고 데모 모드에만 있는 공지. 시드 6건은 모두 조건을 정리해 둬서,
+/// 서버 없는 폰에서도 "조건 미정리"와 AI 조건 후보를 볼 수 있게 1건을 더한다
+const demoOnlyNotice = Notice(
+  id: 2259,
+  title: '2027학년도 1학기 캠퍼스내 융복합전공 신청 안내 (연계전공/융합전공)',
+  category: '학사',
+  date: '2026-12-15',
+  link: 'https://glc.yonsei.ac.kr/?kboard_content_redirect=2259',
+);
 
 /// 데모 모드의 공지 (server/db.seed.json의 notices와 같은 6건)
 const demoNotices = [
