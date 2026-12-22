@@ -32,6 +32,10 @@ abstract final class AppColors {
   static const rawLine = Color(0xFFB0B1B7); // 조건 미정리 테두리
   static const otherBg = Color(0xFFEEF0F6); // 다른 전공
 
+  // 다크패턴 예시 상자 (docs/design.md 5절). 제목 글자는 checkText와 같은 색
+  static const demoLine = Color(0xFFB45309);
+  static const demoBg = Color(0xFFFFFBEB);
+
   /// 남색 띠에 겹친 흰 카드의 그림자
   static const cardShadow = [
     BoxShadow(

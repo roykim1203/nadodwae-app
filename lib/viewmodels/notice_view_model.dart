@@ -15,8 +15,8 @@ import '../models/profile.dart';
 /// 로딩·오류·빈 상태를 일부러 보기 위한 데모 스위치
 enum DemoState {
   normal('정상'),
-  slow('느리게(3초 로딩)'),
-  error('오류 내기'),
+  slow('로딩'),
+  error('오류'),
   empty('빈 목록');
 
   const DemoState(this.label);
@@ -58,7 +58,7 @@ class NoticeViewModel extends ChangeNotifier {
         await Future<void>.delayed(const Duration(seconds: 3));
       case DemoState.error:
         await Future<void>.delayed(const Duration(milliseconds: 300));
-        throw Exception('데모: 일부러 낸 오류입니다 (왼쪽 위 메뉴 → 데모 상태 → 정상)');
+        throw Exception('데모: 일부러 낸 오류입니다 (내 조건 수정 → 앱 설정 · 시연 도구 → 정상)');
       case DemoState.empty:
         return const [];
       case DemoState.normal:

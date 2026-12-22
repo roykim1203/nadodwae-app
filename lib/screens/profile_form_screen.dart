@@ -9,7 +9,7 @@ import '../models/profile.dart';
 import '../theme.dart';
 import '../viewmodels/notice_view_model.dart';
 import '../viewmodels/profile_view_model.dart';
-import '../viewmodels/settings_view_model.dart';
+import '../widgets/app_settings_sheet.dart';
 import '../widgets/band_card.dart';
 import '../widgets/dark_pattern_demo.dart';
 
@@ -117,7 +117,6 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
   @override
   Widget build(BuildContext context) {
     final noticeVm = context.watch<NoticeViewModel>();
-    final showDark = context.watch<SettingsViewModel>().showDarkPattern;
 
     /// 칸 아래 작은 글자: 이 칸을 쓰는 공지 수
     String? usedBy(String field) {
@@ -191,13 +190,31 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (showDark) ...[
-                      const DarkPatternDemo(),
-                      const SizedBox(height: 12),
-                    ],
+                    const DarkPatternDemo(),
+                    const SizedBox(height: 12),
                     FilledButton(
                       onPressed: _saving ? null : _save,
                       child: Text(_saving ? '저장하는 중…' : '저장하고 다시 판정'),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.text,
+                        padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
+                        side: const BorderSide(color: AppColors.line),
+                      ),
+                      onPressed: () => showAppSettings(context),
+                      child: const Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '앱 설정 · 시연 도구',
+                              style: TextStyle(fontSize: 14),
+                            ),
+                          ),
+                          Icon(Icons.chevron_right, color: AppColors.muted),
+                        ],
+                      ),
                     ),
                   ],
                 ),

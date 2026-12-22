@@ -12,7 +12,6 @@ import '../models/profile.dart';
 import '../theme.dart';
 import '../viewmodels/notice_view_model.dart';
 import '../viewmodels/profile_view_model.dart';
-import '../widgets/app_drawer.dart';
 import '../widgets/band_card.dart';
 import '../widgets/flip_verdict_pill.dart';
 import '../widgets/motion.dart';
@@ -97,7 +96,6 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light, // 남색 띠 위라 상태 표시줄 글자를 밝게
       child: Scaffold(
-        drawer: const AppDrawer(),
         body: RefreshIndicator(
           onRefresh: () async => reload(),
           child: FutureBuilder<List<Notice>>(
@@ -347,16 +345,17 @@ class _Header extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: const EdgeInsets.fromLTRB(20, 8, 8, 0),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // 템플릿 설정(데모 상태 · 움직임 줄이기)이 있는 서랍
-                  IconButton(
-                    tooltip: '메뉴',
-                    color: onNavy,
-                    icon: const Icon(Icons.menu),
-                    onPressed: () => Scaffold.of(context).openDrawer(),
+                  const Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: BandPill(
+                        // 서버 없는 데모 모드는 json-server 버전과 헷갈리지 않게 표시한다
+                        demoMode ? 'GLC 공지 · 내 조건 판정 · 데모' : 'GLC 공지 · 내 조건 판정',
+                      ),
+                    ),
                   ),
                   IconButton(
                     tooltip: '새로고침',
@@ -372,11 +371,6 @@ class _Header extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const BandPill(
-                    // 서버 없는 데모 모드는 json-server 버전과 헷갈리지 않게 표시한다
-                    demoMode ? 'GLC 공지 · 내 조건 판정 · 데모' : 'GLC 공지 · 내 조건 판정',
-                  ),
-                  const SizedBox(height: 10),
                   Semantics(
                     header: true,
                     child: Text.rich(

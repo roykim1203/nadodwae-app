@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../viewmodels/settings_view_model.dart';
 
-/// 기기 설정(MediaQuery.disableAnimations) 또는 앱 안 테스트 스위치가 켜져 있으면 true
+/// 기기 설정(MediaQuery.disableAnimations) 또는 앱 설정의 "움직임 줄이기"가 켜져 있으면 true
 bool reduceMotion(BuildContext context) {
   return MediaQuery.disableAnimationsOf(context) ||
       context.read<SettingsViewModel>().forceReduceMotion;

@@ -101,6 +101,9 @@ Future<FakeNoticeRepository> pumpSeedApp(
   return repository;
 }
 
+/// 시드 목록 맨 위 공지의 제목
+final demoFirstTitle = demoNotices.first.title;
+
 /// 목록의 "수정 →"를 눌러 내 조건 화면을 연다
 Future<void> openProfileForm(WidgetTester tester) async {
   await tester.tap(find.text('수정 →'));
