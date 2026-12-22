@@ -1,11 +1,11 @@
 {
-    "name": "같이가자 Gachigaja",
-    "short_name": "같이가자",
+    "name": "나도돼",
+    "short_name": "나도돼",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "GAI3008 기말 시작 템플릿 (3페이지 데모)",
+    "description": "글로벌인재대학 공지를 내 조건으로 판정해요",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -212,7 +212,7 @@ class _Header extends StatelessWidget {
                     ),
                     child: const Text(
                       // 서버 없는 데모 모드는 json-server 버전과 헷갈리지 않게 표시한다
-                      demoMode ? 'GLC 공지 · 데모' : 'GLC 공지',
+                      demoMode ? 'GLC 공지 · 내 조건 판정 · 데모' : 'GLC 공지 · 내 조건 판정',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
@@ -244,7 +244,7 @@ class _Header extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    '최신 공지부터 보여 줘요',
+                    '글로벌인재대학 공지를 내 조건으로 판정해요',
                     style: TextStyle(fontSize: 14, color: AppColors.sky),
                   ),
                 ],

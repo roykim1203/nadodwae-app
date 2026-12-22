@@ -59,7 +59,7 @@ class FinalStarterApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: '같이가자 (기말 시작 템플릿)',
+      title: '나도돼',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       initialRoute: AppRoutes.home,

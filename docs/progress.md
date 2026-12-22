@@ -15,3 +15,4 @@
 | 12/22 | 수집 스크립트 추가 (server/collect.js, 저장한 목록 페이지에서 새 공지만 넣기) | analyze ✓ test ✓ (13개) build web ✓ · 견본 3줄 · 원본 34줄 dry-run ✓ | Place → Notice, 공지 목록 화면 |
 | 12/22 | 장소 데이터를 공지로 바꾸기 (Place → Notice, 앱은 읽기만) | analyze ✓ test ✓ (16개) build web ✓ | 공지 목록 화면 |
 | 12/22 | 공지 목록 화면 (남색 띠 · 공지 카드 · 분류 칩 · 채용 숨김) | analyze ✓ test ✓ (21개) build web ✓ | 상세 · 폼 · AI 카드 정리 |
+| 12/23 | 앱 이름과 첫 화면 문구를 나도돼로 (탭 제목 · 띠 문구) | analyze ✓ test ✓ (21개) build web ✓ | 2단계 (폼 · 상세 · AI 카드는 2~4단계에서 새로 만들기) |
