@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!-- collect.js 확인용 견본. 실제 페이지가 아니라 목록 표의 구조만 흉내 내어 직접 만들었다. (공지 내용과 번호는 지어낸 값) -->
+<html lang="ko">
+<head><meta charset="utf-8"><title>목록 견본</title></head>
+<body>
+<table>
+  <thead>
+    <tr>
+      <td class="kboard-list-uid">번호</td>
+      <td class="kboard-list-category1">카테고리</td>
+      <td class="kboard-list-title">제목</td>
+      <td class="kboard-list-date">작성일</td>
+    </tr>
+  </thead>
+  <tbody>
+    <!-- 1) 고정 공지: 첫 칸이 번호 대신 "공지", 제목에 &amp; 표기 -->
+    <tr class="kboard-list-notice">
+      <td class="kboard-list-uid">공지</td>
+      <td class="kboard-list-category1">일반</td>
+      <td class="kboard-list-title">
+        <a href="/notice/?mod=document&#038;uid=90001">
+          <div class="kboard-default-cut-strings">
+
+            [견본] 고정 공지 Q&amp;A 안내				<span class="kboard-comments-count"></span>
+          </div>
+        </a>
+      </td>
+      <td class="kboard-list-date">2026.12.17</td>
+    </tr>
+    <!-- 2) 일반 공지: 제목에 전공 이름, 뒤에 댓글 수 -->
+    <tr class="">
+      <td class="kboard-list-uid">2031</td>
+      <td class="kboard-list-category1">학사</td>
+      <td class="kboard-list-title">
+        <a href="/notice/?mod=document&amp;uid=90002">
+          <div class="kboard-default-cut-strings">
+            [견본] 바이오생활전공실험2 수강 안내 <span class="kboard-comments-count">(3)</span>
+          </div>
+        </a>
+      </td>
+      <td class="kboard-list-date">2026.12.02</td>
+    </tr>
+    <!-- 3) 분류 칸이 빈 공지 → "기타" -->
+    <tr class="">
+      <td class="kboard-list-uid">2030</td>
+      <td class="kboard-list-category1"></td>
+      <td class="kboard-list-title">
+        <a href="/notice/?mod=document&amp;uid=90003">
+          <div class="kboard-default-cut-strings">[견본] 분류가 없는 공지<span class="kboard-comments-count"></span></div>
+        </a>
+      </td>
+      <td class="kboard-list-date">2026.12.01</td>
+    </tr>
+  </tbody>
+</table>
+</body>
+</html>

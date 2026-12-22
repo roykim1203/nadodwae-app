@@ -16,6 +16,7 @@ npm run mock     # http://localhost:3000/places
 | `npm run mock` | 서버 켜기 (`--host 0.0.0.0`: 같은 Wi-Fi 실기기 접속 허용) |
 | `npm run mock:slow` | 모든 응답 2초 지연 → 로딩 상태 확인 |
 | `npm run reset` | `db.json`을 처음 상태(`db.seed.json`)로 되돌리기 |
+| `npm run collect` | 브라우저로 저장한 `inbox/glc-list.html`에서 새 공지만 `/notices`에 넣기 (`-- --dry-run`: 넣지 않고 보기만) |
 
 확인:
 
