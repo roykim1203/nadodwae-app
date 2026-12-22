@@ -7,8 +7,8 @@ import '../theme.dart';
 import '../viewmodels/alert_view_model.dart';
 import '../viewmodels/tab_view_model.dart';
 import 'notice_list_screen.dart';
-import 'plans_screen.dart';
 import 'profile_form_screen.dart';
+import 'schedule_screen.dart';
 import 'settings_screen.dart';
 
 class HomeTabs extends StatelessWidget {
@@ -16,7 +16,7 @@ class HomeTabs extends StatelessWidget {
 
   static const _screens = [
     NoticeListScreen(),
-    PlansScreen(),
+    ScheduleScreen(),
     ProfileFormScreen(),
     SettingsScreen(),
   ];

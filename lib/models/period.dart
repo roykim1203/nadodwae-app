@@ -10,6 +10,9 @@ String periodText(Period p) => p.start.isEmpty && p.end.isEmpty
 
 String _dayText(String ymd) {
   final day = DateTime.tryParse(ymd);
-  if (day == null) return '';
-  return '${day.month}/${day.day}(${'월화수목금토일'[day.weekday - 1]})';
+  return day == null ? '' : dayText(day);
 }
+
+/// 요일을 붙인 날짜 (예: 12/28(월))
+String dayText(DateTime day) =>
+    '${day.month}/${day.day}(${'월화수목금토일'[day.weekday - 1]})';

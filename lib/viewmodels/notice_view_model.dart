@@ -188,6 +188,10 @@ class NoticeViewModel extends ChangeNotifier {
 
   DDay? dDay(Notice notice) => dDayOf(notice, detailOf(notice), now);
 
+  /// 달력에 넣을 마감일. 모르면 null
+  DateTime? deadlineOf(Notice notice) =>
+      DateTime.tryParse(periodOf(notice, detailOf(notice)).end);
+
   /// 신청 기간 (예: 12/28(월) ~ 1/4(월)). 모르면 ""
   String periodTextOf(Notice notice) =>
       periodText(periodOf(notice, detailOf(notice)));

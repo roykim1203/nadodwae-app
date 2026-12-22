@@ -7,9 +7,10 @@ import 'package:final_starter/main.dart';
 import 'package:final_starter/models/notice.dart';
 import 'package:final_starter/screens/notice_detail_screen.dart';
 import 'package:final_starter/screens/notice_list_screen.dart';
-import 'package:final_starter/screens/plans_screen.dart';
+import 'package:final_starter/screens/schedule_screen.dart';
 import 'package:final_starter/widgets/dday_box.dart';
 import 'package:final_starter/widgets/notice_card.dart';
+import 'package:final_starter/widgets/plan_card.dart';
 import 'package:final_starter/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -74,7 +75,10 @@ void main() {
     expect(find.text('D-7'), findsOneWidget);
     expect(find.text('끝'), findsOneWidget);
     expect(find.text('날짜 미기재'), findsOneWidget);
-    expect(find.text('지원 가능'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(PlanCard), matching: find.text('지원 가능')),
+      findsOneWidget,
+    );
     expect(find.text('12/22(화) ~ 12/28(월)'), findsOneWidget);
     expect(find.text('준비 · 온라인 신청서로 지원'), findsOneWidget);
   });
@@ -157,7 +161,7 @@ void main() {
     final before = tester.getTopLeft(_card(2261));
 
     await openTab(tester, '일정');
-    expect(find.byType(PlansScreen), findsOneWidget);
+    expect(find.byType(ScheduleScreen), findsOneWidget);
     expect(find.byType(NoticeListScreen), findsNothing);
     await openTab(tester, '공지');
     expect(tester.getTopLeft(_card(2261)), before);
@@ -167,11 +171,11 @@ void main() {
   testWidgets('지원 예정에서 연 상세는 뒤로 가면 지원 예정으로 돌아온다', (tester) async {
     await pumpSeedApp(tester, planned: [2264]);
     await openTab(tester, '일정');
-    await tester.tap(find.textContaining('교환학생 모집'));
+    await tester.tap(find.byType(PlanCard));
     await tester.pumpAndSettle();
     expect(find.byType(NoticeDetailScreen), findsOneWidget);
     await _back(tester);
-    expect(find.byType(PlansScreen), findsOneWidget);
+    expect(find.byType(ScheduleScreen), findsOneWidget);
   });
 
   testWidgets('좁은 화면에서 글자를 2배로 키워도 넘치지 않는다', (tester) async {

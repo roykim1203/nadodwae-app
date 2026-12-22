@@ -28,7 +28,7 @@
 | 1 | 공지 목록 (전체 · 연세대 · GLC · 내 전공 나누기 · 분류 필터 · 판정 배지 · 새 공지 배너 · 종 · 안 되는 공지 숨기기) | 동작 | FutureBuilder 4상태, GET /notices · /conditions, Provider |
 | 2 | 공지 상세 (판정 결과 · 조건 체크 · 원문 근거) | 동작 | Navigator(오른쪽에서 밀려 들어오고, 왼쪽 끝을 밀면 뒤로), POST /plans, 원문 링크 복사 |
 | 3 | 내 조건 (전공은 필수, 학기 · 평점 · 학점 · TOEFL · 국적은 비워도 됨 · 칸마다 쓰는 공지 수) | 동작 | Form + TextFormField validator, DropdownButtonFormField(전공, GET /majors), SegmentedButton(국적), PATCH /profile, 저장하면 배지 다시 판정, 숫자 키패드 위 "확인" 막대 |
-| 4 | 지원 예정 (마감 가까운 순) | 동작 | GET /plans, DELETE /plans/{id} |
+| 4 | 일정 (마감일 달력 · 고른 날의 마감 · 다가오는 마감 · 지원 예정) | 동작 | GridView 달력, GET /plans, DELETE /plans/{id} |
 | 5 | 받은 알림 (공지 화면의 종 → 마감 7일 이내 · 새 공지 · 판정 바뀜) | 동작 | NoticeViewModel의 받은 알림(메모리), 설정 탭에서 PATCH /settings |
 
 - 아래 탭은 4개: 공지 · 일정 · 내 조건 · 설정. 받은 알림은 공지 화면 오른쪽 위 종으로 들어간다(탭에 두면 종과 겹친다).
@@ -57,7 +57,7 @@
 - ViewModel: NoticeViewModel (공지 · 조건 · 새 공지 확인), ProfileViewModel (내 조건), PlanViewModel (지원 예정), AlertViewModel (배너 · 받은 알림과 읽지 않은 수), SettingsViewModel (움직임 줄이기 · 알림 설정), TabViewModel (아래 탭)
   - 받은 알림은 앱 메모리에만 둔다. 앱을 다시 켜면 비워진다(앱이 켜져 있을 때만 새 공지를 확인하기 때문).
 - 판정: `lib/logic/judge.dart` 순수 함수 (테스트 대상)
-- 같이 보는 화면: 목록 · 상세 · 지원 예정 · 받은 알림. 내 조건을 저장하면 네 화면의 배지가 같이 바뀌고, 판정이 바뀐 공지는 받은 알림에 "판정 바뀜"으로 들어간다.
+- 같이 보는 화면: 목록 · 상세 · 일정 · 받은 알림. 내 조건을 저장하면 네 화면의 배지가 같이 바뀌고, 판정이 바뀐 공지는 받은 알림에 "판정 바뀜"으로 들어간다.
 
 ## 7. 애니메이션 1개 + 왜 움직이나
 - 무엇이: 내 조건을 저장한 뒤 판정이 바뀐 배지만 한 번 뒤집힌다.

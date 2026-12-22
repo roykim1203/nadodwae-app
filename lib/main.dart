@@ -4,7 +4,7 @@
 //   1 목록     NoticeListScreen   — GET + FutureBuilder 4상태 + 판정 배지
 //   2 상세     NoticeDetailScreen — 판정 결과 · 조건 줄 · 원문 근거, AI 조건 후보
 //   3 내 조건   ProfileFormScreen  — Form 검증 + PATCH /profile → 다시 판정
-//   4 일정     PlansScreen        — GET · POST · DELETE /plans, 마감 가까운 순
+//   4 일정     ScheduleScreen     — 마감일 달력 + 지원 예정(GET · POST · DELETE /plans)
 //   5 받은 알림 AlertsScreen       — 마감 7일 이내 · 새 공지 · 판정 바뀜, 공지 화면의 종에서 연다
 //   설정       SettingsScreen     — 알림 설정(PATCH /settings) · 움직임 줄이기 · 다시 불러오기 · 시연 도구 · 출처
 import 'package:flutter/material.dart';

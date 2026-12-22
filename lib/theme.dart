@@ -31,6 +31,7 @@ abstract final class AppColors {
   static const checkText = Color(0xFF92400E); // 확인 필요 글자 · 마감 7일 이내 D-day
   static const endedText = Color(0xFF5E5F64); // 마감 · 조건 미정리 글자
   static const rawLine = Color(0xFFB0B1B7); // 조건 미정리 테두리
+  static const planDot = Color(0xFFD97706); // 달력에서 담은 공지의 점
   static const otherBg = Color(0xFFEEF0F6); // 다른 전공
 
   // 다크패턴 예시 상자 (docs/design.md 5절). 제목 글자는 checkText와 같은 색
