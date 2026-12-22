@@ -26,9 +26,9 @@
 | 알림 받을 분류 고르기 | 설정을 스위치 2개로 줄였다. 분류는 목록의 칩으로 고른다. |
 
 ## 시작 템플릿에서 바꾼 것
-- [ ] 도메인 이름 (Place → Notice)
-- [ ] server/db.json 데이터 (notices · conditions · profile · plans · settings)
-- [ ] 화면 4 · 5 (지원 예정, 받은 알림)
+- [x] 도메인 이름 (Place → Notice)
+- [x] server/db.json 데이터 (notices · conditions · profile · plans · settings)
+- [x] 화면 4 · 5 (지원 예정, 받은 알림)
 - [x] 템플릿 ☰ 설정 서랍 → 내 조건 맨 아래 "앱 설정 · 시연 도구" 시트로 옮기기
 - [x] 다크패턴 예시 유형 (미리 체크된 선택을 "내 조건 제공 동의"로)
-- [ ] AI 기능 답변 (AI 제안 카드 → "AI 조건 후보")
+- [x] AI 기능 답변 (AI 제안 카드 → "AI 조건 후보")

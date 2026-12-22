@@ -1,11 +1,11 @@
 // 앱 시작점 — Provider로 상태를 앱 맨 위에 한 번 올려 두고, 화면들이 같이 쓴다.
 //
-// 화면 5개 (요구: 5개 이어짐, 3개 이상 실제 동작). 1 · 3 · 4는 아래 탭(HomeTabs)에 있다
-//   1 목록   NoticeListScreen   — GET + FutureBuilder 4상태 + 판정 배지 (동작)
-//   2 상세   NoticeDetailScreen — 판정 결과 · 조건 줄 · 원문 근거 + Hero 전환 (동작)
-//   3 내 조건 ProfileFormScreen  — Form 검증 + PATCH /profile → 다시 판정 (동작)
-//   4 지원 예정 PlansScreen       — GET · POST · DELETE /plans, 마감 가까운 순 (동작)
-//   5 받은 알림 AlertsScreen      — 마감 7일 이내 · 새 공지 · 판정 바뀜, PATCH /settings (동작, 공지 화면의 종)
+// 화면 5개 (요구: 5개 이어짐, 3개 이상 실제 동작) — 모두 동작한다. 1 · 3 · 4는 아래 탭(HomeTabs)에 있다
+//   1 목록     NoticeListScreen   — GET + FutureBuilder 4상태 + 판정 배지
+//   2 상세     NoticeDetailScreen — 판정 결과 · 조건 줄 · 원문 근거 + Hero 전환, AI 조건 후보
+//   3 내 조건   ProfileFormScreen  — Form 검증 + PATCH /profile → 다시 판정
+//   4 지원 예정 PlansScreen        — GET · POST · DELETE /plans, 마감 가까운 순
+//   5 받은 알림 AlertsScreen       — 마감 7일 이내 · 새 공지 · 판정 바뀜, PATCH /settings (공지 화면의 종)
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -13,7 +13,6 @@ import 'config.dart';
 import 'data/memory_notice_repository.dart';
 import 'data/notice_repository.dart';
 import 'screens/home_tabs.dart';
-import 'screens/todo_screen.dart';
 import 'theme.dart';
 import 'viewmodels/alert_view_model.dart';
 import 'viewmodels/notice_view_model.dart';
@@ -70,12 +69,6 @@ class AppRoot extends StatelessWidget {
   }
 }
 
-class AppRoutes {
-  static const home = '/';
-  static const screen4 = '/screen4';
-  static const screen5 = '/screen5';
-}
-
 class FinalStarterApp extends StatelessWidget {
   const FinalStarterApp({super.key});
 
@@ -85,17 +78,8 @@ class FinalStarterApp extends StatelessWidget {
       title: '나도돼',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
-      initialRoute: AppRoutes.home,
+      home: const HomeTabs(),
       // 상세는 데이터(Notice)를 넘기고 Hero를 쓰므로 Navigator.push(motionRoute)로 연다.
-      routes: {
-        AppRoutes.home: (_) => const HomeTabs(),
-        AppRoutes.screen4: (_) => const TodoScreen(
-          number: 4,
-          hint: '예: 결과 · 통계 · 지도 화면 (중간고사 화면 흐름에서 가져오기)',
-        ),
-        AppRoutes.screen5: (_) =>
-            const TodoScreen(number: 5, hint: '예: 설정 · 내 정보 · 온보딩 화면'),
-      },
     );
   }
 }

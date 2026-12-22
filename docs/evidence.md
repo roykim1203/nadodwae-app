@@ -8,3 +8,4 @@
 | 12/22 | 학교 사이트가 프로그램 접속을 막는 걸 확인하고, 우회하지 않고 사람이 저장한 목록 페이지를 읽는 방식으로 바꿈 | docs/goal.md 5절, docs/menu.md |
 | 12/23 | 판정 규칙을 순수 함수 한 곳에 두고 테스트로 고정함: 평점 2.7은 미해당 · 2.8은 지원 가능(경계값), 전공만 넣고 나머지를 모두 비워도 미해당 0건 | lib/logic/judge.dart, test/judge_test.dart |
 | 12/23 | 내 조건을 저장하면 전후 판정을 비교해 바뀐 배지만 한 번 뒤집음(왜 움직이나: 무엇이 바뀌었는지 눈이 바로 가게). 평점 3.2 → 2.7이면 2264 하나만 바뀌는 것을 테스트로 고정 | lib/widgets/flip_verdict_pill.dart, test/verdict_flip_test.dart |
+| 12/23 | 저장해 둔 실제 목록 페이지에서 새 공지 14건을 수집하자 켜 둔 앱에 배너가 뜸. 교원 채용 2건과 다른 전공 1건은 빼고 11건만 알림(내게 필요 없는 알림을 줄임) | lib/logic/alerts.dart, lib/viewmodels/alert_view_model.dart, test/alerts_test.dart |
