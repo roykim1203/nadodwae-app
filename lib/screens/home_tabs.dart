@@ -33,13 +33,9 @@ class HomeTabs extends StatelessWidget {
         index: index,
         children: [
           for (final (i, screen) in _screens.indexed)
-            // 보이는 탭의 제목만 상세로 날아가게 한다 (숨은 목록에서 날아오지 않게)
-            HeroMode(
-              enabled: i == index,
-              child: PrimaryScrollController(
-                controller: tabs.scrolls[HomeTab.values[i]]!,
-                child: screen,
-              ),
+            PrimaryScrollController(
+              controller: tabs.scrolls[HomeTab.values[i]]!,
+              child: screen,
             ),
         ],
       ),

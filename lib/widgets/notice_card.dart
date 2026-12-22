@@ -98,14 +98,16 @@ class NoticeCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   // 2줄: 제목 (최대 2줄)
-                  NoticeTitleHero(
-                    notice,
-                    child: Text(
-                      notice.titleOrPlaceholder,
-                      style: NoticeTitleHero.cardStyle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                  Text(
+                    notice.titleOrPlaceholder,
+                    style: const TextStyle(
+                      fontSize: 16.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.4,
+                      height: 1.4,
                     ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 6),
                   // 3줄: 판정 이유 (1줄)
@@ -200,51 +202,6 @@ class NoticePill extends StatelessWidget {
           color: color,
         ),
       ),
-    );
-  }
-}
-
-/// 목록 카드의 제목이 상세 화면 제목으로 이어지는 Hero.
-/// 왜 움직이나: 목록에서 누른 그 공지가 이 화면이 됐다는 맥락을 잇는다.
-/// (움직임 줄이기면 motionRoute의 전환 시간이 0이라 날아가지 않고 바로 바뀐다)
-class NoticeTitleHero extends StatelessWidget {
-  const NoticeTitleHero(this.notice, {super.key, required this.child});
-
-  final Notice notice;
-  final Widget child;
-
-  static const cardStyle = TextStyle(
-    fontSize: 16.5,
-    fontWeight: FontWeight.w700,
-    letterSpacing: -0.4,
-    height: 1.4,
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    return Hero(
-      tag: 'notice-title-${notice.id}',
-      // 두 화면의 글자 크기가 달라서, 날아가는 동안은 작은 쪽(카드 글자)으로 그려 잘리지 않게 한다.
-      // 색은 흰 카드 위의 진한 글자에서 남색 띠 위의 흰 글자로 이어지게 한다 (0 = 목록, 1 = 상세)
-      flightShuttleBuilder: (_, animation, _, _, _) => Material(
-        type: MaterialType.transparency,
-        child: AnimatedBuilder(
-          animation: animation,
-          builder: (context, _) => Text(
-            notice.titleOrPlaceholder,
-            style: cardStyle.copyWith(
-              color: Color.lerp(
-                AppColors.text,
-                Theme.of(context).colorScheme.onPrimary,
-                animation.value,
-              ),
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ),
-      child: child,
     );
   }
 }

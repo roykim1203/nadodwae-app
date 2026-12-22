@@ -2,7 +2,7 @@
 //
 // 화면 5개 (요구: 5개 이어짐, 3개 이상 실제 동작) — 모두 동작한다. 1 · 3 · 4는 아래 탭(HomeTabs)에 있다
 //   1 목록     NoticeListScreen   — GET + FutureBuilder 4상태 + 판정 배지
-//   2 상세     NoticeDetailScreen — 판정 결과 · 조건 줄 · 원문 근거 + Hero 전환, AI 조건 후보
+//   2 상세     NoticeDetailScreen — 판정 결과 · 조건 줄 · 원문 근거, AI 조건 후보
 //   3 내 조건   ProfileFormScreen  — Form 검증 + PATCH /profile → 다시 판정
 //   4 지원 예정 PlansScreen        — GET · POST · DELETE /plans, 마감 가까운 순
 //   5 받은 알림 AlertsScreen       — 마감 7일 이내 · 새 공지 · 판정 바뀜, PATCH /settings (공지 화면의 종)
@@ -79,7 +79,7 @@ class FinalStarterApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       home: const HomeTabs(),
-      // 상세는 데이터(Notice)를 넘기고 Hero를 쓰므로 Navigator.push(motionRoute)로 연다.
+      // 상세와 받은 알림은 Navigator.push(motionRoute)로 위에 쌓는다 (오른쪽에서 밀려 들어온다)
     );
   }
 }

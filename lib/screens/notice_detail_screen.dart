@@ -1,5 +1,5 @@
 // 화면 2 — 상세: 왜 그렇게 판정했는지 조건 한 줄씩과 원문 근거로 보여 준다. (모양 기준: docs/design.md 5절)
-// 목록 카드의 제목이 이 화면 제목으로 이어진다(Hero).
+// 오른쪽에서 밀려 들어오고, 왼쪽 끝에서 밀면 목록으로 돌아간다(widgets/motion.dart).
 // 조건 미정리 공지에는 AI 조건 후보 카드가 나온다(판정에는 쓰지 않는다).
 // 아래 버튼으로 원문 링크를 복사하거나 지원 예정에 담는다(POST /plans).
 import 'package:flutter/material.dart';
@@ -15,7 +15,6 @@ import '../viewmodels/notice_view_model.dart';
 import '../viewmodels/profile_view_model.dart';
 import '../widgets/ai_candidates_card.dart';
 import '../widgets/band_card.dart';
-import '../widgets/notice_card.dart';
 import '../widgets/plan_toggle.dart';
 import '../widgets/state_views.dart';
 import '../widgets/verdict_pill.dart';
@@ -274,17 +273,14 @@ class _Band extends StatelessWidget {
                   const SizedBox(height: 12),
                   Semantics(
                     header: true,
-                    child: NoticeTitleHero(
-                      notice,
-                      child: Text(
-                        notice.titleOrPlaceholder,
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -0.6,
-                          height: 1.38,
-                          color: onNavy,
-                        ),
+                    child: Text(
+                      notice.titleOrPlaceholder,
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.6,
+                        height: 1.38,
+                        color: onNavy,
                       ),
                     ),
                   ),

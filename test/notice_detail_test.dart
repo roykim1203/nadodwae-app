@@ -129,13 +129,57 @@ void main() {
     });
   });
 
-  testWidgets('뒤로 가기: 목록으로 돌아오고 제목이 그대로 있다', (tester) async {
+  testWidgets('뒤로 가기: 목록으로 돌아온다', (tester) async {
     await _open(tester, 2264);
-    expect(find.byType(NoticeTitleHero), findsOneWidget);
     await tester.tap(find.byTooltip('뒤로'));
     await tester.pumpAndSettle();
     expect(find.byType(NoticeDetailScreen), findsNothing);
     expect(find.byType(NoticeCard), findsNWidgets(6));
+  });
+
+  group('화면 전환', () {
+    double left(WidgetTester tester) =>
+        tester.getTopLeft(find.byType(NoticeDetailScreen)).dx;
+
+    testWidgets('오른쪽에서 밀려 들어온다', (tester) async {
+      await pumpSeedApp(tester);
+      await tester.tap(find.byType(NoticeCard).first);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(left(tester), greaterThan(0));
+      await tester.pumpAndSettle();
+      expect(left(tester), 0);
+    });
+
+    testWidgets('왼쪽 끝에서 오른쪽으로 밀면 뒤로 가고, 조금만 밀면 그대로 있다', (tester) async {
+      await _open(tester, 2264);
+      await tester.dragFrom(const Offset(5, 400), const Offset(80, 0));
+      await tester.pumpAndSettle();
+      expect(find.byType(NoticeDetailScreen), findsOneWidget);
+
+      await tester.dragFrom(const Offset(5, 400), const Offset(300, 0));
+      await tester.pumpAndSettle();
+      expect(find.byType(NoticeDetailScreen), findsNothing);
+      expect(find.byType(NoticeCard), findsNWidgets(6));
+    });
+
+    testWidgets('움직임 줄이기면 열 때도 닫을 때도 바로 바뀐다', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await pumpSeedApp(tester);
+      await tester.tap(find.byType(NoticeCard).first);
+      await tester.pump();
+      await tester.pump();
+      expect(left(tester), 0);
+
+      await tester.tap(find.byTooltip('뒤로'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(NoticeDetailScreen), findsNothing);
+    });
   });
 
   testWidgets('좁은 화면에서 글자를 2배로 키워도 넘치지 않는다', (tester) async {
