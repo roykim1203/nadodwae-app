@@ -10,3 +10,4 @@
 | 12/22 | Chrome 테스트 스크립트 추가 (tool/test_chrome.ps1) | analyze ✓ test ✓ (8개, 새 스크립트로 실행) build web ✓ | 도메인 이름 바꾸기 (Place → Notice) |
 | 12/22 | 화면 구조 결정 (탭 4→3, 종 → 받은 알림, 비운 칸 = 확인 필요) | analyze ✓ test ✓ (8개) build web ✓ | 디자인 규칙 · 글꼴 파일 넣기 |
 | 12/22 | 디자인 규칙(design.md) · Paperlogy 글꼴 파일 · 작업 규칙(CLAUDE.md) 추가 | analyze ✓ test ✓ (8개) build web ✓ | 앱 테마 적용 (lib/theme.dart) |
+| 12/22 | 앱 테마 적용 (lib/theme.dart, Paperlogy 글꼴) | analyze ✓ test ✓ (13개 = 기존 8 + 테마 5) build web ✓ | 도메인 이름 바꾸기 (Place → Notice) |

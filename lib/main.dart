@@ -13,6 +13,7 @@ import 'data/memory_place_repository.dart';
 import 'data/place_repository.dart';
 import 'screens/place_list_screen.dart';
 import 'screens/todo_screen.dart';
+import 'theme.dart';
 import 'viewmodels/place_view_model.dart';
 import 'viewmodels/settings_view_model.dart';
 
@@ -60,7 +61,7 @@ class FinalStarterApp extends StatelessWidget {
     return MaterialApp(
       title: '같이가자 (기말 시작 템플릿)',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
+      theme: buildAppTheme(),
       initialRoute: AppRoutes.home,
       // 상세·폼은 데이터(Place)를 넘기고 Hero를 쓰므로 Navigator.push(motionRoute)로 연다.
       routes: {
