@@ -214,3 +214,10 @@ flowchart LR
 ---
 
 ⓒ 2026 Baryon Labs · 연세대학교 GAI3008-01 교육자료
+
+## 디자인 참고와 글꼴
+
+- 학생 개인 프로젝트 · 학교 공식 앱이 아니에요
+- 디자인 참고: 응용정보공학전공 홈페이지 · 글꼴: Paperlogy (SIL OFL 1.1)
+- 글꼴 출처: [github.com/Freesentation/paperlogy](https://github.com/Freesentation/paperlogy)
+- 글꼴 라이선스 전문: [assets/fonts/OFL.txt](assets/fonts/OFL.txt)
