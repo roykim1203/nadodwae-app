@@ -14,6 +14,7 @@ import '../viewmodels/notice_view_model.dart';
 import '../viewmodels/profile_view_model.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/band_card.dart';
+import '../widgets/flip_verdict_pill.dart';
 import '../widgets/motion.dart';
 import '../widgets/notice_card.dart';
 import '../widgets/state_views.dart';
@@ -38,21 +39,29 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
   bool _showHiring = false;
   bool _hideBlocked = false; // 안 되는 공지(미해당 · 마감 · 다른 전공) 숨기기
 
+  /// 아직 뒤집지 않은 배지: 공지 번호 → 이전 판정. 뒤집기 시작하면 빼서 반복하지 않는다
+  Map<int, Verdict> _toFlip = {};
+  bool _listVisible = true; // 내 조건 화면이 다 사라져 목록이 보이는지
+
   /// 내 조건을 고치고 돌아오면, 판정이 바뀐 공지를 알려 준다
   Future<void> _editProfile(Profile profile) async {
     final vm = context.read<NoticeViewModel>();
-    final saved = await Navigator.of(
+    final route = motionRoute<bool>(
       context,
-    ).push(motionRoute<bool>(context, ProfileFormScreen(initial: profile)));
+      ProfileFormScreen(initial: profile),
+    );
+    final saved = await Navigator.of(context).push(route);
     if (saved != true || !mounted) return;
 
-    // 숨겨 둔 공지의 판정이 바뀌었을 수 있으므로 모두 보이게 한다
-    if (vm.changes.isNotEmpty) {
-      setState(() {
+    setState(() {
+      _toFlip = {for (final c in vm.changes) c.notice.id: c.from};
+      _listVisible = false;
+      // 숨겨 둔 공지의 판정이 바뀌었을 수 있으므로 모두 보이게 한다
+      if (vm.changes.isNotEmpty) {
         _category = null;
         _hideBlocked = false;
-      });
-    }
+      }
+    });
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -61,6 +70,10 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
           duration: const Duration(seconds: 6), // 제목까지 읽을 시간
         ),
       );
+
+    // 화면 전환이 끝나 목록이 다 보인 뒤에 배지를 뒤집는다
+    await route.completed;
+    if (mounted) setState(() => _listVisible = true);
   }
 
   static String _changeMessage(List<VerdictChange> changes) {
@@ -179,6 +192,13 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
             visible[i].notice,
             judgement: visible[i].judgement,
             dDay: vm.dDay(visible[i].notice),
+            badge: FlipVerdictPill(
+              visible[i].judgement.verdict,
+              key: ValueKey(visible[i].notice.id), // 다른 공지의 배지로 이어지지 않게
+              from: _toFlip[visible[i].notice.id],
+              ready: _listVisible,
+              onFlip: () => _toFlip.remove(visible[i].notice.id),
+            ),
             onTap: () => Navigator.of(context).push(
               motionRoute(
                 context,

@@ -12,12 +12,14 @@ class NoticeCard extends StatelessWidget {
     super.key,
     required this.judgement,
     this.dDay,
+    this.badge,
     required this.onTap,
   });
 
   final Notice notice;
   final Judgement judgement;
   final DDay? dDay; // 신청 기간이 원문에 없으면 null
+  final Widget? badge; // 기본 배지 대신 쓸 배지 (목록의 뒤집히는 배지)
   final VoidCallback onTap;
 
   @override
@@ -76,7 +78,7 @@ class NoticeCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    VerdictPill(judgement.verdict),
+                    badge ?? VerdictPill(judgement.verdict),
                   ],
                 ),
                 const SizedBox(height: 8),
