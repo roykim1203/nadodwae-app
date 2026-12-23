@@ -15,7 +15,7 @@
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/screenshots/app/list.png" alt="공지 목록: 교환학생 모집 공지에 지원 가능 배지가 붙어 있다" width="240"><br><sub>공지 목록: 열지 않아도 보이는 판정</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/app/list.png" alt="공지 목록: 지원 가능 6건 · 확인 필요 26건 · 안내 7건으로 나뉘고, 지원할 수 있는 공지가 먼저 보인다" width="240"><br><sub>공지 목록: 열지 않아도 보이는 판정</sub></td>
     <td align="center" width="33%"><img src="docs/screenshots/app/detail.png" alt="공지 상세: 조건 4개를 모두 충족해 지원 가능" width="240"><br><sub>상세: 판정과 핵심 내용</sub></td>
     <td align="center" width="33%"><img src="docs/screenshots/app/schedule.png" alt="일정: 12월 달력에서 28일의 마감 4건을 보고 있다" width="240"><br><sub>일정: 마감이 몰린 날</sub></td>
   </tr>
@@ -41,7 +41,7 @@
 
 | 기준 | 지금 |
 |---|---|
-| 사용자 3명 중 2명이 공지 5개의 지원 가능 여부를 앱으로 1분 안에 말한다 | 아직 재지 않음 (후기를 받는 중) |
+| 사용자 3명 중 2명이 공지 5개의 지원 가능 여부를 앱으로 1분 안에 말한다 | 1명 확인: 사용자 A가 1분 안에 5개 중 4개 정도 (나머지 두 명은 후기 받는 중) |
 | 비워 둔 칸 때문에 "미해당"이 되는 공지가 0건이다 | 0건 ([판정 테스트](test/judge_test.dart#L197-L207)로 확인) |
 
 기준 전체는 [goal.md](docs/goal.md) 3절에 있습니다.
@@ -62,13 +62,13 @@ Flutter 3.47.8 · Dart 3.13. 앱에 더한 패키지는 [`provider`와 `http`](p
 |---|---|---|
 | Future · async/await | [notice_repository.dart 154~155줄](lib/data/notice_repository.dart#L154-L155) | 서버 응답을 `await`로 기다립니다. 5초가 넘으면 오류로 봅니다 |
 | | [notice_view_model.dart 133~148줄](lib/viewmodels/notice_view_model.dart#L133-L148) | 공지 · 정리 · 조건을 `Future.wait`로 한꺼번에 읽습니다 |
-| StatelessWidget | [notice_detail_screen.dart 30줄](lib/screens/notice_detail_screen.dart#L30) | 상세 화면. 받은 공지와 공유 상태를 그리기만 합니다 |
-| StatefulWidget | [notice_list_screen.dart 42~56줄](lib/screens/notice_list_screen.dart#L42-L56) | 고른 칸 · 분류 · 숨기기처럼 이 화면에서만 바뀌는 값을 가집니다 |
+| StatelessWidget | [notice_detail_screen.dart 32줄](lib/screens/notice_detail_screen.dart#L32) | 상세 화면. 받은 공지와 공유 상태를 그리기만 합니다 |
+| StatefulWidget | [notice_list_screen.dart 53~65줄](lib/screens/notice_list_screen.dart#L53-L65) | 고른 칸 · 판정 칩 · 분류처럼 이 화면에서만 바뀌는 값을 가집니다 |
 | Form 검증 | [profile_form_screen.dart 20~39줄](lib/screens/profile_form_screen.dart#L20-L39) | 검증 규칙. 평점은 0.0~4.3, 비운 칸은 통과합니다 |
 | | [같은 파일 196~200줄](lib/screens/profile_form_screen.dart#L196-L200) · [122~129줄](lib/screens/profile_form_screen.dart#L122-L129) | `Form`과 저장할 때의 검사. 틀린 칸이 보이게 올려 줍니다 |
-| FutureBuilder 4상태 | [notice_list_screen.dart 145~146줄](lib/screens/notice_list_screen.dart#L145-L146) · [303~316줄](lib/screens/notice_list_screen.dart#L303-L316) | 로딩 · 오류 · 빈 목록 · 데이터를 나눠 그립니다 |
+| FutureBuilder 4상태 | [notice_list_screen.dart 159~160줄](lib/screens/notice_list_screen.dart#L159-L160) · [318~331줄](lib/screens/notice_list_screen.dart#L318-L331) | 로딩 · 오류 · 빈 목록 · 데이터를 나눠 그립니다 |
 | Provider | [main.dart 57~88줄](lib/main.dart#L57-L88) | 상태를 앱 맨 위에 한 번 올립니다 |
-| | [notice_list_screen.dart 136~139줄](lib/screens/notice_list_screen.dart#L136-L139) · [profile_view_model.dart 42~46줄](lib/viewmodels/profile_view_model.dart#L42-L46) | 화면은 `watch`로 읽고, 바꾸는 일은 ViewModel이 하고 `notifyListeners()`로 알립니다 |
+| | [notice_list_screen.dart 151~153줄](lib/screens/notice_list_screen.dart#L151-L153) · [profile_view_model.dart 42~46줄](lib/viewmodels/profile_view_model.dart#L42-L46) | 화면은 `watch`로 읽고, 바꾸는 일은 ViewModel이 하고 `notifyListeners()`로 알립니다 |
 | json-server GET | [notice_repository.dart 68~87줄](lib/data/notice_repository.dart#L68-L87) | 공지 · 정리 · 조건 · 전공 · 내 조건 · 설정 읽기 |
 | json-server POST | [notice_repository.dart 110~122줄](lib/data/notice_repository.dart#L110-L122) | 지원 예정에 담기 |
 | json-server PATCH | [notice_repository.dart 89~105줄](lib/data/notice_repository.dart#L89-L105) | 내 조건 · 알림 설정 고치기 |
@@ -129,13 +129,13 @@ flowchart LR
     E --> K
 ```
 
-교환학생 모집은 평점 2.8 이상이 조건입니다. 2.7로 저장하면 서버를 다시 읽지 않고, 이미 읽은 공지를 새 조건으로 다시 판정합니다([compareVerdicts](lib/viewmodels/notice_view_model.dart#L275-L285)). 그래서 여러 화면의 배지가 같이 바뀝니다.
+교환학생 모집은 평점 2.8 이상이 조건입니다. 2.7로 저장하면 서버를 다시 읽지 않고, 이미 읽은 공지를 새 조건으로 다시 판정합니다([compareVerdicts](lib/viewmodels/notice_view_model.dart#L280-L296)). 그래서 여러 화면의 배지가 같이 바뀝니다.
 
 ### 화면 5개 흐름
 
 | 화면 | 할 수 있는 일 | 쓰는 데이터 | 파일 |
 |---|---|---|---|
-| 1 공지 | 전체 · 연세대 · GLC · 내 전공으로 나누기, 분류로 거르기, 안 되는 공지 숨기기, 새 공지 배너 | GET /notices · /details · /conditions · /profile | [notice_list_screen.dart](lib/screens/notice_list_screen.dart) |
+| 1 공지 | 전체 · 연세대 · GLC · 내 전공으로 나누기, 지원 가능 · 확인 필요 · 안내만 골라 보기, 분류로 거르기, 새 공지 배너 | GET /notices · /details · /conditions · /profile | [notice_list_screen.dart](lib/screens/notice_list_screen.dart) |
 | 2 상세 | 판정과 이유, 핵심 내용, 조건 체크, 원문 근거, 원문 열기, 지원 예정에 담기 | POST /plans, DELETE /plans/{id} | [notice_detail_screen.dart](lib/screens/notice_detail_screen.dart) |
 | 3 내 조건 | 전공 · 학기 · 평점 · 학점 · TOEFL · 국적 고치기, 저장하면 다시 판정 | GET /profile · /majors, PATCH /profile | [profile_form_screen.dart](lib/screens/profile_form_screen.dart) |
 | 4 일정 | 한 달 달력에서 마감과 일정 보기, 책갈피에서 담은 공지 모아 보기 | GET /plans, DELETE /plans/{id} | [schedule_screen.dart](lib/screens/schedule_screen.dart) · [plans_screen.dart](lib/screens/plans_screen.dart) |
@@ -154,8 +154,8 @@ flowchart LR
 
 - **주장.** 비워 둔 칸이나 앱이 비교할 수 없는 조건은 "미해당"이 아니라 "확인 필요"로 보여 줍니다.
 - **근거.** 이 앱이 막으려는 일은 지원할 수 있었던 공지를 놓치는 것입니다. 모르는 것을 "미해당"이라고 하면 그 공지를 열어 보지 않고, 놓친 줄도 모릅니다. "확인 필요"는 원문을 한 번 더 여는 것으로 끝납니다.
-- **반론.** "확인 필요"가 많으면 결국 원문을 열어야 해서 배지가 쓸모없습니다. 위 캡처에서도 78건 중 지원 가능은 4건, 확인 필요는 21건입니다.
-- **재반론.** 아는 척해서 줄이면 틀린 답이 늘어납니다. 그 대신 무엇을 확인할지 적습니다("확인 1개 · TOEFL 비움"). 내 조건의 칸마다 그 조건을 보는 공지 수도 보여 줘서, 어느 칸을 채우면 좋은지 고를 수 있습니다.
+- **반론.** "확인 필요"가 많으면 결국 원문을 열어야 해서 배지가 쓸모없습니다. 위 캡처에서도 78건 중 지원 가능은 6건, 확인 필요는 26건입니다.
+- **재반론.** 아는 척해서 줄이면 틀린 답이 늘어납니다. 그 대신 무엇을 확인할지 적습니다("확인 1개 · TOEFL 비움"). 내 조건의 칸마다 그 조건을 보는 공지 수도 보여 줘서, 어느 칸을 채우면 좋은지 고를 수 있습니다. 답이 확실한 것만 보고 싶으면 "지원 가능" 칩을 누르면 됩니다([묶는 규칙](lib/logic/groups.dart)).
 
 ### 왜 움직이나
 
@@ -163,7 +163,7 @@ flowchart LR
 
 | 움직임 | 왜 움직이나 | 움직임 줄이기면 |
 |---|---|---|
-| [판정이 바뀐 배지가 한 번 뒤집힘](lib/widgets/flip_verdict_pill.dart) | 내 조건을 고친 뒤 무엇이 바뀌었는지 눈이 바로 가게 합니다 | 뒤집지 않고 바로 바뀜 |
+| [판정이 바뀐 배지가 한 번 뒤집힘](lib/widgets/flip_verdict_pill.dart) | 내 조건을 고친 뒤 무엇이 바뀌었는지 눈이 바로 가게 합니다. 목록 맨 위 "방금 바뀐 공지"에서 뒤집힙니다 | 뒤집지 않고 바로 바뀜 |
 | [새 공지 배너가 위에서 내려옴](lib/widgets/new_notice_banner.dart#L18-L20) | 방금 도착했다는 걸 알립니다 | 배너 없이 목록 첫 카드에 바로 보임 |
 | [배너가 목록 첫 카드로 합쳐짐](lib/widgets/new_notice_banner.dart#L194-L195) | 방금 온 공지가 목록의 어디에 있는지 눈으로 따라가게 합니다 | 위와 같음 |
 | [시작 화면의 "?"가 체크로 바뀜](lib/screens/start_screen.dart) | 최신 공지를 다 확인했다는 결과를 알립니다. 확인하지 못했으면 체크로 바꾸지 않습니다 | 기울거나 뒤집히지 않고 글자만 바뀜 |
@@ -181,13 +181,14 @@ flowchart LR
 
 | 검사 | 결과 |
 |---|---|
-| 앱 테스트 (`tool/test_chrome.ps1`) | 파일 22개, **224개 모두 통과** |
+| 앱 테스트 (`tool/test_chrome.ps1`) | 파일 24개, **233개 모두 통과** |
 | 공지 수집 · 자료 만들기 테스트 (`node --test`) | **8개 모두 통과** |
 | `flutter analyze` | 0 issue |
 | `flutter build web` | 성공 |
 
 - 평점 2.7은 미해당, 2.8은 지원 가능처럼 [경계값](test/judge_test.dart#L116-L121)을 고정했습니다.
 - 전공만 넣고 나머지를 모두 비워도, 비운 칸 때문에 미해당이 되는 공지는 [0건](test/judge_test.dart#L197-L207)입니다.
+- 실제 공지 78건이 판정별로 몇 건씩 나뉘는지 [두 전공으로](test/groups_test.dart#L43-L63) 고정했습니다. 응용정보공학은 지원 가능 6건, 국제통상은 5건입니다(12/23 기준).
 - 누구나 볼 수 있는 공지 자료(`feed.json`)에 내 조건이 들어가지 않는지 [배포할 때마다](.github/workflows/pages.yml) 확인합니다.
 
 ### 4상태
@@ -216,6 +217,7 @@ flowchart LR
 | 새 공지를 보려면 앱을 다시 설치해야 함 | 켤 때마다 최신 공지를 받아 옴 | [d1e28b5](https://github.com/roykim1203/nadodwae-app/commit/d1e28b5) |
 | 담은 공지가 달력 맨 아래에 있어 찾기 어려움 | 일정 오른쪽 위 책갈피 | [c33e3ec](https://github.com/roykim1203/nadodwae-app/commit/c33e3ec) |
 | 배너가 사라지면 새 공지가 어디 있는지 모름 | 배너가 목록 첫 카드로 합쳐짐 | [58fa4e5](https://github.com/roykim1203/nadodwae-app/commit/58fa4e5) |
+| 안 되는 공지를 숨겨도 안내가 섞여 보기 불편함 (사용자 A도 같은 말을 함) | "지원 가능"만 보는 칩, 판정별 묶음 | [58cd39b](https://github.com/roykim1203/nadodwae-app/commit/58cd39b) |
 
 12/23에 아이폰에서 확인했습니다. 앱을 끈 채 설정의 시험 알림(10초 뒤)이 잠금 화면에 오는 것을 보았고, 책갈피와 배너가 목록으로 합쳐지는 움직임도 확인했습니다. 실제 마감일에 오는 알림은 아직 그 날짜가 되지 않아 자동 테스트로만 확인했습니다.
 
@@ -240,8 +242,8 @@ flowchart LR
 
 | 누가 | 무엇을 해 봤나 | 어디서 막혔나 | 반영 / 보류 / 안 함과 이유 |
 |---|---|---|---|
-| 나 (만든 사람) | 아이폰에 설치해 공지 보기 · 내 조건 적기 · 마감 보기 | 숫자 키패드를 닫을 수 없음, 앱 안에서 공지 내용을 볼 수 없음, 앱을 꺼 두면 알림이 오지 않음 | **반영:** 위 표의 일곱 가지. **안 함:** 꺼진 앱에 새 공지를 바로 알리는 푸시 (서버와 유료 개발자 계정이 필요함) |
-| 사용자 A | (후기 받는 중) | (후기 받는 중) | (후기 받는 중) |
+| 나 (만든 사람) | 아이폰에 설치해 공지 보기 · 내 조건 적기 · 마감 보기 | 숫자 키패드를 닫을 수 없음, 앱 안에서 공지 내용을 볼 수 없음, 앱을 꺼 두면 알림이 오지 않음 | **반영:** 위 표의 여덟 가지. **안 함:** 꺼진 앱에 새 공지를 바로 알리는 푸시 (서버와 유료 개발자 계정이 필요함) |
+| 사용자 A (국제통상 전공) | 웹 데모에 내 조건을 넣고, 공지 5개의 지원 가능 여부를 1분 안에 확인하기. 4개 정도 알 수 있었음 | 대체로 쉬웠지만, 안 되는 공지를 숨겨도 안내와 확인 필요가 섞여 나옴 | **반영:** "지원 가능"만 보는 칸을 만들고 판정별로 묶음 ([58cd39b](https://github.com/roykim1203/nadodwae-app/commit/58cd39b)). 원하는 답을 바로 보게 하려는 앱의 목적과 맞아서 |
 | 사용자 B | (후기 받는 중) | (후기 받는 중) | (후기 받는 중) |
 | 사용자 C | (후기 받는 중) | (후기 받는 중) | (후기 받는 중) |
 
