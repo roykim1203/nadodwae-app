@@ -84,49 +84,32 @@ Flutter 3.47.8 · Dart 3.13. 앱에 더한 패키지는 [`provider`와 `http`](p
 
 ```mermaid
 flowchart TB
-    subgraph UI["화면 · lib/screens"]
-        direction LR
-        S1["NoticeListScreen<br/>공지"]
-        S2["NoticeDetailScreen<br/>상세"]
-        S3["ProfileFormScreen<br/>내 조건"]
-        S4["ScheduleScreen<br/>일정"]
-        S5["AlertsScreen<br/>받은 알림"]
-    end
-    subgraph VM["ViewModel · lib/viewmodels · ChangeNotifier"]
-        direction LR
-        V1["NoticeViewModel"]
-        V2["ProfileViewModel"]
-        V3["PlanViewModel"]
-        V4["SettingsViewModel"]
-        V5["AlertViewModel"]
-        V6["ReminderViewModel"]
-    end
-    J["judge.dart<br/>판정 규칙 · 순수 함수"]
-    R["NoticeRepository<br/>추상 클래스"]
-    H["HttpNoticeRepository<br/>기본"]
-    M["MemoryNoticeRepository<br/>데모 모드"]
+    UI["<b>화면</b> · lib/screens<br/>NoticeListScreen 공지<br/>NoticeDetailScreen 상세<br/>ProfileFormScreen 내 조건<br/>ScheduleScreen 일정<br/>AlertsScreen 받은 알림"]
+    VM["<b>ViewModel</b> · lib/viewmodels<br/>NoticeViewModel<br/>ProfileViewModel<br/>PlanViewModel<br/>SettingsViewModel"]
+    AL["<b>알림 ViewModel</b><br/>AlertViewModel<br/>ReminderViewModel"]
+    J["<b>판정 규칙</b><br/>judge.dart<br/>순수 함수"]
+    R["<b>NoticeRepository</b><br/>추상 클래스"]
+    H["<b>HttpNoticeRepository</b><br/>기본"]
+    M["<b>MemoryNoticeRepository</b><br/>데모 모드"]
     JS[("json-server<br/>db.json")]
     F["feed.json<br/>GitHub Pages"]
-    B["DeviceBridge<br/>MethodChannel"]
-    I["아이폰<br/>저장 · 원문 열기 · 알림 예약"]
+    B["<b>DeviceBridge</b><br/>MethodChannel · 아이폰<br/>저장 · 원문 열기 · 알림 예약"]
 
-    UI -->|"읽기 · 부탁하기"| VM
-    VM -.->|"notifyListeners"| UI
-    V1 --> J
-    V1 & V2 & V3 & V4 --> R
-    R --- H
-    R --- M
-    H <-->|"GET · POST · PATCH · DELETE"| JS
+    UI <-->|"부탁하기 · notifyListeners"| VM
+    VM --> J
+    VM -.->|"바뀌면 알림"| AL
+    VM --> R
+    R --> H
+    R --> M
+    H <-->|"GET · POST<br/>PATCH · DELETE"| JS
     M -->|"GET 최신 공지"| F
     M -->|"내 조건 저장"| B
-    V6 -->|"마감 알림 예약"| B
-    S2 -->|"원문 열기"| B
-    B --> I
+    AL -->|"마감 알림 예약"| B
 ```
 
 - `AlertViewModel`과 `ReminderViewModel`은 Repository를 부르지 않습니다. 다른 ViewModel이 바뀌는 것을 듣고 알림을 정합니다.
 - 판정은 [judge.dart](lib/logic/judge.dart#L74-L129) 한 곳에서만 합니다. 화면 · 서버 · 시계를 모르는 순수 함수라서, 같은 값을 넣으면 늘 같은 답이 나옵니다.
-- [DeviceBridge](lib/data/device_bridge.dart)는 새 패키지 없이 아이폰 기능을 쓰는 다리입니다. 반대쪽은 [AppDelegate.swift](ios/Runner/AppDelegate.swift)입니다.
+- [DeviceBridge](lib/data/device_bridge.dart)는 새 패키지 없이 아이폰 기능을 쓰는 다리입니다. 상세 화면의 "원문 열기"도 이것을 씁니다. 반대쪽은 [AppDelegate.swift](ios/Runner/AppDelegate.swift)입니다.
 
 ### 데이터 흐름
 
