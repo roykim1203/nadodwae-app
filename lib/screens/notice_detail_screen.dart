@@ -2,11 +2,12 @@
 // 오른쪽에서 밀려 들어오고, 왼쪽 끝에서 밀면 목록으로 돌아간다(widgets/motion.dart).
 // 원문을 짧게 줄인 핵심 내용과 일정을 먼저 보여 준다. 원문 전체는 학교가 쓴 글이라 옮기지 않는다.
 // 조건 미정리 공지에는 AI 조건 후보 카드가 나온다(판정에는 쓰지 않는다).
-// 아래 버튼으로 원문 링크를 복사하거나 지원 예정에 담는다(POST /plans).
+// 아래 버튼으로 원문을 바로 열거나 링크를 복사하고, 지원 예정에 담는다(POST /plans).
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../data/device_bridge.dart';
 import '../logic/judge.dart';
 import '../models/detail.dart';
 import '../models/notice.dart';
@@ -581,8 +582,8 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-/// 맨 아래 "원문 링크 복사"와 "지원 예정에 담기".
-/// 앱에서 브라우저를 여는 데는 새 패키지가 필요해서 링크는 복사로 대신한다
+/// 맨 아래 "원문 열기" · "원문 링크 복사" · "지원 예정에 담기".
+/// 원문은 기기의 브라우저로 연다(data/device_bridge.dart). 열지 못하면 링크를 복사한다
 class _ActionBar extends StatelessWidget {
   const _ActionBar(this.notice, {required this.canPlan});
 
@@ -591,9 +592,19 @@ class _ActionBar extends StatelessWidget {
 
   String get link => notice.link;
 
-  Future<void> _copy(BuildContext context) async {
+  Future<void> _open(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
-    var message = '원문 링크를 복사했어요 · 브라우저에 붙여 넣으면 열려요';
+    if (await context.read<DeviceBridge>().openUrl(link)) return;
+    await _copyLink(messenger, '원문을 열지 못해서 링크를 복사했어요 · 브라우저에 붙여 넣어 주세요');
+  }
+
+  Future<void> _copy(BuildContext context) => _copyLink(
+    ScaffoldMessenger.of(context),
+    '원문 링크를 복사했어요 · 브라우저에 붙여 넣으면 열려요',
+  );
+
+  Future<void> _copyLink(ScaffoldMessengerState messenger, String done) async {
+    var message = done;
     try {
       await Clipboard.setData(ClipboardData(text: link));
     } on PlatformException {
@@ -617,21 +628,35 @@ class _ActionBar extends StatelessWidget {
         minimum: const EdgeInsets.only(bottom: 6),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-          child: Row(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: link.isEmpty ? null : () => _copy(context),
-                  child: Text(
-                    link.isEmpty ? '원문 링크가 없어요' : '원문 링크 복사',
-                    textAlign: TextAlign.center,
-                  ),
+              if (link.isNotEmpty) ...[
+                OutlinedButton.icon(
+                  onPressed: () => _open(context),
+                  icon: const Icon(Icons.open_in_new, size: 18),
+                  label: const Text('원문 열기'),
                 ),
-              ),
-              if (canPlan) ...[
-                const SizedBox(width: 8),
-                Expanded(child: PlanButton(notice)),
+                const SizedBox(height: 8),
               ],
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: link.isEmpty ? null : () => _copy(context),
+                      child: Text(
+                        link.isEmpty ? '원문 링크가 없어요' : '원문 링크 복사',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                  if (canPlan) ...[
+                    const SizedBox(width: 8),
+                    Expanded(child: PlanButton(notice)),
+                  ],
+                ],
+              ),
             ],
           ),
         ),

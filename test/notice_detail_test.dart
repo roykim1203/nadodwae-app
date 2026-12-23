@@ -17,8 +17,9 @@ Future<void> _open(
   int id, {
   Profile profile = demoProfile,
   double width = 390,
+  FakeDevice? device,
 }) async {
-  await pumpSeedApp(tester, profile: profile, width: width);
+  await pumpSeedApp(tester, profile: profile, width: width, device: device);
   await tester.tap(
     find.byWidgetPredicate((w) => w is NoticeCard && w.notice.id == id),
   );
@@ -86,6 +87,7 @@ void main() {
     expect(find.text('신청 기간'), findsNothing);
     // 링크를 읽지 못한 공지는 버튼을 끄고 이유를 보여 준다
     expect(find.text('원문 링크가 없어요'), findsOneWidget);
+    expect(find.text('원문 열기'), findsNothing);
   });
 
   testWidgets('조건을 정리하지 않은 공지도 목록에 기간이 있으면 보여 주고, 올라온 곳을 적는다', (tester) async {
@@ -131,7 +133,7 @@ void main() {
     expect(find.textContaining('AI가 원문을 읽고'), findsNothing);
   });
 
-  group('원문 링크 복사', () {
+  group('원문 열기 · 링크 복사', () {
     /// 기기 클립보드 대신 받은 글자를 돌려준다. [fail]이면 복사를 막은 브라우저를 흉내 낸다
     List<String> mockClipboard(WidgetTester tester, {bool fail = false}) {
       final copied = <String>[];
@@ -148,6 +150,29 @@ void main() {
       );
       return copied;
     }
+
+    testWidgets('원문 열기: 그 공지의 주소를 연다', (tester) async {
+      final copied = mockClipboard(tester);
+      final device = FakeDevice();
+      await _open(tester, 2264, device: device);
+      await tester.tap(find.text('원문 열기'));
+      await tester.pumpAndSettle();
+
+      expect(device.opened, [
+        'https://glc.yonsei.ac.kr/?kboard_content_redirect=2264',
+      ]);
+      expect(copied, isEmpty);
+    });
+
+    testWidgets('원문을 열지 못하면 링크를 복사하고 알려 준다', (tester) async {
+      final copied = mockClipboard(tester);
+      await _open(tester, 2264, device: FakeDevice(canOpen: false));
+      await tester.tap(find.text('원문 열기'));
+      await tester.pumpAndSettle();
+
+      expect(copied, hasLength(1));
+      expect(find.textContaining('열지 못해서 링크를 복사했어요'), findsOneWidget);
+    });
 
     testWidgets('누르면 그 공지의 주소가 복사되고 알려 준다', (tester) async {
       final copied = mockClipboard(tester);

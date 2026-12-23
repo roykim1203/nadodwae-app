@@ -1,4 +1,5 @@
-// 가짜 Repository — 서버 없이 테스트하기 위해 메모리 목록으로 흉내 낸다.
+// 가짜 Repository와 가짜 기기 — 서버와 아이폰 없이 테스트하기 위해 메모리 목록으로 흉내 낸다.
+import 'package:final_starter/data/device_bridge.dart';
 import 'package:final_starter/data/memory_notice_repository.dart';
 import 'package:final_starter/data/notice_repository.dart';
 import 'package:final_starter/main.dart';
@@ -105,6 +106,22 @@ class FakeNoticeRepository implements NoticeRepository {
   }
 }
 
+/// 가짜 기기: 무엇을 부탁받았는지 적어 둔다. 테스트가 진짜 새 탭을 열지 않게도 한다
+class FakeDevice implements DeviceBridge {
+  FakeDevice({this.isIphone = true, this.canOpen = true});
+
+  @override
+  final bool isIphone;
+  final bool canOpen; // false면 원문을 열지 못하는 기기
+  final opened = <String>[]; // 연 주소
+
+  @override
+  Future<bool> openUrl(String url) async {
+    if (canOpen) opened.add(url);
+    return canOpen;
+  }
+}
+
 /// 테스트용으로 지어낸 공지
 const sampleNotices = [
   Notice(id: 1, title: '견본 장학 공지', category: '장학', date: '2026-12-10'),
@@ -136,6 +153,7 @@ Future<FakeNoticeRepository> pumpSeedApp(
   bool failSave = false,
   bool failMajors = false,
   List<int> planned = const [],
+  DeviceBridge? device, // null이면 아이폰이 아닌 가짜 기기
 }) async {
   final repository = FakeNoticeRepository(
     seed: notices ?? sixNotices,
@@ -154,7 +172,11 @@ Future<FakeNoticeRepository> pumpSeedApp(
   );
   longScreen(tester, width: width);
   await tester.pumpWidget(
-    AppRoot(repository: repository, today: DateTime(2026, 12, 21)),
+    AppRoot(
+      repository: repository,
+      today: DateTime(2026, 12, 21),
+      device: device ?? FakeDevice(isIphone: false),
+    ),
   );
   await tester.pumpAndSettle();
   return repository;

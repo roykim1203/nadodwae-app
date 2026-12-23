@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'config.dart';
+import 'data/device_bridge.dart';
 import 'data/memory_notice_repository.dart';
 import 'data/notice_repository.dart';
 import 'screens/home_tabs.dart';
@@ -40,16 +41,19 @@ class AppRoot extends StatelessWidget {
     required this.repository,
     this.demoState,
     this.today,
+    this.device,
   });
 
   final NoticeRepository repository;
   final DemoState? demoState;
   final DateTime? today; // 테스트에서만 고정한다
+  final DeviceBridge? device; // 기기 기능. 테스트에서는 가짜를 넣는다
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        Provider(create: (_) => device ?? DeviceBridge()),
         ChangeNotifierProvider(
           create: (_) => NoticeViewModel(
             repository,
