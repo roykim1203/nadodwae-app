@@ -187,6 +187,14 @@ void main() {
     );
     expect(findText('핵심 내용'), findsOneWidget);
     expect(findText('강의정보공유설문을 끝내야 성적이 보임'), findsOneWidget);
+    // 내용이 한 화면보다 짧아도 남색 띠가 위의 뒤로 가기를 덮지 않게 목록 자리에서 자른다
+    final list = find.byType(ListView);
+    final clip = find.ancestor(of: list, matching: find.byType(ClipRect)).first;
+    expect(tester.getRect(clip), tester.getRect(list));
+    expect(
+      tester.getRect(find.byTooltip('뒤로')).bottom,
+      lessThanOrEqualTo(tester.getRect(clip).top),
+    );
     expect(findTextContaining('AI가 원문을 읽고 짧게 줄였어요'), findsOneWidget);
     expect(_rich('12/29(화)  성적 확인 · 정정 시작'), findsOneWidget);
     expect(findText('원문 링크 복사'), findsOneWidget);

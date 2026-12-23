@@ -57,41 +57,44 @@ class NoticeDetailScreen extends StatelessWidget {
           children: [
             const _TopRow(), // 아래로 내려도 뒤로 가기가 남게 스크롤 밖에 둔다
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.only(bottom: 16),
-                children: [
-                  _Band(
-                    notice,
-                    pills: [
-                      if (isInfo) vm.isEventEnded(notice) ? '행사 종료' : '안내',
-                      // 판정 카드가 없으니 다른 전공 공지라는 것도 여기서 알린다
-                      if (isInfo && judgement.verdict == Verdict.other)
-                        Verdict.other.label,
-                    ],
-                  ),
-                  BandCard(
-                    overlap: 30,
-                    padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
-                    child: isInfo
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: _summary(),
-                          )
-                        : _VerdictSummary(notice, judgement, profile),
-                  ),
-                  const SizedBox(height: 14),
-                  if (!isInfo) _Section(children: _summary()),
-                  if (judgement.verdict == Verdict.raw)
-                    AiCandidatesCard(notice),
-                  if (detail != null || period.isNotEmpty)
-                    _period(period, detail?.how ?? '', vm.dDay(notice)),
-                  if (!isInfo && judgement.rows.isNotEmpty)
-                    _conditions(judgement.rows),
-                  if (detail != null && detail.note.isNotEmpty)
-                    _note(detail.note),
-                  if (detail != null && detail.evidence.isNotEmpty)
-                    _evidence(detail),
-                ],
+              // 내용이 짧으면 목록이 넘친 그림을 자르지 않아서, 위로 이어 칠한 남색 띠가 뒤로 가기를 덮는다
+              child: ClipRect(
+                child: ListView(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  children: [
+                    _Band(
+                      notice,
+                      pills: [
+                        if (isInfo) vm.isEventEnded(notice) ? '행사 종료' : '안내',
+                        // 판정 카드가 없으니 다른 전공 공지라는 것도 여기서 알린다
+                        if (isInfo && judgement.verdict == Verdict.other)
+                          Verdict.other.label,
+                      ],
+                    ),
+                    BandCard(
+                      overlap: 30,
+                      padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+                      child: isInfo
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: _summary(),
+                            )
+                          : _VerdictSummary(notice, judgement, profile),
+                    ),
+                    const SizedBox(height: 14),
+                    if (!isInfo) _Section(children: _summary()),
+                    if (judgement.verdict == Verdict.raw)
+                      AiCandidatesCard(notice),
+                    if (detail != null || period.isNotEmpty)
+                      _period(period, detail?.how ?? '', vm.dDay(notice)),
+                    if (!isInfo && judgement.rows.isNotEmpty)
+                      _conditions(judgement.rows),
+                    if (detail != null && detail.note.isNotEmpty)
+                      _note(detail.note),
+                    if (detail != null && detail.evidence.isNotEmpty)
+                      _evidence(detail),
+                  ],
+                ),
               ),
             ),
           ],
