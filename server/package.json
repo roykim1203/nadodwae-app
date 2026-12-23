@@ -7,7 +7,8 @@
     "mock": "json-server --watch db.json --port 3000 --host 0.0.0.0",
     "mock:slow": "json-server --watch db.json --port 3000 --host 0.0.0.0 --delay 2000",
     "reset": "node -e \"require('fs').copyFileSync('db.seed.json','db.json')\"",
-    "collect": "node collect.js"
+    "collect": "node collect.js",
+    "test": "node --test collect.test.js"
   },
   "dependencies": {
     "json-server": "0.17.4"

@@ -1,5 +1,6 @@
 // 데이터 모양 — server/db.json의 "notices" 한 항목.
-// GLC 공지는 수집 스크립트(server/collect.js)가 넣고, 연세대와 전공 홈페이지 공지는 채팅 AI가 옮겨 둔 값이다.
+// 새 공지는 수집 스크립트(server/collect.js)가 저장한 파일에서 읽어 넣는다. 12/23까지의 연세대 · 전공 홈페이지 공지는
+// 채팅 AI가 옮겨 둔 값이다.
 // 앱은 읽기만 한다. (toJson이 없는 이유)
 import 'json_read.dart';
 import 'period.dart';
