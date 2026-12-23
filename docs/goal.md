@@ -54,6 +54,7 @@
 - `/plans` — id, noticeId
 - `/settings` — onlyEligible(켜면 안 되는 공지 = 미해당 · 마감 · 다른 전공을 배너와 받은 알림에서 뺀다), hideHiring(목록과 알림에서 교원 채용 공고를 숨긴다), deadlineAlert(마감 알림 받기, 처음 값 false)
   - 목록의 "안 되는 공지 숨기기"는 화면 안에서만 쓰는 필터라 저장하지 않는다. 숨기는 규칙은 onlyEligible과 같다.
+- 아이폰 데모 모드(서버 없음)에서는 내 조건 · 지원 예정 · 알림 설정 셋만 JSON 글자로 휴대폰(UserDefaults)에 저장한다. 읽을 수 없거나 모양이 틀리면 버리고 처음 값을 쓴다. 공지 데이터는 저장하지 않는다. 웹 데모는 새로고침하면 처음으로 돌아간다.
 - 쓰기: PATCH /profile (내 조건), POST · DELETE /plans (지원 예정), PATCH /settings (알림 설정)
 
 ## 6. 공유 상태 (Provider)

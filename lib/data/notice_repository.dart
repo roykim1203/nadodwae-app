@@ -12,6 +12,7 @@ import '../models/major.dart';
 import '../models/notice.dart';
 import '../models/plan.dart';
 import '../models/profile.dart';
+import 'demo_data.dart' show demoProfile;
 
 /// 화면·ViewModel이 기대하는 약속(인터페이스). 구현은 바꿔 끼울 수 있다.
 abstract class NoticeRepository {
@@ -32,6 +33,12 @@ abstract class NoticeRepository {
 
   Future<AlertSettings> fetchSettings();
   Future<AlertSettings> saveSettings(AlertSettings settings);
+
+  /// 내 조건 · 지원 예정 · 알림 설정을 지우고 처음 값(시드의 예시)으로 돌린다
+  Future<void> resetMine();
+
+  /// 내 조건을 이 휴대폰에만 저장하나 (서버로 보내지 않나)
+  bool get savesOnPhone;
 }
 
 /// json-server를 쓰는 실제 구현
@@ -106,6 +113,18 @@ class HttpNoticeRepository implements NoticeRepository {
   @override
   Future<void> removePlan(int id) async =>
       _check(await _client.delete(_uri('plans/$id')).timeout(_timeout));
+
+  @override
+  Future<void> resetMine() async {
+    await saveProfile(demoProfile);
+    await saveSettings(const AlertSettings());
+    for (final plan in await fetchPlans()) {
+      await removePlan(plan.id);
+    }
+  }
+
+  @override
+  bool get savesOnPhone => false;
 
   /// GET /path — await로 응답을 기다린다
   Future<Object?> _get(String path) async =>

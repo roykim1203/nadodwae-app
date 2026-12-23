@@ -25,6 +25,13 @@ class DeviceBridge {
     return await _call<bool>('openUrl', {'url': url}) ?? false;
   }
 
+  /// 휴대폰에 저장해 둔 글자. 없으면 null
+  Future<String?> loadState() => _call<String>('loadState');
+
+  /// 휴대폰에 글자를 저장한다. null이면 저장한 것을 지운다
+  Future<void> saveState(String? json) =>
+      _call<void>('saveState', {'json': json});
+
   Future<T?> _call<T>(String method, [Map<String, Object?>? args]) async {
     if (!isIphone) return null;
     try {

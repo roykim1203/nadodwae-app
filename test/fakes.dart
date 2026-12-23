@@ -24,6 +24,7 @@ class FakeNoticeRepository implements NoticeRepository {
     this.failSave = false,
     this.failMajors = false,
     this.failPlanWrite = false,
+    this.savesOnPhone = false,
     List<int> planned = const [],
   }) : notices = [...?seed],
        plans = [for (final id in planned) Plan(id: id + 1, noticeId: id)];
@@ -41,6 +42,17 @@ class FakeNoticeRepository implements NoticeRepository {
   int noticeFetches = 0; // 공지를 읽은 횟수
   AlertSettings settings = const AlertSettings();
   bool failSettings = false; // true면 알림 설정 저장만 실패한다
+
+  @override
+  final bool savesOnPhone;
+
+  @override
+  Future<void> resetMine() async {
+    if (failSettings) throw Exception('가짜 지우기 오류');
+    profile = demoProfile;
+    settings = const AlertSettings();
+    plans.clear();
+  }
 
   Future<T> _reply<T>(T value) async {
     if (fail) throw Exception('가짜 서버 오류');
@@ -114,12 +126,19 @@ class FakeDevice implements DeviceBridge {
   final bool isIphone;
   final bool canOpen; // false면 원문을 열지 못하는 기기
   final opened = <String>[]; // 연 주소
+  String? state; // 휴대폰에 저장한 글자
 
   @override
   Future<bool> openUrl(String url) async {
     if (canOpen) opened.add(url);
     return canOpen;
   }
+
+  @override
+  Future<String?> loadState() async => state;
+
+  @override
+  Future<void> saveState(String? json) async => state = json;
 }
 
 /// 테스트용으로 지어낸 공지

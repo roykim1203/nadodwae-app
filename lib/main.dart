@@ -28,10 +28,11 @@ import 'viewmodels/tab_view_model.dart';
 void main() {
   // 기본은 json-server. 데모 사이트(--dart-define=DEMO=true)만 메모리 목록을 쓴다.
   // 화면 코드는 어느 쪽인지 모른다 — Repository를 바꿔 끼우기만 하면 된다.
+  final device = DeviceBridge();
   final NoticeRepository repository = demoMode
-      ? MemoryNoticeRepository()
+      ? MemoryNoticeRepository(device: device)
       : HttpNoticeRepository();
-  runApp(AppRoot(repository: repository));
+  runApp(AppRoot(repository: repository, device: device));
 }
 
 /// Provider를 앱 위에 올린다. 테스트에서는 repository에 가짜를 넣는다.

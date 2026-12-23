@@ -16,3 +16,17 @@ void reloadAll(BuildContext context) {
   final plans = context.read<PlanViewModel>();
   if (plans.plans == null) plans.load();
 }
+
+/// 설정의 "내 조건 지우기": 저장한 셋을 지우고, 지운 값을 다시 읽어 모든 화면에 보인다.
+/// 지우지 못하면 오류를 넘겨 화면이 알리게 한다
+Future<void> resetMine(BuildContext context) async {
+  final notices = context.read<NoticeViewModel>();
+  final profile = context.read<ProfileViewModel>();
+  final plans = context.read<PlanViewModel>();
+  final settings = context.read<SettingsViewModel>();
+  final before = profile.profile;
+  await settings.resetSaved();
+  await Future.wait([profile.load(), plans.load(), settings.load()]);
+  final after = profile.profile;
+  if (before != null && after != null) notices.compareVerdicts(before, after);
+}

@@ -57,6 +57,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             _AlertSection(),
             _MotionSection(),
             _ReloadSection(),
+            _ResetSection(),
             _DemoSection(),
             _Credits(),
           ],
@@ -160,6 +161,59 @@ class _ReloadSection extends StatelessWidget {
   }
 }
 
+/// 내 조건 지우기 — 되돌릴 수 없어서 한 번 더 묻는다
+class _ResetSection extends StatelessWidget {
+  const _ResetSection();
+
+  Future<void> _reset(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('내 조건을 지울까요?'),
+        content: const Text(
+          '내 조건 · 지원 예정 · 알림 설정이 처음 값(예시)으로 돌아가요. 지운 값은 되살릴 수 없어요.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('취소'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('지우기'),
+          ),
+        ],
+      ),
+    );
+    if (sure != true || !context.mounted) return;
+    var message = '내 조건을 지우고 처음 값으로 돌렸어요';
+    try {
+      await resetMine(context);
+    } catch (_) {
+      message = '지우지 못했어요 · 서버를 확인하고 다시 눌러 주세요.';
+    }
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _Section(
+      title: '내 조건',
+      children: [
+        const Text('내 조건 · 지원 예정 · 알림 설정을 처음 값으로 돌려요.', style: _note),
+        const SizedBox(height: 10),
+        OutlinedButton(
+          onPressed: () => _reset(context),
+          child: const Text('내 조건 지우기'),
+        ),
+      ],
+    );
+  }
+}
+
 /// 시연 도구 — 발표에서 새 공지 도착과 목록의 4상태를 일부러 보여 준다
 class _DemoSection extends StatelessWidget {
   const _DemoSection();
@@ -230,13 +284,20 @@ class _Credits extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.fromLTRB(20, 8, 20, 0),
+    // 서버(json-server)에 저장할 때는 사실이 아니므로 휴대폰에만 저장할 때만 적는다
+    final savesOnPhone = context.watch<SettingsViewModel>().savesOnPhone;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
       child: Text(
+        '${savesOnPhone ? '내 조건은 이 휴대폰에만 저장하고 어디로도 보내지 않아요.\n' : ''}'
         '학생 개인 프로젝트 · 학교 공식 앱이 아니에요\n'
         '디자인 참고: 응용정보공학전공 홈페이지 · 글꼴: Paperlogy (SIL OFL 1.1)\n'
         '공지 조건 요약은 AI가 원문을 읽고 정리했어요. 신청하기 전에 꼭 원문을 확인하세요.',
-        style: TextStyle(fontSize: 11.5, height: 1.6, color: AppColors.muted),
+        style: const TextStyle(
+          fontSize: 11.5,
+          height: 1.6,
+          color: AppColors.muted,
+        ),
       ),
     );
   }

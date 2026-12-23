@@ -32,6 +32,18 @@ void main() {
     expect(calls.single.arguments, {'url': 'https://example.com/1'});
   });
 
+  test('휴대폰에 저장: 글자를 보내고, null이면 지우라고 보낸다', () async {
+    final calls = _mockPhone((call) => call.method == 'loadState' ? '값' : null);
+    final device = DeviceBridge(isIphone: true);
+    await device.saveState('값');
+    await device.saveState(null);
+    expect(calls.map((c) => c.arguments), [
+      {'json': '값'},
+      {'json': null},
+    ]);
+    expect(await device.loadState(), '값');
+  });
+
   test('채널이 없거나 아이폰 쪽이 실패해도 멈추지 않고 false', () async {
     // 채널이 없으면 휴대폰이 빈 답을 준다
     final messenger =
@@ -39,6 +51,7 @@ void main() {
     messenger.setMockMessageHandler(_channel.name, (_) async => null);
     final device = DeviceBridge(isIphone: true);
     expect(await device.openUrl('https://example.com'), isFalse);
+    expect(await device.loadState(), isNull);
     _mockPhone((_) => throw PlatformException(code: 'fail'));
     expect(await device.openUrl('https://example.com'), isFalse);
   });

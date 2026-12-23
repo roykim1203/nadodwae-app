@@ -24,6 +24,7 @@ String get apiBase {
 /// 서버 없이 도는 데모 모드. GitHub Pages 데모 사이트가 이 값을 켜고 빌드한다.
 /// 예) flutter build web --dart-define=DEMO=true
 /// 켜면 json-server 대신 메모리 목록(MemoryNoticeRepository)을 쓴다. 새로고침하면 처음으로 돌아간다.
+/// 아이폰 앱에서는 내 조건 · 지원 예정 · 알림 설정만 휴대폰에 저장해서 껐다 켜도 남는다.
 /// 수업 기본 실행(json-server)에서는 켜지 않는다.
 const demoMode = bool.fromEnvironment('DEMO');
 

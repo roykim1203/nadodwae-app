@@ -11,6 +11,12 @@ class SettingsViewModel extends ChangeNotifier {
 
   final NoticeRepository _repo;
 
+  /// 내 조건을 이 휴대폰에만 저장하나
+  bool get savesOnPhone => _repo.savesOnPhone;
+
+  /// 내 조건 · 지원 예정 · 알림 설정을 저장한 곳에서 지운다 (화면은 reload.dart의 resetMine)
+  Future<void> resetSaved() => _repo.resetMine();
+
   /// 기기 설정을 바꾸지 않고도 앱 안에서 움직임을 끄는 스위치
   bool _forceReduceMotion = false;
   bool get forceReduceMotion => _forceReduceMotion;
