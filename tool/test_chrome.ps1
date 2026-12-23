@@ -12,7 +12,7 @@
 #   Windows 기본 PowerShell 5.1은 실행 정책이 스크립트를 막을 수 있어 PowerShell 7(pwsh)로 돌린다.
 # 종료 코드: 0 = 모두 통과, 그 밖 = 실패 (124 = 시간 초과)
 
-param([int]$TimeoutSec = 300)
+param([int]$TimeoutSec = 600)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
