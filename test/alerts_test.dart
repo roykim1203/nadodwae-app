@@ -136,7 +136,8 @@ void main() {
     expect(find.text('읽지 않음'), findsOneWidget); // 보는 동안은 표시가 남는다
     expect(find.text('방금'), findsOneWidget);
     expect(find.text('지원 가능'), findsOneWidget);
-    expect(find.text('앱을 꺼 두면 알림이 오지 않아요'), findsOneWidget);
+    // 아이폰이 아니면 꺼 두어도 온다고 하지 않는다
+    expect(find.text('마감 알림은 아이폰 앱에서만 받을 수 있어요.'), findsOneWidget);
 
     await _tapTooltip(tester, '뒤로');
     expect(find.byTooltip('받은 알림'), findsOneWidget);

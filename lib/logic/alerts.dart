@@ -24,3 +24,8 @@ String timeAgo(DateTime at, DateTime now) {
   if (gap.inDays < 1) return '${gap.inHours}시간 전';
   return '${at.month}/${at.day}';
 }
+
+/// 알림이 어디까지 오는지 (설정과 받은 알림 화면이 같은 말을 쓴다)
+const appOnlyAlerts = '새 공지와 판정 바뀜은 앱을 켜 둔 동안만 확인해요.';
+const deadlineAlertsWhenClosed = '마감 알림은 앱을 꺼 두어도 와요.';
+const deadlineAlertsIphoneOnly = '마감 알림은 아이폰 앱에서만 받을 수 있어요.';

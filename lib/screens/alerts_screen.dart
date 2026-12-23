@@ -1,5 +1,5 @@
 // 화면 5 — 받은 알림: 공지 화면의 종에서 연다. 놓치면 안 되는 것만 모아 본다.
-//   ① 마감 7일 이내 · 지원 예정  ② 새 공지 · 판정 바뀜(최신이 위)  ③ 앱을 꺼 두면 오지 않는다는 안내
+//   ① 마감 7일 이내 · 지원 예정  ② 새 공지 · 판정 바뀜(최신이 위)  ③ 알림이 어디까지 오는지 안내
 // (모양 기준: docs/design.md 5절)
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -15,6 +15,8 @@ import '../viewmodels/alert_view_model.dart';
 import '../viewmodels/notice_view_model.dart';
 import '../viewmodels/plan_view_model.dart';
 import '../viewmodels/profile_view_model.dart';
+import '../viewmodels/reminder_view_model.dart';
+import '../viewmodels/settings_view_model.dart';
 import '../viewmodels/tab_view_model.dart';
 import '../widgets/band_card.dart';
 import '../widgets/dashed_box.dart';
@@ -407,6 +409,8 @@ class _OffNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final supported = context.watch<ReminderViewModel>().supported;
+    final on = context.watch<SettingsViewModel>().alerts.deadlineAlert;
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 10, 16, 24),
       padding: const EdgeInsets.all(14),
@@ -414,18 +418,21 @@ class _OffNotice extends StatelessWidget {
         color: AppColors.bgSoft,
         borderRadius: BorderRadius.all(Radius.circular(12)),
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '앱을 꺼 두면 알림이 오지 않아요',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+            supported ? deadlineAlertsWhenClosed : deadlineAlertsIphoneOnly,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
           ),
-          SizedBox(height: 4),
+          const SizedBox(height: 4),
           Text(
-            '앱이 꺼져 있을 때 오는 푸시 알림은 푸시 서버(Firebase)가 있어야 해서 이번 버전에서는 뺐어요. '
-            '받은 알림은 앱을 다시 켜면 비워져요.',
-            style: TextStyle(
+            [
+              if (supported && !on) '설정에서 ‘마감 알림 받기’를 켜 주세요.',
+              appOnlyAlerts,
+              '받은 알림은 앱을 다시 켜면 비워져요.',
+            ].join(' '),
+            style: const TextStyle(
               fontSize: 12.5,
               height: 1.5,
               color: AppColors.body,

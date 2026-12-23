@@ -5,10 +5,12 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../config.dart';
+import '../logic/alerts.dart';
 import '../theme.dart';
 import '../viewmodels/alert_view_model.dart';
 import '../viewmodels/notice_view_model.dart';
 import '../viewmodels/reload.dart';
+import '../viewmodels/reminder_view_model.dart';
 import '../viewmodels/settings_view_model.dart';
 import '../viewmodels/tab_view_model.dart';
 import '../widgets/band_card.dart';
@@ -67,7 +69,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 }
 
-/// 알림 설정 — 스위치 2개
+const _allowGuide = '아이폰 설정 → 알림 → 나도돼에서 켜 주세요';
+
+/// 알림 설정 — 마감 알림(아이폰만) · 안 되는 공지 · 교원 채용
 class _AlertSection extends StatelessWidget {
   const _AlertSection();
 
@@ -75,10 +79,37 @@ class _AlertSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final vm = context.watch<SettingsViewModel>();
     final now = vm.alerts;
+    final reminders = context.watch<ReminderViewModel>();
 
     return _Section(
       title: '알림 설정',
       children: [
+        if (reminders.supported)
+          _SwitchLine(
+            title: '마감 알림 받기',
+            note:
+                '담은 공지는 마감 3일 전 · 1일 전 · 당일, 지원할 수 있는 공지는 3일 전 오전 9시에 알려요. '
+                '$deadlineAlertsWhenClosed $appOnlyAlerts',
+            value: now.deadlineAlert,
+            onChanged: (v) => reminders.turn(on: v),
+          )
+        else
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: Text(
+              '$deadlineAlertsIphoneOnly $appOnlyAlerts',
+              style: _note,
+            ),
+          ),
+        // 켜지지 않은 스위치 바로 아래에서 이유와 켜는 방법을 알린다
+        if (reminders.denied)
+          Semantics(
+            liveRegion: true,
+            child: const Text(
+              '알림이 꺼져 있어요 · $_allowGuide',
+              style: TextStyle(fontSize: 12.5, color: AppColors.error),
+            ),
+          ),
         _SwitchLine(
           title: '안 되는 공지는 알리지 않기',
           note: '미해당 · 마감 · 다른 전공인 새 공지는 배너와 받은 알림에서 빼요. 판정이 바뀐 공지는 그대로 알려요.',
@@ -240,6 +271,23 @@ class _DemoSection extends StatelessWidget {
       );
   }
 
+  /// 앱을 꺼 두어도 알림이 온다는 것을 발표에서 바로 보여 준다
+  Future<void> _notify(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final sent = await context.read<ReminderViewModel>().sendTest();
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            sent
+                ? '10초 뒤에 알림이 와요 · 앱을 닫고 기다려 보세요'
+                : '알림을 보내지 못했어요 · $_allowGuide',
+          ),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<NoticeViewModel>();
@@ -255,6 +303,13 @@ class _DemoSection extends StatelessWidget {
           onPressed: () => _arrive(context),
           child: const Text('새 공지 도착'),
         ),
+        if (context.watch<ReminderViewModel>().supported) ...[
+          const SizedBox(height: 10),
+          OutlinedButton(
+            onPressed: () => _notify(context),
+            child: const Text('10초 뒤 알림 보내 보기'),
+          ),
+        ],
         const SizedBox(height: 10),
         Wrap(
           spacing: 8,

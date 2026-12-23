@@ -2,6 +2,7 @@
 import 'package:final_starter/data/device_bridge.dart';
 import 'package:final_starter/data/memory_notice_repository.dart';
 import 'package:final_starter/data/notice_repository.dart';
+import 'package:final_starter/logic/reminders.dart';
 import 'package:final_starter/main.dart';
 import 'package:final_starter/models/alert_settings.dart';
 import 'package:final_starter/models/condition.dart';
@@ -120,13 +121,20 @@ class FakeNoticeRepository implements NoticeRepository {
 
 /// 가짜 기기: 무엇을 부탁받았는지 적어 둔다. 테스트가 진짜 새 탭을 열지 않게도 한다
 class FakeDevice implements DeviceBridge {
-  FakeDevice({this.isIphone = true, this.canOpen = true});
+  FakeDevice({
+    this.isIphone = true,
+    this.canOpen = true,
+    this.allowsAlerts = true,
+  });
 
   @override
   final bool isIphone;
   final bool canOpen; // false면 원문을 열지 못하는 기기
   final opened = <String>[]; // 연 주소
   String? state; // 휴대폰에 저장한 글자
+  bool allowsAlerts; // false면 알림 권한을 거절한 휴대폰
+  final scheduled = <List<Reminder>>[]; // 예약을 맞출 때마다 하나씩
+  int tests = 0; // 보낸 시연용 알림 수
 
   @override
   Future<bool> openUrl(String url) async {
@@ -139,6 +147,21 @@ class FakeDevice implements DeviceBridge {
 
   @override
   Future<void> saveState(String? json) async => state = json;
+
+  @override
+  Future<bool> requestNotifications() async => allowsAlerts;
+
+  @override
+  Future<bool> schedule(List<Reminder> reminders) async {
+    scheduled.add(reminders);
+    return true;
+  }
+
+  @override
+  Future<bool> testNotification(String title, String body) async {
+    tests++;
+    return true;
+  }
 }
 
 /// 테스트용으로 지어낸 공지

@@ -4,6 +4,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../logic/reminders.dart';
 import 'web_open_stub.dart' if (dart.library.js_interop) 'web_open_web.dart';
 
 class DeviceBridge {
@@ -31,6 +32,34 @@ class DeviceBridge {
   /// 휴대폰에 글자를 저장한다. null이면 저장한 것을 지운다
   Future<void> saveState(String? json) =>
       _call<void>('saveState', {'json': json});
+
+  /// 알림 권한을 묻는다. 이미 답했으면 묻지 않고 그 답을 준다. 거절했으면 false
+  Future<bool> requestNotifications() async =>
+      await _call<bool>('requestNotifications') ?? false;
+
+  /// 예약해 둔 마감 알림을 모두 지우고 [reminders]로 다시 예약한다. 못 했으면 false
+  Future<bool> schedule(List<Reminder> reminders) async {
+    final count = await _call<int>('schedule', {
+      'items': [
+        for (final r in reminders)
+          {
+            'id': r.id,
+            'title': r.title,
+            'body': r.body,
+            'year': r.day.year,
+            'month': r.day.month,
+            'day': r.day.day,
+            'hour': reminderHour,
+          },
+      ],
+    });
+    return count != null;
+  }
+
+  /// 시연: 10초 뒤에 알림을 보낸다
+  Future<bool> testNotification(String title, String body) async =>
+      await _call<bool>('testNotification', {'title': title, 'body': body}) ??
+      false;
 
   Future<T?> _call<T>(String method, [Map<String, Object?>? args]) async {
     if (!isIphone) return null;

@@ -35,7 +35,11 @@ class SettingsViewModel extends ChangeNotifier {
   bool _saveFailed = false;
   bool get saveFailed => _saveFailed;
 
-  /// 못 읽으면 기본값(둘 다 켬)으로 둔다. 설정 탭을 열 때 다시 읽는다
+  /// 저장된 값을 한 번이라도 읽었나. 그 전의 [alerts]는 기본값일 뿐이다
+  bool _loaded = false;
+  bool get loaded => _loaded;
+
+  /// 못 읽으면 기본값으로 둔다. 설정 탭을 열 때 다시 읽는다
   Future<void> load() async {
     final saves = _saves;
     try {
@@ -45,6 +49,7 @@ class SettingsViewModel extends ChangeNotifier {
     }
     if (saves == _saves) _alerts = _saved; // 읽는 사이에 누른 스위치를 되돌리지 않는다
     _saveFailed = false;
+    _loaded = true;
     notifyListeners();
   }
 
@@ -57,6 +62,7 @@ class SettingsViewModel extends ChangeNotifier {
     var failed = false;
     try {
       _saved = await _repo.saveSettings(next);
+      _loaded = true;
     } catch (_) {
       failed = true;
     }

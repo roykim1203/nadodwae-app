@@ -1,5 +1,6 @@
 // 기기 기능 테스트 — 아이폰 쪽에 무엇을 보내는지, 아이폰이 아니거나 채널이 없어도 멈추지 않는지 확인한다.
 import 'package:final_starter/data/device_bridge.dart';
+import 'package:final_starter/logic/reminders.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -42,6 +43,35 @@ void main() {
       {'json': null},
     ]);
     expect(await device.loadState(), '값');
+  });
+
+  test('마감 알림 예약: 날짜를 나눠 보내고, 거절 · 실패는 false', () async {
+    final Reminder reminder = (
+      id: '1-3',
+      title: '제목',
+      body: '내용',
+      day: DateTime(2027, 1, 2),
+      planned: true,
+    );
+    final calls = _mockPhone((call) => call.method == 'schedule' ? 1 : false);
+    final device = DeviceBridge(isIphone: true);
+    expect(await device.schedule([reminder]), isTrue);
+    expect(calls.single.arguments, {
+      'items': [
+        {
+          'id': '1-3',
+          'title': '제목',
+          'body': '내용',
+          'year': 2027,
+          'month': 1,
+          'day': 2,
+          'hour': 9,
+        },
+      ],
+    });
+    expect(await device.requestNotifications(), isFalse);
+    // 아이폰이 아니면 예약했다고 하지 않는다
+    expect(await DeviceBridge(isIphone: false).schedule([reminder]), isFalse);
   });
 
   test('채널이 없거나 아이폰 쪽이 실패해도 멈추지 않고 false', () async {

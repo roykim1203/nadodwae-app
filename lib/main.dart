@@ -22,6 +22,7 @@ import 'viewmodels/alert_view_model.dart';
 import 'viewmodels/notice_view_model.dart';
 import 'viewmodels/plan_view_model.dart';
 import 'viewmodels/profile_view_model.dart';
+import 'viewmodels/reminder_view_model.dart';
 import 'viewmodels/settings_view_model.dart';
 import 'viewmodels/tab_view_model.dart';
 
@@ -70,6 +71,17 @@ class AppRoot extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) =>
               AlertViewModel(context.read(), context.read(), context.read()),
+        ),
+        // 화면이 찾지 않아도 앱을 켜자마자 예약을 맞추게 바로 만든다
+        ChangeNotifierProvider(
+          lazy: false,
+          create: (context) => ReminderViewModel(
+            context.read(),
+            context.read(),
+            context.read(),
+            context.read(),
+            context.read(),
+          ),
         ),
       ],
       child: const FinalStarterApp(),
