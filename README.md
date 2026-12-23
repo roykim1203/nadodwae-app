@@ -1,230 +1,397 @@
-<div align="center">
+# 나도돼
 
-# GAI3008 기말 프로젝트 Flutter 시작 템플릿
+**"이 공지, 나도 돼?"에 답하는 앱.** 연세대 글로벌인재대학(GLC) 학생이 볼 공지를 한곳에 모으고, 내 조건으로 지원할 수 있는지 미리 판정해 보여 줍니다.
 
-**한국어** · [English](i18n/README.en.md) · [日本語](i18n/README.ja.md) · [简体中文](i18n/README.zh-CN.md) · [繁體中文](i18n/README.zh-TW.md) · [Español](i18n/README.es.md) · [Français](i18n/README.fr.md) · [Deutsch](i18n/README.de.md) · [Português (BR)](i18n/README.pt-BR.md) · [Русский](i18n/README.ru.md) · [Italiano](i18n/README.it.md) · [Tiếng Việt](i18n/README.vi.md) · [Bahasa Indonesia](i18n/README.id.md) · [ไทย](i18n/README.th.md) · [Türkçe](i18n/README.tr.md) · [العربية](i18n/README.ar.md) · [हिन्दी](i18n/README.hi.md) · [Polski](i18n/README.pl.md) · [Nederlands](i18n/README.nl.md) · [Українська](i18n/README.uk.md) · [Bahasa Melayu](i18n/README.ms.md)
+- 데모: **https://roykim1203.github.io/nadodwae-app/** (설치 없이 브라우저에서 열립니다)
+- 학생 개인 프로젝트 · 학교 공식 앱이 아니에요
 
-**Use this template**으로 복사한 뒤, 예시 앱 "같이가자"(Gachigaja, Let's go together)를 내 앱으로 바꿔 가며 GAI3008 기말 필수 요소를 채웁니다. 목록 · 상세 · 폼 3화면이 json-server에서 데이터를 읽고 씁니다.
-
-[![Flutter](https://img.shields.io/badge/Flutter-3.44-02569B?logo=flutter&logoColor=white)](https://docs.flutter.dev)
-[![Dart](https://img.shields.io/badge/Dart-3-0175C2?logo=dart&logoColor=white)](https://dart.dev)
-[![Demo](https://img.shields.io/badge/demo-GitHub%20Pages-2ea44f?logo=github)](https://hongsw.github.io/gai3008-final-starter/)
-[![Deploy demo site](https://github.com/hongsw/gai3008-final-starter/actions/workflows/pages.yml/badge.svg)](https://github.com/hongsw/gai3008-final-starter/actions/workflows/pages.yml)
-[![Use this template](https://img.shields.io/badge/Use%20this%20template-238636?logo=github&logoColor=white)](https://github.com/hongsw/gai3008-final-starter/generate)
-
-[데모](https://hongsw.github.io/gai3008-final-starter/) · [기말 프로젝트 가이드](https://hongsw.github.io/gai3008-final-starter/guide/) · [5분 시작](#5분-시작) · [가이드](docs/guide/README.md) · [프롬프트](docs/prompts/README.md) · [학습 자료](docs/learn/README.md) · [강의자료](docs/learn/lectures/README.md)
-
-<img src="docs/screenshots/hero.png" alt="목록 · 상세 · 추가 폼 3화면" width="860">
-
-</div>
-
-"같이가자"는 친구와 같이 가 보고 싶은 장소를 모아 두는 예시 앱입니다. 템플릿으로 만든 내 저장소에서 이 앱을 내 중간고사 앱으로 바꿔 가며 기말 필수 요소를 하나씩 채웁니다. 이 README에는 저장소 구성과 문서 위치를 모았고, 단계별 진행 방법은 [docs/guide/](docs/guide/README.md)에 있습니다.
-
-목차: [기능](#기능) · [화면 갤러리](#화면-갤러리) · [5분 시작](#5분-시작) · [문서 지도](#문서-지도) · [기술 스택](#기술-스택과-기본기-원칙) · [기말 가이드 v2.3](#기말-가이드-v23과의-관계) · [개인정보](#개인정보-주의)
+목차: [1. 앱 소개](#1-앱-소개) · [2. 문제와 목적](#2-문제와-목적) · [3. 사용 기술](#3-사용-기술) · [4. 설계와 구현](#4-설계와-구현) · [5. 검증과 고찰](#5-검증과-고찰) · [6. 실행 방법](#6-실행-방법) · [7. 참고 자료와 AI 사용 기록](#7-참고-자료와-ai-사용-기록)
 
 ---
 
-## 기능
+## 1. 앱 소개
 
-| 화면 | 보여 주는 기본기 |
+나도돼는 연세대 · GLC · 전공 홈페이지의 공지를 한 목록에 모읍니다. 전공 · 학기 · 평점 · 어학 점수를 한 번 적어 두면, 공지마다 "지원 가능 · 확인 필요 · 미해당" 같은 배지가 붙습니다. 공지를 열면 어떤 조건이 맞는지와 원문의 근거 문장을 볼 수 있습니다. 지원할 공지는 담아 두고 마감을 달력에서 챙깁니다. 판정은 참고용이라서, 신청하기 전에 원문을 바로 열어 확인하게 했습니다.
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/screenshots/app/list.png" alt="공지 목록: 교환학생 모집 공지에 지원 가능 배지가 붙어 있다" width="240"><br><sub>공지 목록: 열지 않아도 보이는 판정</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/app/detail.png" alt="공지 상세: 조건 4개를 모두 충족해 지원 가능" width="240"><br><sub>상세: 판정과 핵심 내용</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/app/schedule.png" alt="일정: 12월 달력에서 28일의 마감 4건을 보고 있다" width="240"><br><sub>일정: 마감이 몰린 날</sub></td>
+  </tr>
+</table>
+
+화면에 보이는 학기 · 평점 · 점수는 시연용으로 지어낸 값입니다.
+
+---
+
+## 2. 문제와 목적
+
+**누구의 어떤 순간인가.** GLC 학부생이 장학 · 교환학생 · 전공 신청 공지를 열어, 적힌 자격을 내 성적과 하나씩 맞춰 보다가 귀찮아서 닫는 순간입니다. 그렇게 지원할 수 있었던 공지를 놓칩니다.
+
+**근거** (2026.12.21 GLC 공지 게시판에서 확인)
+
+- 게시판에 글이 2,045건 쌓여 있고, 목록 위에 고정 공지 14건이 먼저 나옵니다.
+- 학생용 공지 사이에 교원 채용 공고가 섞여 있습니다.
+- 지원 자격은 제목이 아니라 본문에 있습니다. 12/17 교환학생 모집 공지는 학기 수료, 평점 2.8/4.3, TOEFL iBT 79점, 졸업 예정 시기 조건을 본문까지 읽어야 알 수 있습니다.
+
+**목적.** 공지를 하나씩 열어 맞춰 보던 일을, 미리 판정한 배지와 원문 근거로 바꿉니다.
+
+**이뤘는지 판단하는 기준**
+
+| 기준 | 지금 |
 |---|---|
-| 목록 | `FutureBuilder` 4상태(로딩 · 오류 · 빈 · 데이터), json-server GET |
-| 상세 | Provider로 즐겨찾기 공유, `Hero` 전환, AI 제안 카드(미리 준비한 답) |
-| 추가 · 수정 폼 | `Form` 검증, POST · PATCH, 다크패턴 예시와 정직한 버전 비교 |
-| 화면 4 · 5 | 내 앱 화면으로 바꿔 끼울 빈 자리(`todo_screen.dart`) |
+| 사용자 3명 중 2명이 공지 5개의 지원 가능 여부를 앱으로 1분 안에 말한다 | 아직 재지 않음 (후기를 받는 중) |
+| 비워 둔 칸 때문에 "미해당"이 되는 공지가 0건이다 | 0건 ([판정 테스트](test/judge_test.dart#L197-L207)로 확인) |
 
-[데모 사이트](https://hongsw.github.io/gai3008-final-starter/)는 서버 없이 메모리에 든 목록(`DEMO=true`)으로 동작하므로, 새로고침하면 처음 데이터로 돌아갑니다. ☰ 메뉴에서 4상태, 다크패턴 예시, 움직임 줄이기를 직접 켜 볼 수 있습니다.
+기준 전체는 [goal.md](docs/goal.md) 3절에 있습니다.
 
-## 화면 갤러리
+**중간고사 앱과 달라진 점**
 
-FutureBuilder 4상태 화면입니다. 앱이 지금 무엇을 하고 있는지 사용자가 늘 알 수 있습니다.
-
-<table>
-  <tr>
-    <td align="center" width="25%"><img src="docs/screenshots/08_state_loading.png" alt="로딩" width="180"><br><sub>로딩</sub></td>
-    <td align="center" width="25%"><img src="docs/screenshots/06_state_error.png" alt="오류" width="180"><br><sub>오류 · 다시 시도</sub></td>
-    <td align="center" width="25%"><img src="docs/screenshots/07_state_empty.png" alt="빈 목록" width="180"><br><sub>빈 목록</sub></td>
-    <td align="center" width="25%"><img src="docs/screenshots/01_list_data.png" alt="데이터" width="180"><br><sub>데이터</sub></td>
-  </tr>
-</table>
-
-<details>
-<summary><b>쓰기, 상태 공유, 다크패턴 화면 6장 더 보기</b></summary>
-<br>
-
-<table>
-  <tr>
-    <td align="center" width="33%"><img src="docs/screenshots/03_form_validation.png" alt="폼 검증" width="220"><br><sub>폼 검증: 빈 칸이면 저장 안 됨</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/05_list_after_post.png" alt="POST 후 목록" width="220"><br><sub>POST 후 목록에 추가</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/05b_detail_after_patch.png" alt="PATCH 후 상세" width="220"><br><sub>PATCH 후 상세 반영</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/02_detail_favorite_ai.png" alt="상세 즐겨찾기와 AI 카드" width="220"><br><sub>상세: 즐겨찾기와 AI 예시 카드</sub></td>
-    <td align="center"><img src="docs/screenshots/02b_list_shared_favorite.png" alt="목록에 공유된 즐겨찾기" width="220"><br><sub>Provider 공유: 목록 하트와 개수</sub></td>
-    <td align="center"><img src="docs/screenshots/04_form_darkpattern.png" alt="다크패턴 비교" width="220"><br><sub>다크패턴 예시와 정직한 버전</sub></td>
-  </tr>
-</table>
-
-</details>
+1. 보여 주기 → **판정**. 정보를 보여 주고 끝내지 않고, 내가 되는지까지 답합니다.
+2. GET만 → **읽기 · 쓰기**. 내 조건과 알림 설정을 고치고(PATCH), 지원 예정에 담고(POST) 뺍니다(DELETE).
+3. 달력 시제품 → **아이폰에 설치해 쓰는 앱**. 앱을 꺼 두어도 오도록 마감 알림을 휴대폰에 예약합니다.
 
 ---
 
-## 5분 시작
+## 3. 사용 기술
 
-준비물: Flutter 3.44 이상, Node.js 18 이상.
+Flutter 3.47.8 · Dart 3.13. 앱에 더한 패키지는 [`provider`와 `http`](pubspec.yaml) 두 개, 서버는 json-server 0.17.4 하나입니다.
 
-1. 내 저장소로 복사: GitHub 위쪽 **Use this template** → Create a new repository를 누른 뒤 `git clone`합니다.
-2. 서버 켜기(터미널 A): `cd server && npm i && npm run mock`을 실행하면 http://localhost:3000/places 에서 데이터가 보입니다.
-3. 앱 실행(터미널 B): `flutter pub get && flutter run -d chrome`을 실행합니다. macOS, Android 에뮬레이터, 실기기에서도 돌릴 수 있습니다.
-4. 확인 3종: `flutter analyze && flutter test && flutter build web`이 모두 통과하면 커밋합니다.
-5. 첫 커밋: [docs/goal.md](docs/goal.md)를 채우고, 커밋 마지막 줄에 `AI: 도구 / 받아들임 / 고침 / 버림`을 적습니다.
+| 기술 | 어디에 썼나 | 무엇을 하나 |
+|---|---|---|
+| Future · async/await | [notice_repository.dart 154~155줄](lib/data/notice_repository.dart#L154-L155) | 서버 응답을 `await`로 기다립니다. 5초가 넘으면 오류로 봅니다 |
+| | [notice_view_model.dart 133~148줄](lib/viewmodels/notice_view_model.dart#L133-L148) | 공지 · 정리 · 조건을 `Future.wait`로 한꺼번에 읽습니다 |
+| StatelessWidget | [notice_detail_screen.dart 30줄](lib/screens/notice_detail_screen.dart#L30) | 상세 화면. 받은 공지와 공유 상태를 그리기만 합니다 |
+| StatefulWidget | [notice_list_screen.dart 42~56줄](lib/screens/notice_list_screen.dart#L42-L56) | 고른 칸 · 분류 · 숨기기처럼 이 화면에서만 바뀌는 값을 가집니다 |
+| Form 검증 | [profile_form_screen.dart 20~39줄](lib/screens/profile_form_screen.dart#L20-L39) | 검증 규칙. 평점은 0.0~4.3, 비운 칸은 통과합니다 |
+| | [같은 파일 196~200줄](lib/screens/profile_form_screen.dart#L196-L200) · [122~129줄](lib/screens/profile_form_screen.dart#L122-L129) | `Form`과 저장할 때의 검사. 틀린 칸이 보이게 올려 줍니다 |
+| FutureBuilder 4상태 | [notice_list_screen.dart 145~146줄](lib/screens/notice_list_screen.dart#L145-L146) · [303~316줄](lib/screens/notice_list_screen.dart#L303-L316) | 로딩 · 오류 · 빈 목록 · 데이터를 나눠 그립니다 |
+| Provider | [main.dart 57~88줄](lib/main.dart#L57-L88) | 상태를 앱 맨 위에 한 번 올립니다 |
+| | [notice_list_screen.dart 136~139줄](lib/screens/notice_list_screen.dart#L136-L139) · [profile_view_model.dart 42~46줄](lib/viewmodels/profile_view_model.dart#L42-L46) | 화면은 `watch`로 읽고, 바꾸는 일은 ViewModel이 하고 `notifyListeners()`로 알립니다 |
+| json-server GET | [notice_repository.dart 68~87줄](lib/data/notice_repository.dart#L68-L87) | 공지 · 정리 · 조건 · 전공 · 내 조건 · 설정 읽기 |
+| json-server POST | [notice_repository.dart 110~122줄](lib/data/notice_repository.dart#L110-L122) | 지원 예정에 담기 |
+| json-server PATCH | [notice_repository.dart 89~105줄](lib/data/notice_repository.dart#L89-L105) | 내 조건 · 알림 설정 고치기 |
+| json-server DELETE | [notice_repository.dart 124~127줄](lib/data/notice_repository.dart#L124-L127) | 지원 예정에서 빼기 |
+
+---
+
+## 4. 설계와 구현
+
+### 아키텍처
+
+화면은 서버를 모릅니다. ViewModel에 부탁하고, 서버와 이야기하는 곳은 Repository 한 층뿐입니다. 그래서 데모 모드와 테스트에서는 Repository만 바꿔 끼웁니다([main.dart 34~38줄](lib/main.dart#L34-L38)).
+
+```mermaid
+flowchart TB
+    subgraph UI["화면 · lib/screens"]
+        direction LR
+        S1["NoticeListScreen<br/>공지"]
+        S2["NoticeDetailScreen<br/>상세"]
+        S3["ProfileFormScreen<br/>내 조건"]
+        S4["ScheduleScreen<br/>일정"]
+        S5["AlertsScreen<br/>받은 알림"]
+    end
+    subgraph VM["ViewModel · lib/viewmodels · ChangeNotifier"]
+        direction LR
+        V1["NoticeViewModel"]
+        V2["ProfileViewModel"]
+        V3["PlanViewModel"]
+        V4["SettingsViewModel"]
+        V5["AlertViewModel"]
+        V6["ReminderViewModel"]
+    end
+    J["judge.dart<br/>판정 규칙 · 순수 함수"]
+    R["NoticeRepository<br/>추상 클래스"]
+    H["HttpNoticeRepository<br/>기본"]
+    M["MemoryNoticeRepository<br/>데모 모드"]
+    JS[("json-server<br/>db.json")]
+    F["feed.json<br/>GitHub Pages"]
+    B["DeviceBridge<br/>MethodChannel"]
+    I["아이폰<br/>저장 · 원문 열기 · 알림 예약"]
+
+    UI -->|"읽기 · 부탁하기"| VM
+    VM -.->|"notifyListeners"| UI
+    V1 --> J
+    V1 & V2 & V3 & V4 --> R
+    R --- H
+    R --- M
+    H <-->|"GET · POST · PATCH · DELETE"| JS
+    M -->|"GET 최신 공지"| F
+    M -->|"내 조건 저장"| B
+    V6 -->|"마감 알림 예약"| B
+    S2 -->|"원문 열기"| B
+    B --> I
+```
+
+- `AlertViewModel`과 `ReminderViewModel`은 Repository를 부르지 않습니다. 다른 ViewModel이 바뀌는 것을 듣고 알림을 정합니다.
+- 판정은 [judge.dart](lib/logic/judge.dart#L74-L129) 한 곳에서만 합니다. 화면 · 서버 · 시계를 모르는 순수 함수라서, 같은 값을 넣으면 늘 같은 답이 나옵니다.
+- [DeviceBridge](lib/data/device_bridge.dart)는 새 패키지 없이 아이폰 기능을 쓰는 다리입니다. 반대쪽은 [AppDelegate.swift](ios/Runner/AppDelegate.swift)입니다.
+
+### 데이터 흐름
+
+예시: 내 조건의 평점을 3.2에서 2.7로 고칠 때.
+
+```mermaid
+flowchart LR
+    A["① 가져오기<br/>/notices · /details · /conditions<br/>/profile 평점 3.2"]
+    B["② 정리<br/>JSON을 모델로 · 최신순<br/>judge로 판정"]
+    C["③ 보여 주기<br/>교환학생 모집<br/>지원 가능"]
+    D["④ 쓰기<br/>Form 검증 뒤 PATCH /profile<br/>평점 2.7"]
+    E["⑤ 공유<br/>notifyListeners<br/>앞뒤 판정 비교"]
+    G["목록 · 상세 · 일정<br/>교환학생 모집: 미해당"]
+    K["받은 알림<br/>판정 바뀜"]
+    A --> B --> C --> D --> E
+    E --> G
+    E --> K
+```
+
+교환학생 모집은 평점 2.8 이상이 조건입니다. 2.7로 저장하면 서버를 다시 읽지 않고, 이미 읽은 공지를 새 조건으로 다시 판정합니다([compareVerdicts](lib/viewmodels/notice_view_model.dart#L275-L285)). 그래서 여러 화면의 배지가 같이 바뀝니다.
+
+### 화면 5개 흐름
+
+| 화면 | 할 수 있는 일 | 쓰는 데이터 | 파일 |
+|---|---|---|---|
+| 1 공지 | 전체 · 연세대 · GLC · 내 전공으로 나누기, 분류로 거르기, 안 되는 공지 숨기기, 새 공지 배너 | GET /notices · /details · /conditions · /profile | [notice_list_screen.dart](lib/screens/notice_list_screen.dart) |
+| 2 상세 | 판정과 이유, 핵심 내용, 조건 체크, 원문 근거, 원문 열기, 지원 예정에 담기 | POST /plans, DELETE /plans/{id} | [notice_detail_screen.dart](lib/screens/notice_detail_screen.dart) |
+| 3 내 조건 | 전공 · 학기 · 평점 · 학점 · TOEFL · 국적 고치기, 저장하면 다시 판정 | GET /profile · /majors, PATCH /profile | [profile_form_screen.dart](lib/screens/profile_form_screen.dart) |
+| 4 일정 | 한 달 달력에서 마감과 일정 보기, 책갈피에서 담은 공지 모아 보기 | GET /plans, DELETE /plans/{id} | [schedule_screen.dart](lib/screens/schedule_screen.dart) · [plans_screen.dart](lib/screens/plans_screen.dart) |
+| 5 받은 알림 | 마감 7일 이내인 담은 공지, 새 공지, 판정이 바뀐 공지 보기 | GET /plans, 받은 알림은 앱 메모리 | [alerts_screen.dart](lib/screens/alerts_screen.dart) |
+
+공지 → 상세, 공지의 종 → 받은 알림, 일정의 책갈피 → 지원 예정으로 이어집니다. 알림 설정(PATCH /settings)과 시연 도구는 [설정 탭](lib/screens/settings_screen.dart)에 있습니다.
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/app/profile.png" alt="내 조건: 전공만 필수이고 칸마다 그 조건을 보는 공지 수가 보인다" width="240"><br><sub>내 조건: 전공만 필수</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/app/alerts.png" alt="받은 알림: 마감 5일 전인 담은 공지와 새 공지" width="240"><br><sub>받은 알림: 놓친 것만 모아 보기</sub></td>
+  </tr>
+</table>
+
+### 설계 결정: 모르면 "미해당"이 아니라 "확인 필요"
+
+- **주장.** 비워 둔 칸이나 앱이 비교할 수 없는 조건은 "미해당"이 아니라 "확인 필요"로 보여 줍니다.
+- **근거.** 이 앱이 막으려는 일은 지원할 수 있었던 공지를 놓치는 것입니다. 모르는 것을 "미해당"이라고 하면 그 공지를 열어 보지 않고, 놓친 줄도 모릅니다. "확인 필요"는 원문을 한 번 더 여는 것으로 끝납니다.
+- **반론.** "확인 필요"가 많으면 결국 원문을 열어야 해서 배지가 쓸모없습니다. 위 캡처에서도 78건 중 지원 가능은 4건, 확인 필요는 21건입니다.
+- **재반론.** 아는 척해서 줄이면 틀린 답이 늘어납니다. 그 대신 무엇을 확인할지 적습니다("확인 1개 · TOEFL 비움"). 내 조건의 칸마다 그 조건을 보는 공지 수도 보여 줘서, 어느 칸을 채우면 좋은지 고를 수 있습니다.
+
+### 왜 움직이나
+
+대표 움직임은 **판정 배지 뒤집기**입니다. 나머지는 보조입니다.
+
+| 움직임 | 왜 움직이나 | 움직임 줄이기면 |
+|---|---|---|
+| [판정이 바뀐 배지가 한 번 뒤집힘](lib/widgets/flip_verdict_pill.dart) | 내 조건을 고친 뒤 무엇이 바뀌었는지 눈이 바로 가게 합니다 | 뒤집지 않고 바로 바뀜 |
+| [새 공지 배너가 위에서 내려옴](lib/widgets/new_notice_banner.dart#L18-L20) | 방금 도착했다는 걸 알립니다 | 배너 없이 목록 첫 카드에 바로 보임 |
+| [배너가 목록 첫 카드로 합쳐짐](lib/widgets/new_notice_banner.dart#L194-L195) | 방금 온 공지가 목록의 어디에 있는지 눈으로 따라가게 합니다 | 위와 같음 |
+| [시작 화면의 "?"가 체크로 바뀜](lib/screens/start_screen.dart) | 최신 공지를 다 확인했다는 결과를 알립니다. 확인하지 못했으면 체크로 바꾸지 않습니다 | 기울거나 뒤집히지 않고 글자만 바뀜 |
+| [상세가 오른쪽에서 밀려 들어옴](lib/widgets/motion.dart#L13-L17) | 한 단계 들어왔다는 것과 되돌아갈 방향을 알립니다 | 바로 바뀜 |
+
+모두 [`reduceMotion()`](lib/widgets/motion.dart#L7-L11) 하나를 따릅니다. 기기의 '동작 줄이기'나 설정 탭의 "움직임 줄이기"가 켜져 있으면 참입니다.
+
+---
+
+## 5. 검증과 고찰
+
+### 자동 테스트
+
+2026.12.23에 실제로 돌린 결과입니다.
+
+| 검사 | 결과 |
+|---|---|
+| 앱 테스트 (`tool/test_chrome.ps1`) | 파일 22개, **223개 모두 통과** |
+| 공지 수집 · 자료 만들기 테스트 (`node --test`) | **8개 모두 통과** |
+| `flutter analyze` | 0 issue |
+| `flutter build web` | 성공 |
+
+- 평점 2.7은 미해당, 2.8은 지원 가능처럼 [경계값](test/judge_test.dart#L116-L121)을 고정했습니다.
+- 전공만 넣고 나머지를 모두 비워도, 비운 칸 때문에 미해당이 되는 공지는 [0건](test/judge_test.dart#L197-L207)입니다.
+- 누구나 볼 수 있는 공지 자료(`feed.json`)에 내 조건이 들어가지 않는지 [배포할 때마다](.github/workflows/pages.yml) 확인합니다.
+
+### 4상태
+
+<table>
+  <tr>
+    <td align="center" width="25%"><img src="docs/screenshots/app/state-loading.png" alt="로딩 화면" width="180"><br><sub>로딩</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/app/state-error.png" alt="오류 화면과 다시 시도 버튼" width="180"><br><sub>오류 · 다시 시도</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/app/state-empty.png" alt="빈 목록 화면" width="180"><br><sub>빈 목록</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/app/list.png" alt="데이터가 있는 목록 화면" width="180"><br><sub>데이터</sub></td>
+  </tr>
+</table>
+
+설정 탭의 "시연 도구"에서 네 상태를 직접 볼 수 있습니다.
+
+### 아이폰 실기기에서 찾아 고친 것
+
+아이폰에 설치해 직접 써 보고 찾았습니다.
+
+| 불편했던 것 | 고친 것 | 커밋 |
+|---|---|---|
+| 상세가 가운데에서 튀어나오는 것 같음 | 오른쪽에서 밀려 들어오고, 왼쪽 끝을 밀면 뒤로 | [689cb02](https://github.com/roykim1203/nadodwae-app/commit/689cb02) |
+| 숫자 키패드를 닫을 수 없음, 설정을 찾기 어려움 | 키보드 위 "확인" 막대, 설정 탭 | [d78d042](https://github.com/roykim1203/nadodwae-app/commit/d78d042) |
+| 앱 안에서 공지 내용을 볼 수 없음 | 핵심 내용 2~3줄과 "원문 열기" | [7e6f380](https://github.com/roykim1203/nadodwae-app/commit/7e6f380) · [e56eaa3](https://github.com/roykim1203/nadodwae-app/commit/e56eaa3) |
+| 앱을 꺼 두면 알림이 오지 않음 | 마감 알림을 휴대폰에 미리 예약 | [a7c1367](https://github.com/roykim1203/nadodwae-app/commit/a7c1367) |
+| 새 공지를 보려면 앱을 다시 설치해야 함 | 켤 때마다 최신 공지를 받아 옴 | [d1e28b5](https://github.com/roykim1203/nadodwae-app/commit/d1e28b5) |
+| 담은 공지가 달력 맨 아래에 있어 찾기 어려움 | 일정 오른쪽 위 책갈피 | [c33e3ec](https://github.com/roykim1203/nadodwae-app/commit/c33e3ec) |
+| 배너가 사라지면 새 공지가 어디 있는지 모름 | 배너가 목록 첫 카드로 합쳐짐 | [58fa4e5](https://github.com/roykim1203/nadodwae-app/commit/58fa4e5) |
+
+꺼 둔 아이폰에 마감 알림이 실제로 오는지와 마지막 두 가지는 아이폰에서 확인할 예정입니다. 지금까지 알림 예약은 자동 테스트로, 마지막 두 가지는 자동 테스트와 PC 브라우저로 확인했습니다.
+
+### 다크패턴 예시와 정직한 버전
+
+내 조건 화면 아래에 학습용 예시를 하나 두었습니다. 유형은 **미리 체크된 선택**입니다. 실제로 보내는 곳은 없습니다([코드](lib/widgets/dark_pattern_demo.dart)).
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/app/dark-pattern.png" alt="다크패턴 예시: 제공 동의가 미리 체크돼 있다" width="240"><br><sub>다크패턴 예시</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/app/dark-pattern-honest.png" alt="정직한 버전: 질문으로 묻고 체크가 비어 있다" width="240"><br><sub>정직한 버전</sub></td>
+  </tr>
+</table>
+
+| | 다크패턴 예시 | 정직한 버전 |
+|---|---|---|
+| 처음 상태 | 체크돼 있음 | 비어 있음 |
+| 문장 | "…제공에 동의합니다 (선택)", 작은 회색 글씨 | "내 조건을 제휴 장학재단에 보낼까요?" |
+| 고르지 않으면 | 동의한 줄 모르고 넘어감 | "보내지 않아도 판정은 똑같아요"라고 알림 |
+
+### 사용자 리뷰
+
+| 누가 | 무엇을 해 봤나 | 어디서 막혔나 | 반영 / 보류 / 안 함과 이유 |
+|---|---|---|---|
+| 나 (만든 사람) | 아이폰에 설치해 공지 보기 · 내 조건 적기 · 마감 보기 | 숫자 키패드를 닫을 수 없음, 앱 안에서 공지 내용을 볼 수 없음, 앱을 꺼 두면 알림이 오지 않음 | **반영:** 위 표의 일곱 가지. **안 함:** 꺼진 앱에 새 공지를 바로 알리는 푸시 (서버와 유료 개발자 계정이 필요함) |
+| 사용자 A | (후기 받는 중) | (후기 받는 중) | (후기 받는 중) |
+| 사용자 B | (후기 받는 중) | (후기 받는 중) | (후기 받는 중) |
+| 사용자 C | (후기 받는 중) | (후기 받는 중) | (후기 받는 중) |
+
+### 알려진 한계
+
+- **새 공지는 사람이 저장한 만큼만 들어옵니다.** 학교 사이트가 프로그램 접속을 막아서, 브라우저로 저장한 목록 파일만 읽습니다. 막은 것을 우회하지 않습니다.
+- **조건은 공지 80건 중 39건만 정리했습니다.** 정리하지 않은 공지는 조건을 맞춰 볼 수 없어서 원문을 열어야 합니다.
+- **꺼진 앱에는 새 공지를 바로 알리지 못합니다.** 꺼 두어도 오게 만든 것은 미리 예약한 마감 알림뿐입니다.
+- **아이폰은 데모 모드입니다.** 서버 없이 쓰고, 내 조건은 그 휴대폰에만 저장합니다.
+- **판정은 참고용입니다.** 신청하기 전에 꼭 원문을 확인하세요.
+
+---
+
+## 6. 실행 방법
+
+준비물: Flutter 3.47.8, Node.js 24, Chrome. 테스트 스크립트에는 PowerShell 7(`pwsh`)이 필요합니다. 다른 버전에서는 확인하지 않았습니다.
+
+**1) 설치**
+
+```bash
+git clone https://github.com/roykim1203/nadodwae-app.git
+cd nadodwae-app
+flutter pub get
+cd server
+npm install
+```
+
+**2) 서버 켜기** (터미널 A, `server` 폴더)
+
+```bash
+npm run mock
+```
+
+http://localhost:3000/notices 에서 공지가 보이면 됩니다. 앱에서 바꾼 값은 `server/db.json`에 저장되고, `npm run reset`으로 처음 상태로 돌립니다.
+
+**3) 앱 실행** (터미널 B, 저장소 폴더)
+
+```bash
+flutter run -d chrome
+```
+
+**4) 검사** (저장소 폴더)
+
+```bash
+flutter analyze
+pwsh -File tool/test_chrome.ps1
+flutter build web
+node --test tool/make_feed.test.js server/collect.test.js
+```
+
+`tool/test_chrome.ps1`은 `flutter test`를 Chrome으로 돌리는 Windows용 스크립트입니다. 만든 PC에서는 Windows 스마트 앱 컨트롤이 `flutter test`의 실행 파일을 막아서, 보안 설정을 끄지 않고 이렇게 돌립니다.
+
+**5) 데모 모드** (서버 없이)
+
+```bash
+flutter run -d chrome --dart-define=DEMO=true
+```
+
+웹에서는 새로고침하면 처음 값으로 돌아갑니다. main에 push하면 데모 사이트가 새로 올라갑니다.
+
+**6) 아이폰 실기기** (맥에서)
+
+`ios/Runner.xcworkspace`를 Xcode로 열어 Signing & Capabilities에서 내 팀을 고른 뒤, 아이폰을 연결하고 실행합니다. iOS 15 이상이 필요합니다.
+
+```bash
+flutter run --release --dart-define=DEMO=true
+```
+
+**서버 주소** (정하는 곳은 [lib/config.dart](lib/config.dart) 한 곳)
 
 | 실행 대상 | 서버 주소 | 바꾸는 법 |
 |---|---|---|
 | Chrome · macOS · iOS 시뮬레이터 | `http://localhost:3000` | 기본값 |
 | Android 에뮬레이터 | `http://10.0.2.2:3000` | 기본값 (자동) |
-| 실기기 (같은 Wi-Fi) | `http://<PC IP>:3000` | `--dart-define=API_BASE=http://192.168.0.10:3000` |
-| 서버 없이 (데모 모드) | 없음 (최신 공지는 `feed.json`) | `--dart-define=DEMO=true`, 자료 주소는 `--dart-define=FEED_URL=…` |
+| 실기기 (같은 Wi-Fi) | `http://<PC IP>:3000` | `--dart-define=API_BASE=http://<PC IP>:3000` |
+| 데모 모드 | 없음 (최신 공지는 `feed.json`) | `--dart-define=DEMO=true` |
 
-막히면 [docs/guide/troubleshooting.md](docs/guide/troubleshooting.md)부터 보세요. 그다음은 [가이드 단계 1](docs/guide/01-run-structure.md)입니다.
-
----
-
-## 무엇이 들어 있나
-
-<details>
-<summary><b>폴더 구조 펼치기</b></summary>
-
-```text
-gai3008-final-starter/
-├── README.md                 ← 지금 이 문서 (저장소 소개 · 문서 지도)
-├── AGENTS.md                 ← AI 코딩 도구에게 주는 작업 규칙
-├── lib/
-│   ├── main.dart             ← 앱 시작, Repository 고르기(json-server / 데모)
-│   ├── config.dart           ← 서버 주소는 여기 한 곳에서만
-│   ├── models/               ← Place (fromJson · toJson)
-│   ├── data/                 ← Repository: 서버와 이야기하는 유일한 층
-│   ├── viewmodels/           ← ChangeNotifier: 화면들이 공유하는 상태
-│   ├── screens/              ← 목록 · 상세 · 폼 · 화면 4·5 자리
-│   └── widgets/              ← 4상태 화면, 움직임, 다크패턴 비교, AI 제안 카드, 메뉴
-├── test/                     ← 위젯 테스트 + 가짜 Repository(fakes.dart)
-├── server/                   ← json-server 0.17.4 (db.json, db.seed.json, npm run mock)
-├── docs/
-│   ├── guide/                ← 단계 1~10 진행 가이드, 막힐 때, 제출 체크리스트
-│   ├── prompts/              ← 단계별 기획 · 구현 · 검증 · 리뷰 프롬프트 40개
-│   ├── learn/                ← 주제별 학습 자료 (공식 문서 · 논문 · 영상)
-│   │   └── lectures/         ← 주차별 강의자료 PDF (1~7주 · 11~14주 · 16주 마지막 강의 + 기말 가이드 v2.3)
-│   ├── goal.md · menu.md · progress.md   ← 내가 채우는 양식 3종
-│   ├── CHANGELOG.md          ← 템플릿이 바뀐 기록
-│   └── screenshots/          ← 템플릿 실행 화면 11장 + hero.png
-└── .github/workflows/pages.yml  ← 데모 사이트 배포 (원본 저장소에서만 동작)
-```
-
-</details>
-
-`lib/`는 화면 → ViewModel → Repository 3층으로 나뉩니다. `server/`에는 json-server가, `docs/`에는 가이드와 프롬프트, 학습 자료, 양식이 있습니다.
+직접 써 본 것은 Chrome과 아이폰 데모 모드입니다. 나머지 주소는 코드에 있는 기본값입니다.
 
 ---
 
-## 문서 지도
+## 7. 참고 자료와 AI 사용 기록
 
-```mermaid
-flowchart LR
-    R["README.md<br/>저장소 소개"] --> G["docs/guide<br/>단계 1~10 진행"]
-    R --> P["docs/prompts<br/>프롬프트 40개"]
-    R --> L["docs/learn<br/>학습 자료"]
-    R --> F["docs 양식<br/>goal · menu · progress"]
-    L --> K["docs/learn/lectures<br/>주차별 강의자료 PDF"]
-    G -->|"강의자료 다시 보기"| K
-    G <-->|"단계마다 링크"| P
-    G -->|"더 공부하기"| L
-    G -->|"채워서 커밋"| F
-    P -->|"AI 기록 커밋 줄"| A["AGENTS.md<br/>AI 작업 규칙"]
-    G --> C["제출 체크리스트<br/>12/23 v2.0"]
-```
+### 공식 문서
 
-| 문서 | 무엇이 있나 | 언제 보나 |
-|---|---|---|
-| [docs/guide/README.md](docs/guide/README.md) | 일정(12/10 → 12/23), 필수 요소 12개 표, 단계 1~10 목차 | 처음 시작할 때, 오늘 할 단계를 고를 때 |
-| [docs/guide/01-run-structure.md](docs/guide/01-run-structure.md) … [10-screens-4-5.md](docs/guide/10-screens-4-5.md) | 단계별 목표 · 그림 · 핵심 코드 · 바꿀 곳 · 스스로 확인 · 흔한 실수 | 그 단계를 할 때 |
-| [docs/guide/troubleshooting.md](docs/guide/troubleshooting.md) | 증상 → 원인 → 해결 표 (에뮬레이터 주소, 포트, CORS 등) | 막혔을 때 |
-| [docs/guide/submission-checklist.md](docs/guide/submission-checklist.md) | 12/23 제출 체크리스트 + 제출용 README 틀(가이드 4장 목차 7개) | 마무리할 때 |
-| [docs/prompts/README.md](docs/prompts/README.md) | AI 프롬프트 쓰는 법, 기획 → 구현 → 검증 → 리뷰 순환, 단계 × 4종 표 | AI 도구를 쓰기 전에 |
-| [docs/prompts/step01.md](docs/prompts/step01.md) … [step10.md](docs/prompts/step10.md) | 복사해서 붙여 넣는 1샷 프롬프트 (단계마다 4개) | 그 단계를 AI와 할 때 |
-| [docs/learn/README.md](docs/learn/README.md) | 스스로 공부 지도: 주제 12개, 단계별 읽을거리, 논문 모음 | 왜 그렇게 하는지 더 알고 싶을 때 |
-| [docs/learn/lectures/README.md](docs/learn/lectures/README.md) | 주차별 강의자료 PDF(주차 · 주제 · 쪽수 · 관련 단계 표), 16주 마지막 강의 [출시 · ASO · 딥링크](docs/learn/lectures/W16-launch-aso-deeplink.md) | 수업 내용을 다시 볼 때, 각 단계의 "강의자료 다시 보기"에서 |
-| [docs/goal.md](docs/goal.md) · [menu.md](docs/menu.md) · [progress.md](docs/progress.md) | 기말 계획 · 고른 확장과 뺀 것 · 커밋마다 한 줄 기록 | 첫 커밋부터 매 커밋 |
-| [AGENTS.md](AGENTS.md) | 확인 3종 후 커밋, AI 기록 줄, 기록 지우는 명령 금지, 코드 규칙 | AI 코딩 도구에 맡길 때 |
-| [docs/CHANGELOG.md](docs/CHANGELOG.md) | 템플릿이 1차~4차로 어떻게 바뀌었나 | 원본 템플릿의 변경을 따라갈 때 |
+- Flutter: [문서](https://docs.flutter.dev) · [FutureBuilder](https://api.flutter.dev/flutter/widgets/FutureBuilder-class.html) · [Form 검증](https://docs.flutter.dev/cookbook/forms/validation) · [상태 관리](https://docs.flutter.dev/data-and-backend/state-mgmt/simple) · [MethodChannel](https://docs.flutter.dev/platform-integration/platform-channels) · [동작 줄이기](https://api.flutter.dev/flutter/widgets/MediaQueryData/disableAnimations.html)
+- Dart: [async/await](https://dart.dev/libraries/async/async-await)
+- 패키지와 서버: [provider](https://pub.dev/packages/provider) · [http](https://pub.dev/packages/http) · [json-server 0.17.4](https://github.com/typicode/json-server/tree/v0.17.4)
 
-학습 자료 주제: [Flutter 위젯 기초](docs/learn/flutter-basics.md) · [비동기와 네트워킹](docs/learn/async-networking.md) · [상태 관리](docs/learn/state-management.md) · [폼과 입력 검증](docs/learn/forms-validation.md) · [모션과 접근성](docs/learn/motion-accessibility.md) · [테스트](docs/learn/testing.md) · [REST와 json-server](docs/learn/rest-json-server.md) · [Git과 버전](docs/learn/git-versioning.md) · [AI 협업 코딩](docs/learn/ai-pair-programming.md) · [다크패턴과 윤리](docs/learn/dark-patterns-ethics.md) · [UX 휴리스틱](docs/learn/ux-heuristics.md) · [앱 출시](docs/learn/app-release.md)
+### 시작 템플릿
 
----
+[hongsw/gai3008-final-starter](https://github.com/hongsw/gai3008-final-starter)를 복사해 시작했습니다. 화면 → ViewModel → Repository 3층 구조와 4상태 화면 조각을 이어받았고, 도메인 · 데이터 · 화면은 내 앱에 맞게 새로 만들었습니다. `docs/guide` · `docs/prompts` · `docs/learn` · `i18n`은 템플릿에 들어 있던 교육자료입니다(ⓒ 2026 Baryon Labs · 연세대학교 GAI3008-01).
 
-## 기술 스택과 기본기 원칙
+내가 쓴 계획과 기록: [goal.md](docs/goal.md) · [menu.md](docs/menu.md) · [design.md](docs/design.md) · [progress.md](docs/progress.md) · [evidence.md](docs/evidence.md)
 
-| 영역 | 쓰는 것 | 어디에 |
-|---|---|---|
-| 앱 | Flutter 3.44 · Dart 3 · Material 3 | `lib/` |
-| 상태 | `provider` + `ChangeNotifier` | `lib/viewmodels/` |
-| 네트워크 | `http` + `Future` · `async`/`await` | `lib/data/place_repository.dart` |
-| 서버 | json-server 0.17.4 (GET · POST · PATCH) | `server/` |
-| 테스트 | `flutter_test` 위젯 테스트 + 가짜 Repository | `test/` |
-| 배포 | GitHub Actions → GitHub Pages (데모 모드 빌드) | `.github/workflows/pages.yml` |
-
-코드에는 수업에서 배운 기본기만 씁니다. 외부 패키지는 `provider`, `http` 두 개뿐입니다.
-
-1. 3층 구조: 화면은 서버를 모르고 ViewModel에 요청만 합니다. 서버와 통신하는 곳은 Repository 하나뿐이라서 테스트와 데모 모드에서는 Repository만 바꿔 끼웁니다.
-2. 상태는 한 곳에서: 화면은 상태를 읽기만 하고, 바꿀 때는 ViewModel 메서드를 부릅니다. 상태가 바뀌면 `notifyListeners()`를 호출합니다.
-3. 4상태를 숨기지 않기: 로딩 · 오류 · 빈 · 데이터 상태가 모두 화면에 나타납니다.
-4. 움직임은 이유가 있을 때만: 애니메이션은 화면 사이 맥락을 잇는 1개만 두고, `MediaQuery.disableAnimations`(동작 줄이기)가 켜져 있으면 그대로 따릅니다.
-5. 확인하고 커밋: `flutter analyze && flutter test && flutter build web`이 통과한 변경만 작게 나눠 커밋합니다. 기록을 지우는 명령(`--force`, `rebase`, `reset --hard`, `--amend`)은 쓰지 않습니다.
-
----
-
-## 기말 가이드 v2.3과의 관계
-
-이 템플릿에는 기말 가이드 v2.3의 필수 포함 요소(화면 5개 중 3개 이상 동작, Future · async/await, Stateless · Stateful 구분, Form 검증, FutureBuilder 4상태 등)가 이미 돌아가는 예시로 들어 있습니다. 요소 12개 전체와 확인 방법은 [가이드 목차의 필수 요소 표](docs/guide/README.md)에 있습니다. 가이드 v2.3은 "중간고사와 달라지는 점"으로 기말 강조 요소 4가지를 꼽았습니다. 각 요소를 템플릿 어디에서 확인할 수 있는지는 다음과 같습니다.
-
-| 강조 | 템플릿에서 | 가이드 · 공부 |
-|---|---|---|
-| **① 실제로 도는 앱** | 목록 · 상세 · 폼 3페이지가 json-server에서 읽고(GET) 씀(POST · PATCH → `server/db.json` 변경). 로딩 · 오류 · 빈 · 데이터 4상태 표시. 상세에서 즐겨찾기를 누르면 목록 하트도 같이 바뀜(Provider 공유) | [단계 2](docs/guide/02-model-repository.md) · [단계 3](docs/guide/03-futurebuilder-states.md) · [단계 4](docs/guide/04-provider.md) · [단계 5](docs/guide/05-form-write.md) · [상태 관리](docs/learn/state-management.md) |
-| **② 애니메이션** | 목록 → 상세 `Hero` 1개와 "왜 움직이나" 주석, ☰ → 움직임 줄이기(Reduce Motion)를 켜면 애니메이션 없이 바로 전환 | [단계 6](docs/guide/06-animation-motion.md) · [모션과 접근성](docs/learn/motion-accessibility.md) |
-| **③ AI 협업** | `AGENTS.md` 규칙, 모든 커밋 마지막 줄 `AI: 도구 / 받아들임 / 고침 / 버림`, 앱 안 AI 제안 카드(미리 준비한 답) | [단계 7](docs/guide/07-ai-collaboration.md) · [프롬프트](docs/prompts/README.md) · [AI 협업 코딩](docs/learn/ai-pair-programming.md) |
-| **④ 다크패턴 1개 있는 설계** | ☰ → 다크패턴 예시를 켜면 폼에 "다크패턴 예시"(미리 체크된 선택)와 정직한 버전이 나란히 보임 | [단계 8](docs/guide/08-dark-pattern.md) · [다크패턴과 윤리](docs/learn/dark-patterns-ethics.md) |
-
-최종 제출(12/23, 태그 `v2.0`) 때는 이 README를 [제출용 README 틀](docs/guide/submission-checklist.md)의 목차 7개에 맞춰 내 앱 보고서로 바꿔 씁니다.
-
----
-
-## 개인정보 주의
-
-- 실명 · 학번 · 연락처를 README, 커밋, `docs/`, `server/db.json`, 스크린샷에 넣지 않습니다. 사용자 리뷰는 "사용자 A"처럼 적습니다.
-- API 키 · 비밀번호를 코드나 커밋에 넣지 않습니다. 한 번 푸시한 비밀은 지워도 기록에 남으니, 키를 바꾸세요.
-- AI 도구에 프롬프트를 보낼 때도 마찬가지입니다. 리뷰 원문에 든 개인 정보는 지운 뒤 붙여 넣습니다.
-
-## 기여 · 라이선스 · 고지
-
-- 오류나 개선 제안은 이 저장소의 Issues에 남겨 주세요. 수강생은 자기 저장소(템플릿 복사본)에서 작업하고, 이 원본 저장소에 직접 푸시하지 않습니다.
-- 별도의 오픈소스 라이선스 파일은 없습니다. GAI3008-01 수강생은 기말 과제를 위해 자유롭게 복사해 고쳐 쓸 수 있고, 그 밖의 용도로 문서를 다시 쓰려면 Issues로 문의해 주세요.
-- 주차별 강의자료 PDF는 GAI3008-01 수업에서 쓴 자료를 공개한 것입니다. 강의자료 안의 외부 이미지 · 인용은 원 출처 표기를 그대로 두었습니다.
-- 학습 자료의 외부 문서 · 논문 · 영상의 저작권은 각 원저작자에게 있습니다. 이 저장소는 링크와 출처만 소개합니다.
-- 앱 안의 "AI 생성 예시"는 AI를 실시간으로 호출하지 않고, 미리 준비한 문구를 보여 줍니다.
-
----
-
-ⓒ 2026 Baryon Labs · 연세대학교 GAI3008-01 교육자료
-
-## 공지 데이터
+### 공지 데이터
 
 - 앱에 든 공지 80건은 모두 실제 공지입니다: 연세대 공식 30건 · GLC 20건 · 전공 홈페이지 30건(응용정보공학 11 · 문화미디어 9 · 바이오생활공학 7 · 국제통상 3).
-- 새 공지는 사람이 브라우저로 저장한 목록 파일에서 모읍니다(`npm run collect`, 저장할 주소와 이름은 [server/README.md](server/README.md)). 학교 사이트에 프로그램으로 접속하지 않으므로, 파일을 저장한 만큼만 새로워집니다.
-- 아이폰 앱과 데모 사이트는 켤 때마다 GitHub Pages의 `feed.json`을 읽어서, 앱을 다시 설치하지 않아도 새 공지가 보입니다. 이 파일은 `tool/make_feed.js`가 시드에서 공지 자료만 뽑아 만들고, 내 조건은 들어 있지 않습니다.
-- 지원 조건은 채팅 AI가 공지 39건의 원문을 읽고 정리했습니다. 앱의 판정은 참고용이니, 신청하기 전에 꼭 원문을 확인하세요.
+- 핵심 내용 · 일정 · 지원 조건은 AI가 공지 원문을 읽고 정리했습니다. 조건을 정리한 공지는 39건입니다.
+- 새 공지는 사람이 브라우저로 저장한 목록 파일에서 모읍니다. 저장할 주소와 이름은 [server/README.md](server/README.md)에 있습니다.
+- 아이폰 앱과 데모 사이트는 켤 때마다 GitHub Pages의 `feed.json`을 읽습니다. 이 파일에는 공지 자료만 있고 내 조건은 없습니다.
 
-## 디자인 참고와 글꼴
+### 디자인 참고와 글꼴
 
 - 학생 개인 프로젝트 · 학교 공식 앱이 아니에요
 - 디자인 참고: 응용정보공학전공 홈페이지 · 글꼴: Paperlogy (SIL OFL 1.1)
 - 글꼴 출처: [github.com/Freesentation/paperlogy](https://github.com/Freesentation/paperlogy)
 - 글꼴 라이선스 전문: [assets/fonts/OFL.txt](assets/fonts/OFL.txt)
+
+### AI 사용 기록
+
+커밋마다 마지막 줄에 무엇을 받아들이고, 고치고, 버렸는지 적었습니다. 그중에서 골랐습니다.
+
+**채팅 Claude** (기획 · 디자인 · 공지 원문 정리)
+
+| | 무엇을 | 커밋 |
+|---|---|---|
+| 받아들임 | 공지 원문을 읽고 줄인 핵심 내용 · 일정 · 조건 | [7e6f380](https://github.com/roykim1203/nadodwae-app/commit/7e6f380) |
+| 받아들임 | 달력 세부 설계 (마감일만, 점 색, 스위치 2개, 다가오는 마감) | [a36a275](https://github.com/roykim1203/nadodwae-app/commit/a36a275) |
+| 고침 | 시안의 알림 탭이 종과 겹쳐서 뺌. 내 조건이 전부 필수처럼 보여서 전공 말고는 비워도 되게 함 | [1af7ca3](https://github.com/roykim1203/nadodwae-app/commit/1af7ca3) |
+| 고침 | 응용정보공학 말고 다른 전공 홈페이지 네 곳도 보게 함 | [8f88cc9](https://github.com/roykim1203/nadodwae-app/commit/8f88cc9) |
+| 버림 | 브라우저인 척 학교 사이트에 접속하기, 분류가 없는 RSS | [7733184](https://github.com/roykim1203/nadodwae-app/commit/7733184) |
+| 버림 | 전공 홈페이지의 연회색 날짜 색(대비 2.1:1이라 읽기 어려움), 캠퍼스 사진과 학교 로고 | [f2d3d15](https://github.com/roykim1203/nadodwae-app/commit/f2d3d15) |
+
+**Claude Code** (코드)
+
+| | 무엇을 | 커밋 |
+|---|---|---|
+| 받아들임 | 학교 사이트의 차단을 우회하지 않는다는 판단 | [7733184](https://github.com/roykim1203/nadodwae-app/commit/7733184) |
+| 받아들임 | 보안 설정을 바꾸지 않고 Chrome으로 테스트하는 스크립트 | [4f42c5c](https://github.com/roykim1203/nadodwae-app/commit/4f42c5c) |
+| 고침 | 칩 글자를 시안대로 바꾸고, Claude Code가 정한 값을 design.md에 적어 문서와 코드를 맞춤 | [d111f21](https://github.com/roykim1203/nadodwae-app/commit/d111f21) |
+| 고침 | 띠 문구를 Claude Code가 정한 것에서 시안 문구로 | [78eb7fb](https://github.com/roykim1203/nadodwae-app/commit/78eb7fb) |
+| 버림 | 주 색 하나로 나머지 색을 자동으로 만드는 방식 (디자인 규칙에 없는 색이 생김) | [d111f21](https://github.com/roykim1203/nadodwae-app/commit/d111f21) |
+| 버림 | 앱 파일을 읽는 테스트 1개 (Chrome 테스트에서는 읽을 수 없음) | [ffeff0c](https://github.com/roykim1203/nadodwae-app/commit/ffeff0c) |
+
+앱 안의 "AI 조건 후보"는 실시간 AI가 아닙니다. 준비한 예시 답변을 5초 로딩 뒤에 보여 주고, 화면에 그렇게 표시합니다. 판정에는 쓰지 않습니다.
