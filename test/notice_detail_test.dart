@@ -110,12 +110,14 @@ void main() {
     expect(_rich('미충족 · 내 소속 글로벌인재대학'), findsOneWidget);
   });
 
-  testWidgets('위쪽: 분류 알약 하나와 날짜 · 출처만 있고, 아래로 내려도 뒤로 가기가 남는다', (tester) async {
+  testWidgets('위쪽: 분류 · 안내 알약과 날짜 · 출처만 있고, 아래로 내려도 뒤로 가기가 남는다', (
+    tester,
+  ) async {
     await pumpSeedApp(tester, notices: [demoNotice(100506)]);
     await tester.tap(find.byType(NoticeCard));
     await tester.pumpAndSettle();
-    expect(findText('전공'), findsOneWidget);
-    expect(find.byType(BandPill), findsOneWidget);
+    final pills = tester.widgetList<BandPill>(find.byType(BandPill));
+    expect(pills.map((p) => p.text), ['전공', '행사 종료']); // 12/2에 끝난 전시회 안내
     expect(findText('2026.12.22 · 응용정보공학전공 홈페이지'), findsOneWidget);
     expect(findText('판정 결과'), findsNothing);
 
@@ -171,7 +173,18 @@ void main() {
     await tester.tap(find.byType(NoticeCard));
     await tester.pumpAndSettle();
 
+    // 판정 카드가 없고, 핵심 내용이 띠에 겹친 첫 카드다. "안내"는 띠의 작은 알약으로만
+    expect(find.widgetWithText(BandPill, '안내'), findsOneWidget);
     expect(findText('안내'), findsOneWidget);
+    expect(findText('내 조건으로 보면'), findsNothing);
+    expect(findTextContaining('신청 없이 확인하는 공지'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(BandCard).last,
+        matching: findText('핵심 내용'),
+      ),
+      findsOneWidget,
+    );
     expect(findText('핵심 내용'), findsOneWidget);
     expect(findText('강의정보공유설문을 끝내야 성적이 보임'), findsOneWidget);
     expect(findTextContaining('AI가 원문을 읽고 짧게 줄였어요'), findsOneWidget);
@@ -179,6 +192,26 @@ void main() {
     expect(findText('원문 링크 복사'), findsOneWidget);
     for (final hidden in ['지원 조건', 'AI로 조건 후보', '지원 예정', '신청 기간']) {
       expect(findTextContaining(hidden), findsNothing, reason: hidden);
+    }
+  });
+
+  testWidgets('끝난 행사 안내: "안내" 대신 "행사 종료", 다른 전공 것이면 그것도 알린다', (tester) async {
+    // 2256: 12/16에 끝난 GLC 행사 · 3483550: 11/12에 끝난 바이오생활공학 특강
+    await pumpSeedApp(tester, notices: [demoNotice(2256), demoNotice(3483550)]);
+    for (final (id, other) in [(2256, false), (3483550, true)]) {
+      await tester.tap(
+        find.byWidgetPredicate((w) => w is NoticeCard && w.notice.id == id),
+      );
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(BandPill, '행사 종료'), findsOneWidget);
+      expect(find.widgetWithText(BandPill, '안내'), findsNothing);
+      expect(
+        find.widgetWithText(BandPill, '다른 전공'),
+        other ? findsOneWidget : findsNothing,
+      );
+      expect(findText('내 조건으로 보면'), findsNothing);
+      await tester.tap(find.byTooltip('뒤로'));
+      await tester.pumpAndSettle();
     }
   });
 

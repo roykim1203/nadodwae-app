@@ -111,7 +111,7 @@ class _NewNoticeBannerState extends State<NewNoticeBanner>
                       children: [
                         VerdictPill(widget.judgement.verdict),
                         Text(
-                          widget.judgement.reason,
+                          widget.judgement.shownReason,
                           style: const TextStyle(
                             fontSize: 12,
                             color: AppColors.sky,

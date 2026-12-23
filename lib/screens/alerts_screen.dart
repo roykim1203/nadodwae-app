@@ -359,7 +359,7 @@ class _AlertCard extends StatelessWidget {
                   style: small.copyWith(fontWeight: FontWeight.w600),
                 ),
               VerdictPill(judgement.verdict),
-              Text(judgement.reason, style: small),
+              Text(judgement.shownReason, style: small),
             ],
           ),
         ],

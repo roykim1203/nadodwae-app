@@ -218,6 +218,9 @@ class NoticeViewModel extends ChangeNotifier {
   Judgement judgementOf(Notice notice, Profile profile) =>
       judge(notice, detailOf(notice), _conditions, profile, now);
 
+  /// 행사가 끝난 공지인가 (안내 공지의 "행사 종료" 알약)
+  bool isEventEnded(Notice notice) => eventEnded(notice, now);
+
   DDay? dDay(Notice notice) => dDayOf(notice, detailOf(notice), now);
 
   /// 달력에 넣을 마감일. 모르면 null

@@ -29,6 +29,7 @@ class NoticeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     // 마감된 공지는 배지가 이미 '마감'이라 D-day 자리를 비운다
     final due = judgement.verdict == Verdict.closed ? null : dDay;
+    final reason = judgement.shownReason;
 
     // 카드 전체가 버튼 하나다. 화면 낭독기는 제목, 판정 순서로 한 번에 읽는다
     return Semantics(
@@ -36,7 +37,7 @@ class NoticeCard extends StatelessWidget {
       label: [
         notice.titleOrPlaceholder,
         judgement.verdict.label,
-        judgement.reason,
+        reason,
         due?.text ?? '',
         isNew ? '새 공지' : '',
         notice.source,
@@ -113,17 +114,19 @@ class NoticeCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 6),
                   // 3줄: 판정 이유 (1줄)
-                  Text(
-                    judgement.reason,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppColors.muted,
+                  if (reason.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      reason,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppColors.muted,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  ],
                   const SizedBox(height: 10),
                   // 4줄: 날짜 · 마감 D-day · 화살표
                   Row(

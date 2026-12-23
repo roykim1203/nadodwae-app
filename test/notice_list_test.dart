@@ -125,6 +125,12 @@ void main() {
     );
   });
 
+  testWidgets('안내 공지 카드에는 이유 줄 없이 "안내" 배지만 있다', (tester) async {
+    await pumpSeedApp(tester, notices: [demoNotice(1945058)]);
+    expect(findText('안내'), findsOneWidget);
+    expect(findTextContaining('신청 없이 확인하는 공지'), findsNothing);
+  });
+
   testWidgets('좁은 화면에서 글자를 2배로 키워도 넘치지 않는다', (tester) async {
     tester.view.physicalSize = const Size(360, 1600);
     tester.view.devicePixelRatio = 1;

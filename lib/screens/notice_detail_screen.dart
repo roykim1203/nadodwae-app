@@ -1,4 +1,5 @@
 // 화면 2 — 상세: 왜 그렇게 판정했는지 조건 한 줄씩과 원문 근거로 보여 준다. (모양 기준: docs/design.md 5절)
+// 안내 공지는 지원 여부를 가릴 것이 없어서 판정 카드 없이 핵심 내용부터 보여 준다.
 // 오른쪽에서 밀려 들어오고, 왼쪽 끝에서 밀면 목록으로 돌아간다(widgets/motion.dart).
 // 원문을 짧게 줄인 핵심 내용과 일정을 먼저 보여 준다. 원문 전체는 학교가 쓴 글이라 옮기지 않는다.
 // 조건 미정리 공지에는 AI 조건 후보 카드가 나온다(판정에는 쓰지 않는다).
@@ -51,14 +52,27 @@ class NoticeDetailScreen extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.only(bottom: 16),
                 children: [
-                  _Band(notice),
+                  _Band(
+                    notice,
+                    pills: [
+                      if (isInfo) vm.isEventEnded(notice) ? '행사 종료' : '안내',
+                      // 판정 카드가 없으니 다른 전공 공지라는 것도 여기서 알린다
+                      if (isInfo && judgement.verdict == Verdict.other)
+                        Verdict.other.label,
+                    ],
+                  ),
                   BandCard(
                     overlap: 30,
                     padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
-                    child: _VerdictSummary(notice, judgement, profile),
+                    child: isInfo
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: _summary(),
+                          )
+                        : _VerdictSummary(notice, judgement, profile),
                   ),
                   const SizedBox(height: 14),
-                  _summary(),
+                  if (!isInfo) _Section(children: _summary()),
                   if (judgement.verdict == Verdict.raw)
                     AiCandidatesCard(notice),
                   if (detail != null || period.isNotEmpty)
@@ -80,32 +94,27 @@ class NoticeDetailScreen extends StatelessWidget {
   }
 
   /// 핵심 내용 — 채팅 AI가 원문을 읽고 줄인 글머리표와 일정
-  Widget _summary() {
-    return _Section(
-      children: [
-        const _SectionTitle('핵심 내용'),
-        const SizedBox(height: 8),
-        if (notice.summary.isEmpty)
-          const KeepText(
-            '아직 내용을 정리하지 않은 공지예요. 원문에서 확인해 주세요.',
-            style: _bodyStyle,
-          )
-        else ...[
-          for (final line in notice.summary) _Bullet(line),
-          const SizedBox(height: 4),
-          const KeepText(
-            'AI가 원문을 읽고 짧게 줄였어요. 신청하기 전에 원문을 꼭 확인하세요.',
-            style: TextStyle(fontSize: 12, height: 1.5, color: AppColors.muted),
-          ),
-        ],
-        if (notice.dates.isNotEmpty) ...[
-          const SizedBox(height: 14),
-          const _SectionTitle('일정'),
-          const SizedBox(height: 6),
-          for (final d in notice.dates) _DateLine(d),
-        ],
+  List<Widget> _summary() {
+    return [
+      const _SectionTitle('핵심 내용'),
+      const SizedBox(height: 8),
+      if (notice.summary.isEmpty)
+        const KeepText('아직 내용을 정리하지 않은 공지예요. 원문에서 확인해 주세요.', style: _bodyStyle)
+      else ...[
+        for (final line in notice.summary) _Bullet(line),
+        const SizedBox(height: 4),
+        const KeepText(
+          'AI가 원문을 읽고 짧게 줄였어요. 신청하기 전에 원문을 꼭 확인하세요.',
+          style: TextStyle(fontSize: 12, height: 1.5, color: AppColors.muted),
+        ),
       ],
-    );
+      if (notice.dates.isNotEmpty) ...[
+        const SizedBox(height: 14),
+        const _SectionTitle('일정'),
+        const SizedBox(height: 6),
+        for (final d in notice.dates) _DateLine(d),
+      ],
+    ];
   }
 
   /// 신청 기간 · 마감 D-day · 신청 방법
@@ -325,9 +334,10 @@ class _TopRow extends StatelessWidget {
 
 /// 위쪽 남색 띠: 분류 · 날짜 · 출처 · 제목
 class _Band extends StatelessWidget {
-  const _Band(this.notice);
+  const _Band(this.notice, {required this.pills});
 
   final Notice notice;
+  final List<String> pills; // 분류 옆 작은 알약 (안내 · 행사 종료)
 
   @override
   Widget build(BuildContext context) {
@@ -346,6 +356,7 @@ class _Band extends StatelessWidget {
               children: [
                 // 출처가 전공 이름이면 같은 말이 겹치므로 분류만 알약으로 둔다
                 if (notice.category.isNotEmpty) BandPill(notice.category),
+                for (final pill in pills) BandPill(pill),
                 Text(
                   [
                     if (notice.date.isNotEmpty) notice.dateText,
@@ -410,7 +421,7 @@ class _VerdictSummary extends StatelessWidget {
       Verdict.closed => '${judgement.reason} · 이미 끝난 공지예요.',
       Verdict.raw => '아직 조건을 정리하지 않은 공지예요. 원문에서 확인해 주세요.',
       Verdict.other => '내 전공($major)이 아닌 ${notice.majors} 전공 공지예요.',
-      Verdict.info => '신청 없이 확인하는 공지예요. 날짜와 내용을 확인해 두세요.',
+      Verdict.info => '', // 안내 공지에는 이 카드가 없다
     };
   }
 

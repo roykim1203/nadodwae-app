@@ -57,6 +57,9 @@ class Judgement {
   final Verdict verdict;
   final String reason; // 이유 한 줄
   final List<ConditionRow> rows;
+
+  /// 배지 옆에 보일 이유. 안내는 지원할 수 있는지 가리는 공지가 아니라서 배지로 충분하다
+  String get shownReason => verdict == Verdict.info ? '' : reason;
 }
 
 /// 내 조건을 저장한 뒤 판정이 바뀐 공지 하나
@@ -90,7 +93,7 @@ Judgement judge(
   if (_isPast(end, today)) {
     return Judgement(Verdict.closed, '접수 ${_monthDay(end)} 마감', rows);
   }
-  if (_isPast(notice.eventEnd, today)) {
+  if (eventEnded(notice, today)) {
     final day = _monthDay(notice.eventEnd);
     return Judgement(Verdict.closed, '행사 $day 종료', rows);
   }
@@ -278,6 +281,10 @@ String _fieldName(String field) => switch (field) {
 };
 
 bool _isPast(String ymd, DateTime today) => (_daysUntil(ymd, today) ?? 0) < 0;
+
+/// 행사가 끝난 공지인가 (당일까지는 끝난 것이 아니다)
+bool eventEnded(Notice notice, DateTime today) =>
+    _isPast(notice.eventEnd, today);
 
 /// 'YYYY-MM-DD'까지 남은 날. 시각과 서머타임에 흔들리지 않게 날짜만 UTC로 바꿔 뺀다
 int? _daysUntil(String ymd, DateTime today) {
