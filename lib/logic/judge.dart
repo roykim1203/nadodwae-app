@@ -7,7 +7,7 @@ import '../models/notice.dart';
 import '../models/period.dart';
 import '../models/profile.dart';
 
-/// 판정 종류 7개. 글자는 배지에 그대로 쓴다 (docs/design.md 4절)
+/// 판정 종류 8개. 글자는 배지에 그대로 쓴다 (docs/design.md 4절)
 enum Verdict {
   ok('지원 가능'),
   check('확인 필요'),
@@ -15,12 +15,13 @@ enum Verdict {
   all('누구나'),
   closed('마감'),
   raw('조건 미정리'),
-  other('다른 전공');
+  other('다른 전공'),
+  info('안내');
 
   const Verdict(this.label);
   final String label;
 
-  /// "안 되는 공지" — 목록에서 숨기기와 알림에서 빼기가 이 같은 규칙을 쓴다
+  /// "안 되는 공지"(안내는 아니다) — 목록에서 숨기기와 알림에서 빼기가 이 같은 규칙을 쓴다
   bool get isBlocked => this == no || this == closed || this == other;
 }
 
@@ -78,8 +79,10 @@ Judgement judge(
   final mine = conditions.where((c) => c.noticeId == notice.id).toList();
   final rows = [for (final c in mine) _checkCondition(c, profile)];
 
-  // ① 다른 전공 공지
-  if (notice.majors.isNotEmpty && notice.majors != profile.major) {
+  final isStaff = notice.kind == NoticeKind.staff;
+
+  // ① 다른 전공 공지. 교원 채용은 어느 전공 학생도 지원하지 않으므로 전공으로 가르지 않는다
+  if (!isStaff && notice.majors.isNotEmpty && notice.majors != profile.major) {
     return Judgement(Verdict.other, '${notice.majors} 공지', rows);
   }
   // ② 신청이나 행사가 끝난 공지 (당일까지는 끝난 것이 아니다)
@@ -91,17 +94,23 @@ Judgement judge(
     final day = _monthDay(notice.eventEnd);
     return Judgement(Verdict.closed, '행사 $day 종료', rows);
   }
-  // ③ 아직 조건을 정리하지 않은 공지
+  // ③ 교원 채용 공고
+  if (isStaff) return Judgement(Verdict.no, '교원 채용 공고', rows);
+  // ④ 신청하는 공지가 아니라 학교가 알리는 안내
+  if (notice.kind == NoticeKind.info) {
+    return Judgement(Verdict.info, '신청 없이 확인하는 공지', rows);
+  }
+  // ⑤ 아직 조건을 정리하지 않은 공지
   const raw = Judgement(Verdict.raw, '원문에서 조건 확인', []);
   if (detail == null) return raw;
-  // ④ 자격 제한이 없는 공지
+  // ⑥ 자격 제한이 없는 공지
   if (detail.openToAll) {
     return Judgement(Verdict.all, '지원 자격 제한 없음', rows);
   }
   // 조건이 한 줄도 없으면 맞춰 본 것이 없으므로 "지원 가능"이라고 하지 않는다
   if (rows.isEmpty) return raw;
 
-  // ⑤ 조건마다 충족 · 미충족 · 확인 필요
+  // ⑦ 조건마다 충족 · 미충족 · 확인 필요
   final unmet = rows.where((r) => r.met == Met.no);
   if (unmet.isNotEmpty) return Judgement(Verdict.no, unmet.first.short, rows);
 
@@ -171,6 +180,8 @@ ConditionRow _checkCondition(Condition c, Profile p) {
     case 'glc' when value is bool:
       return result(value, '내 소속 글로벌인재대학', '글로벌인재대학은 대상 아님');
     // 전공은 필수라 비운 칸이 없다. ""는 "배정 전"이라는 확실한 값이다
+    case 'majorAssigned' when value == false:
+      return result(p.major.isEmpty, _majorText(p), '이미 전공이 배정됨');
     case 'majorAssigned':
       return result(p.major.isNotEmpty, _majorText(p), '전공 배정 필요');
     case 'majorIn' when value is String:

@@ -89,12 +89,12 @@ void main() {
   });
 
   testWidgets('조건을 정리하지 않은 공지도 목록에 기간이 있으면 보여 주고, 올라온 곳을 적는다', (tester) async {
-    await pumpSeedApp(tester, notices: [demoNotice(1945047)]);
+    await pumpSeedApp(tester, notices: [demoNotice(2259)]);
     await tester.tap(find.byType(NoticeCard));
     await tester.pumpAndSettle();
     expect(find.text('조건 미정리'), findsOneWidget);
-    expect(find.text('9/1(화) ~ 1/3(일)'), findsOneWidget);
-    expect(find.textContaining('연세대 공지사항'), findsOneWidget);
+    expect(find.text('12/22(화) ~ 12/28(월)'), findsOneWidget);
+    expect(find.textContaining('GLC 공지 게시판'), findsOneWidget);
   });
 
   testWidgets('글로벌인재대학 제외: 내 소속과 함께 미충족으로 보인다', (tester) async {
@@ -103,6 +103,32 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('글로벌인재대학은 대상 아님 · 이 조건이 맞지 않아요.'), findsOneWidget);
     expect(_rich('미충족 · 내 소속 글로벌인재대학'), findsOneWidget);
+  });
+
+  testWidgets('안내 공지: 핵심 내용과 일정을 보이고, 조건 · AI 후보 · 담기는 보이지 않는다', (
+    tester,
+  ) async {
+    await pumpSeedApp(tester, notices: [demoNotice(1945058)]);
+    await tester.tap(find.byType(NoticeCard));
+    await tester.pumpAndSettle();
+
+    expect(find.text('안내'), findsOneWidget);
+    expect(find.text('핵심 내용'), findsOneWidget);
+    expect(find.text('강의정보공유설문을 끝내야 성적이 보임'), findsOneWidget);
+    expect(find.textContaining('AI가 원문을 읽고 짧게 줄였어요'), findsOneWidget);
+    expect(_rich('12/29(화)  성적 확인 · 정정 시작'), findsOneWidget);
+    expect(find.text('원문 링크 복사'), findsOneWidget);
+    for (final hidden in ['지원 조건', 'AI로 조건 후보', '지원 예정', '신청 기간']) {
+      expect(find.textContaining(hidden), findsNothing, reason: hidden);
+    }
+  });
+
+  testWidgets('새로 수집해 핵심 내용이 없는 공지는 아직 정리하지 않았다고 알린다', (tester) async {
+    await pumpSeedApp(tester, notices: const [Notice(id: 9, title: '견본')]);
+    await tester.tap(find.byType(NoticeCard));
+    await tester.pumpAndSettle();
+    expect(find.text('아직 내용을 정리하지 않은 공지예요. 원문에서 확인해 주세요.'), findsOneWidget);
+    expect(find.textContaining('AI가 원문을 읽고'), findsNothing);
   });
 
   group('원문 링크 복사', () {

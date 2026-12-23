@@ -21,4 +21,14 @@ String readDate(Map json, String key) {
   return _ymd.hasMatch(value) ? value : '';
 }
 
+/// 글자 목록. 없거나 목록이 아니면 빈 목록, 글자가 아닌 줄은 뺀다
+List<String> readTexts(Map json, String key) {
+  final value = json[key];
+  return [
+    if (value is List)
+      for (final v in value)
+        if (v is String && v.isNotEmpty) v,
+  ];
+}
+
 final _ymd = RegExp(r'^\d{4}-\d{2}-\d{2}$');

@@ -4,6 +4,20 @@
 import 'json_read.dart';
 import 'period.dart';
 
+/// 공지의 종류
+enum NoticeKind {
+  apply, // 신청 · 지원하는 공지
+  info, // 학교가 알리는 안내
+  staff; // 교원 채용
+
+  /// 없거나 모르는 값이면 apply (새로 수집한 공지에는 종류가 없다)
+  static NoticeKind fromName(String name) =>
+      values.firstWhere((k) => k.name == name, orElse: () => apply);
+}
+
+/// 공지에 적힌 날짜 하나 (예: 2026-12-29 · 성적 확인 · 정정 시작)
+typedef NoticeDate = ({String date, String label});
+
 class Notice {
   const Notice({
     required this.id,
@@ -16,6 +30,9 @@ class Notice {
     this.start = '',
     this.end = '',
     this.eventEnd = '',
+    this.kind = NoticeKind.apply,
+    this.summary = const [],
+    this.dates = const [],
   });
 
   /// 게시판 공지 번호. /details · /conditions · /plans가 이 번호로 공지를 찾는다
@@ -29,6 +46,9 @@ class Notice {
   final String start; // 신청 시작 YYYY-MM-DD, 없으면 ""
   final String end; // 신청 마감 YYYY-MM-DD, 없으면 ""
   final String eventEnd; // 행사 끝나는 날 YYYY-MM-DD, 없으면 ""
+  final NoticeKind kind;
+  final List<String> summary; // 채팅 AI가 원문을 읽고 짧게 줄인 핵심 내용
+  final List<NoticeDate> dates; // 마감 말고 알아 둘 날짜 (결과 발표 · 행사)
 
   Period get period => (start: start, end: end);
 
@@ -43,7 +63,7 @@ class Notice {
   String get titleOrPlaceholder => title.isEmpty ? '(제목 없음)' : title;
 
   /// 교원 채용 공고 (학생용이 아니라서 숨길 수 있다)
-  bool get isHiring => category == '채용';
+  bool get isHiring => kind == NoticeKind.staff || category == '채용';
 
   /// 화면에 보일 날짜 (2026-12-15 → 2026.12.15)
   String get dateText => date.replaceAll('-', '.');
@@ -55,6 +75,7 @@ class Notice {
     final id = readId(json, 'id');
     if (id == null) return null;
     final source = readText(json, 'source');
+    final dates = json['dates'];
     return Notice(
       id: id,
       title: readText(json, 'title'),
@@ -66,6 +87,14 @@ class Notice {
       start: readDate(json, 'start'),
       end: readDate(json, 'end'),
       eventEnd: readDate(json, 'eventEnd'),
+      kind: NoticeKind.fromName(readText(json, 'kind')),
+      summary: readTexts(json, 'summary'),
+      dates: [
+        if (dates is List)
+          for (final d in dates)
+            if (d is Map && readDate(d, 'date').isNotEmpty)
+              (date: readDate(d, 'date'), label: readText(d, 'label')),
+      ],
     );
   }
 }

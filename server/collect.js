@@ -72,14 +72,17 @@ function parseList(html, savedDate) {
       (titleCell.match(/<div class="kboard-default-cut-strings">([\s\S]*?)<\/div>/)?.[1] ?? '')
         .replace(/<span class="kboard-comments-count">[\s\S]*?<\/span>/g, ''), // 댓글 수는 뺀다
     );
+    const category = toText(cell(row, 'kboard-list-category1')) || '기타';
     notices.set(id, {
       id,
       title,
-      category: toText(cell(row, 'kboard-list-category1')) || '기타',
+      category,
       date: toDate(toText(cell(row, 'kboard-list-date')), savedDate),
       link: `https://glc.yonsei.ac.kr/?kboard_content_redirect=${id}`,
       majors: MAJOR_WORDS.find(([word]) => title.includes(word))?.[1] ?? '',
       source: 'GLC', // 저장한 페이지로 모으는 곳은 GLC 게시판뿐이다
+      // 목록만 보고 알 수 있는 종류는 교원 채용뿐이다. 나머지는 비워 두고 앱이 신청 공지로 읽는다
+      ...(category === '채용' && { kind: 'staff' }),
     });
   }
   return [...notices.values()];

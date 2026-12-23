@@ -16,7 +16,7 @@ class Condition {
   final int noticeId;
 
   /// 내 조건의 어느 칸과 비교하나: semesters · gpa · credits · toefl · korean ·
-  /// majorAssigned · majorIn · gradNot · glc(false = 글로벌인재대학 학생은 대상이 아님) ·
+  /// majorAssigned(false = 전공 배정 전인 학생만) · majorIn · gradNot · glc(false = 글로벌인재대학 학생은 대상이 아님) ·
   /// unknown(앱이 비교할 수 없는 조건)
   final String field;
   final num? min; // 이 값 이상

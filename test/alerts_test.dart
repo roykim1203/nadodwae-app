@@ -85,6 +85,7 @@ void main() {
         Verdict.check,
         Verdict.all,
         Verdict.raw,
+        Verdict.info,
       });
       expect(announced(false), Verdict.values.toSet());
     });
@@ -99,7 +100,7 @@ void main() {
     });
   });
 
-  test('서버 요청: 알림 설정은 PATCH /settings로 저장하고, 빈 값은 켜진 것으로 본다', () async {
+  test('서버 요청: 알림 설정은 PATCH /settings로 저장하고, 빈 값은 처음 값으로 본다', () async {
     final sent = <http.Request>[];
     final repository = HttpNoticeRepository(
       client: MockClient((request) async {
@@ -120,6 +121,7 @@ void main() {
     expect(jsonDecode(sent[1].body), {
       'onlyEligible': false,
       'hideHiring': true,
+      'deadlineAlert': false,
     });
     expect(saved.onlyEligible, isFalse);
   });

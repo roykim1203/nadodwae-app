@@ -108,12 +108,12 @@ void main() {
 
   testWidgets('날을 누르면 그날의 마감이 보이고, 담은 공지는 글자로도 적는다', (tester) async {
     await _open(tester);
-    await tester.tap(_day('12월 28일, 마감 5건, 담은 공지 1건'));
+    await tester.tap(_day('12월 28일, 마감 4건, 담은 공지 1건'));
     await tester.pumpAndSettle();
-    expect(find.text('12/28(월) 마감 5건'), findsOneWidget);
+    expect(find.text('12/28(월) 마감 4건'), findsOneWidget);
     expect(find.text('다가오는 마감'), findsNothing);
     final cards = tester.widgetList<DeadlineCard>(find.byType(DeadlineCard));
-    expect(_ids(cards.map((c) => c.item)), [2259, 1945043, 2261, 2258, 2247]);
+    expect(_ids(cards.map((c) => c.item)), [2259, 1945043, 2261, 2258]);
     expect(find.text('담은 공지'), findsOneWidget);
     expect(find.text('지원 예정 1건'), findsOneWidget);
 
@@ -121,7 +121,7 @@ void main() {
     final dots = tester
         .widgetList<Container>(
           find.descendant(
-            of: _day('12월 28일, 마감 5건, 담은 공지 1건'),
+            of: _day('12월 28일, 마감 4건, 담은 공지 1건'),
             matching: find.byType(Container),
           ),
         )
@@ -132,7 +132,7 @@ void main() {
 
     await _tapSwitch(tester, '담은 것만');
     expect(find.text('12/28(월) 마감 1건'), findsOneWidget);
-    expect(find.text('담지 않은 공지 4건은 뺐어요'), findsOneWidget);
+    expect(find.text('담지 않은 공지 5건은 뺐어요'), findsOneWidget);
   });
 
   testWidgets('안 되는 공지 빼기: 끄면 지난 마감도 볼 수 있다', (tester) async {

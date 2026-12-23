@@ -11,15 +11,21 @@ const seed = JSON.parse(fs.readFileSync(path.join(root, 'server', 'db.seed.json'
 
 /// 값 → Dart 글자. 글자는 작은따옴표로 감싸고 \ ' $를 막는다
 const dart = (v) =>
-  typeof v === 'string'
+  Array.isArray(v)
+    ? `[${v.map((x) => (typeof x === 'string' ? dart(x) : record(x))).join(', ')}]`
+    : typeof v === 'string'
     ? `'${v.replace(/[\\'$]/g, (c) => `\\${c}`).replace(/\n/g, '\\n')}'`
     : String(v);
 
-/// 빈 값(null · "" · false)은 모델의 기본값과 같아서 쓰지 않는다. value는 false도 뜻이 있다
+/// { date, label } → (date: '…', label: '…')
+const record = (o) => `(${Object.entries(o).map(([key, v]) => `${key}: ${dart(v)}`).join(', ')})`;
+
+/// 빈 값(null · "" · false · 빈 목록)과 kind의 apply는 모델의 기본값과 같아서 쓰지 않는다. value는 false도 뜻이 있다
 const object = (type, item) => {
-  const skip = (key, v) => v === null || v === '' || (v === false && key !== 'value');
+  const skip = (key, v) =>
+    v === null || v === '' || v.length === 0 || (v === false && key !== 'value') || (key === 'kind' && v === 'apply');
   const args = Object.entries(item).filter(([key, v]) => !skip(key, v));
-  return `${type}(${args.map(([key, v]) => `${key}: ${dart(v)}`).join(', ')})`;
+  return `${type}(${args.map(([key, v]) => `${key}: ${key === 'kind' ? `NoticeKind.${v}` : dart(v)}`).join(', ')})`;
 };
 
 const list = (name, type, items) =>

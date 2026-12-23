@@ -42,6 +42,29 @@ void main() {
     expect([n.start, n.end, n.eventEnd], everyElement(''));
   });
 
+  test('종류 · 핵심 내용 · 날짜: 없으면 신청 공지와 빈 목록, 형식이 틀린 줄은 뺀다', () {
+    final empty = Notice.fromJson({'id': 1})!;
+    expect(empty.kind, NoticeKind.apply);
+    expect([...empty.summary, ...empty.dates], isEmpty);
+
+    final n = Notice.fromJson({
+      'id': 2,
+      'kind': 'info',
+      'summary': ['첫째 줄', 3, ''],
+      'dates': [
+        {'date': '2026-12-29', 'label': '성적 확인'},
+        {'date': '12/29', 'label': '날짜 형식이 틀림'},
+        '글자',
+      ],
+    })!;
+    expect(n.kind, NoticeKind.info);
+    expect(n.summary, ['첫째 줄']);
+    expect(n.dates, [(date: '2026-12-29', label: '성적 확인')]);
+    // 모르는 종류는 신청 공지로, 목록이 아니면 빈 목록으로
+    final odd = Notice.fromJson({'id': 3, 'kind': '행사', 'summary': '글자'})!;
+    expect((odd.kind, odd.summary.length), (NoticeKind.apply, 0));
+  });
+
   test('번호가 없거나 Map이 아니면 목록에서 뺀다(null)', () {
     expect(Notice.fromJson({'title': '번호 없음'}), isNull);
     expect(Notice.fromJson('글자'), isNull);

@@ -1,5 +1,6 @@
 // 화면 2 — 상세: 왜 그렇게 판정했는지 조건 한 줄씩과 원문 근거로 보여 준다. (모양 기준: docs/design.md 5절)
 // 오른쪽에서 밀려 들어오고, 왼쪽 끝에서 밀면 목록으로 돌아간다(widgets/motion.dart).
+// 원문을 짧게 줄인 핵심 내용과 일정을 먼저 보여 준다. 원문 전체는 학교가 쓴 글이라 옮기지 않는다.
 // 조건 미정리 공지에는 AI 조건 후보 카드가 나온다(판정에는 쓰지 않는다).
 // 아래 버튼으로 원문 링크를 복사하거나 지원 예정에 담는다(POST /plans).
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'package:provider/provider.dart';
 import '../logic/judge.dart';
 import '../models/detail.dart';
 import '../models/notice.dart';
+import '../models/period.dart';
 import '../models/profile.dart';
 import '../theme.dart';
 import '../viewmodels/notice_view_model.dart';
@@ -33,6 +35,8 @@ class NoticeDetailScreen extends StatelessWidget {
     final judgement = vm.judgementOf(notice, profile);
     final detail = vm.detailOf(notice);
     final period = vm.periodTextOf(notice);
+    // 안내 공지는 신청하는 것이 아니라서 조건과 지원 예정 담기를 보이지 않는다
+    final isInfo = notice.kind == NoticeKind.info;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light, // 남색 띠 위라 상태 표시줄 글자를 밝게
@@ -47,16 +51,44 @@ class NoticeDetailScreen extends StatelessWidget {
               child: _VerdictSummary(notice, judgement, profile),
             ),
             const SizedBox(height: 14),
+            _summary(),
             if (judgement.verdict == Verdict.raw) AiCandidatesCard(notice),
             if (detail != null || period.isNotEmpty)
               _period(period, detail?.how ?? '', vm.dDay(notice)),
-            if (judgement.rows.isNotEmpty) _conditions(judgement.rows),
+            if (!isInfo && judgement.rows.isNotEmpty)
+              _conditions(judgement.rows),
             if (detail != null && detail.note.isNotEmpty) _note(detail.note),
             if (detail != null && detail.evidence.isNotEmpty) _evidence(detail),
           ],
         ),
-        bottomNavigationBar: _ActionBar(notice),
+        bottomNavigationBar: _ActionBar(notice, canPlan: !isInfo),
       ),
+    );
+  }
+
+  /// 핵심 내용 — 채팅 AI가 원문을 읽고 줄인 글머리표와 일정
+  Widget _summary() {
+    return _Section(
+      children: [
+        const _SectionTitle('핵심 내용'),
+        const SizedBox(height: 8),
+        if (notice.summary.isEmpty)
+          const Text('아직 내용을 정리하지 않은 공지예요. 원문에서 확인해 주세요.', style: _bodyStyle)
+        else ...[
+          for (final line in notice.summary) _Bullet(line),
+          const SizedBox(height: 4),
+          const Text(
+            'AI가 원문을 읽고 짧게 줄였어요. 신청하기 전에 원문을 꼭 확인하세요.',
+            style: TextStyle(fontSize: 12, height: 1.5, color: AppColors.muted),
+          ),
+        ],
+        if (notice.dates.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          const _SectionTitle('일정'),
+          const SizedBox(height: 6),
+          for (final d in notice.dates) _DateLine(d),
+        ],
+      ],
     );
   }
 
@@ -165,6 +197,69 @@ class NoticeDetailScreen extends StatelessWidget {
           style: TextStyle(fontSize: 12, color: AppColors.muted),
         ),
       ],
+    );
+  }
+}
+
+const _bodyStyle = TextStyle(fontSize: 14, height: 1.55, color: AppColors.body);
+
+/// 글머리표 한 줄. 점은 글자가 아니라 그림이라 화면 낭독기가 읽지 않는다
+class _Bullet extends StatelessWidget {
+  const _Bullet(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    // 글자를 키우면 점도 첫 줄의 가운데로 같이 내려간다
+    final line = MediaQuery.textScalerOf(context).scale(14) * 1.55;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 5,
+            height: 5,
+            margin: EdgeInsets.only(top: (line - 5) / 2, right: 10),
+            decoration: const BoxDecoration(
+              color: AppColors.navy,
+              shape: BoxShape.circle,
+            ),
+          ),
+          Expanded(child: Text(text, style: _bodyStyle)),
+        ],
+      ),
+    );
+  }
+}
+
+/// 일정 한 줄: 12/29(화)  성적 확인 · 정정 시작
+class _DateLine extends StatelessWidget {
+  const _DateLine(this.item);
+
+  final NoticeDate item;
+
+  @override
+  Widget build(BuildContext context) {
+    final day = DateTime.tryParse(item.date);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text: '${day == null ? item.date : dayText(day)}  ',
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                color: AppColors.navy,
+              ),
+            ),
+            TextSpan(text: item.label),
+          ],
+        ),
+        style: _bodyStyle,
+      ),
     );
   }
 }
@@ -312,11 +407,14 @@ class _VerdictSummary extends StatelessWidget {
       Verdict.ok => '조건 ${judgement.rows.length}개를 모두 충족해요.',
       Verdict.check =>
         '충족 ${count(Met.yes)}개 · 확인 필요 ${count(Met.unknown)}개예요. 아래에서 확인해 주세요.',
+      Verdict.no when notice.kind == NoticeKind.staff =>
+        '교원 채용 공고예요. 학생이 지원하는 공고가 아니에요.',
       Verdict.no => '${judgement.reason} · 이 조건이 맞지 않아요.',
       Verdict.all => '지원 자격 제한이 없어요.',
       Verdict.closed => '${judgement.reason} · 이미 끝난 공지예요.',
       Verdict.raw => '아직 조건을 정리하지 않은 공지예요. 원문에서 확인해 주세요.',
       Verdict.other => '내 전공($major)이 아닌 ${notice.majors} 전공 공지예요.',
+      Verdict.info => '신청 없이 확인하는 공지예요. 날짜와 내용을 확인해 두세요.',
     };
   }
 
@@ -486,9 +584,10 @@ class _SectionTitle extends StatelessWidget {
 /// 맨 아래 "원문 링크 복사"와 "지원 예정에 담기".
 /// 앱에서 브라우저를 여는 데는 새 패키지가 필요해서 링크는 복사로 대신한다
 class _ActionBar extends StatelessWidget {
-  const _ActionBar(this.notice);
+  const _ActionBar(this.notice, {required this.canPlan});
 
   final Notice notice;
+  final bool canPlan; // 신청하는 공지만 지원 예정에 담는다
 
   String get link => notice.link;
 
@@ -529,8 +628,10 @@ class _ActionBar extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              Expanded(child: PlanButton(notice)),
+              if (canPlan) ...[
+                const SizedBox(width: 8),
+                Expanded(child: PlanButton(notice)),
+              ],
             ],
           ),
         ),

@@ -18,7 +18,7 @@
 
 ## 3. 이뤘는지 판단하는 기준
 - [ ] 사용자 3명 중 2명이 공지 5개의 지원 가능 여부를 앱으로 1분 안에 말한다 (원문으로 직접 볼 때 걸린 시간과 비교)
-- [ ] 조건을 정리한 공지 11건(GLC 6 · 연세대 5)에서 앱 판정과 원문이 다른 경우 0건 (판정 규칙 테스트로 확인)
+- [ ] 조건을 정리한 공지 30건(GLC 8 · 연세대 22)에서 앱 판정과 원문이 다른 경우 0건 (판정 규칙 테스트로 확인)
 - [x] 내 조건을 비워 둔 칸 때문에 "미해당"이 되는 경우 0건 — 비운 칸이 필요한 공지는 "확인 필요" (판정 규칙 테스트로 확인)
 - [x] 수집 스크립트가 새 공지를 넣으면, 앱을 켠 상태에서 확인 주기 안에 새 공지 배너가 뜬다 (12/23 임시 서버에 실제 수집 14건, 주기 10초로 확인)
 
@@ -26,7 +26,7 @@
 | # | 화면 | 동작 여부 | 쓰는 기술 |
 |---|---|---|---|
 | 1 | 공지 목록 (전체 · 연세대 · GLC · 내 전공 나누기 · 분류 필터 · 판정 배지 · 새 공지 배너 · 종 · 안 되는 공지 숨기기) | 동작 | FutureBuilder 4상태, GET /notices · /conditions, Provider |
-| 2 | 공지 상세 (판정 결과 · 조건 체크 · 원문 근거) | 동작 | Navigator(오른쪽에서 밀려 들어오고, 왼쪽 끝을 밀면 뒤로), POST /plans, 원문 링크 복사 |
+| 2 | 공지 상세 (판정 결과 · 핵심 내용 · 조건 체크 · 원문 근거) | 동작 | Navigator(오른쪽에서 밀려 들어오고, 왼쪽 끝을 밀면 뒤로), POST /plans, 원문 링크 복사 |
 | 3 | 내 조건 (전공은 필수, 학기 · 평점 · 학점 · TOEFL · 국적은 비워도 됨 · 칸마다 쓰는 공지 수) | 동작 | Form + TextFormField validator, DropdownButtonFormField(전공, GET /majors), SegmentedButton(국적), PATCH /profile, 저장하면 배지 다시 판정, 숫자 키패드 위 "확인" 막대 |
 | 4 | 일정 (마감일 달력 · 고른 날의 마감 · 다가오는 마감 · 지원 예정) | 동작 | GridView 달력, GET /plans, DELETE /plans/{id} |
 | 5 | 받은 알림 (공지 화면의 종 → 마감 7일 이내 · 새 공지 · 판정 바뀜) | 동작 | NoticeViewModel의 받은 알림(메모리), 설정 탭에서 PATCH /settings |
@@ -39,17 +39,20 @@
 - 공지는 세 곳에서 왔다(모두 실제 공지 61건: 연세대 공식 30 · GLC 20 · 응용정보공학전공 홈페이지 11).
   - 저장한 페이지로 새로 모을 수 있는 곳은 GLC뿐이다. 연세대와 전공 홈페이지 공지는 12/23에 한 번 옮긴 것이라 새 공지가 자동으로 들어오지 않는다.
 - `/notices` (모은 공지) — id(GLC는 게시판 번호, 다른 두 곳은 겹치지 않게 큰 수를 더한 번호), title, category(일반 · 학사 · 장학 · 취업 · 모집 · 채용 · 전공), date, link, majors(전공 공지면 전공 이름, 전체 공지면 빈 문자열), source(연세대 · GLC · 전공 이름, 없으면 GLC)
+  - kind: apply(신청 · 지원하는 공지) · info(학교가 알리는 안내) · staff(교원 채용). 없으면 apply로 읽는다. info는 "안내", staff는 "미해당"으로 판정한다. 수집 스크립트는 분류가 "채용"인 새 공지에만 staff를 붙인다.
+  - summary(핵심 내용 2~3줄) · dates([{date, label}], 마감 말고 알아 둘 날짜): 채팅 AI가 공지 61건의 원문을 읽고 짧게 줄인 것이다. 원문 전체는 학교가 쓴 글이라 옮기지 않는다. 새로 수집한 공지에는 없다.
   - 있을 때만: start · end(신청 기간), eventEnd(행사 끝나는 날). 조건을 정리하지 않은 공지도 이 날짜로 마감과 D-day를 보여 준다.
   - 학교 사이트는 프로그램(curl · Node)의 접속을 403으로 막는다(12/22 확인, 브라우저로는 열림). 차단을 피하지 않고, 사람이 브라우저로 저장한 목록 페이지 `server/inbox/glc-list.html`(커밋하지 않음)을 `server/collect.js`가 읽어 새 공지만 POST로 넣는다. 이미 있는 공지는 고치지 않는다. 최근 30일 공지만 넣는다.
   - 목록 페이지 한 장에 공지 번호 · 분류 · 제목 · 날짜가 다 있다(RSS에는 분류가 없다). majors는 제목에 전공 이름이 있으면 붙인다 (예: 12/2 바이오생활전공실험2 → 바이오생활공학).
 - `/details` (채팅 AI가 원문을 읽고 정리) — id(공지 번호와 같음), openToAll, start, end, how, note, evidence, evidenceHl
 - `/conditions` (채팅 AI가 원문을 읽고 정리) — id, noticeId, field(semesters · gpa · credits · toefl · korean · majorAssigned · majorIn · gradNot · glc · unknown), min, max, value, label
   - glc는 value가 false면 글로벌인재대학 학생은 대상이 아니라는 뜻이다. 이 앱의 사용자는 모두 GLC 학생이라 항상 미충족이다.
-  - 조건을 정리한 공지는 11건이다(GLC 6 · 연세대 공식 장학금 5). `/details`가 없는 공지는 "조건 미정리"로 보여 준다.
+  - majorAssigned는 value가 false면 전공 배정 전인 학생만 충족한다.
+  - 조건을 정리한 공지는 30건이다(GLC 8 · 연세대 공식 22). `/details`가 없는 공지는 "조건 미정리"로 보여 준다.
 - `/majors` — id, name (GLC 홈페이지 전공 소개 기준 5개: 국제통상 · 한국언어문화교육 · 문화미디어 · 바이오생활공학 · 응용정보공학)
 - `/profile` — major(전공 이름, 배정 전이면 빈 문자열, 필수), semesters, gpa, credits, toefl, korean (모두 비우면 null, 예시 값은 지어낸 값)
 - `/plans` — id, noticeId
-- `/settings` — onlyEligible(켜면 안 되는 공지 = 미해당 · 마감 · 다른 전공을 배너와 받은 알림에서 뺀다), hideHiring(목록과 알림에서 교원 채용 공고를 숨긴다)
+- `/settings` — onlyEligible(켜면 안 되는 공지 = 미해당 · 마감 · 다른 전공을 배너와 받은 알림에서 뺀다), hideHiring(목록과 알림에서 교원 채용 공고를 숨긴다), deadlineAlert(마감 알림 받기, 처음 값 false)
   - 목록의 "안 되는 공지 숨기기"는 화면 안에서만 쓰는 필터라 저장하지 않는다. 숨기는 규칙은 onlyEligible과 같다.
 - 쓰기: PATCH /profile (내 조건), POST · DELETE /plans (지원 예정), PATCH /settings (알림 설정)
 

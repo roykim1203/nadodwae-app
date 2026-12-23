@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../config.dart';
-import '../models/alert_settings.dart';
 import '../theme.dart';
 import '../viewmodels/alert_view_model.dart';
 import '../viewmodels/notice_view_model.dart';
@@ -83,17 +82,13 @@ class _AlertSection extends StatelessWidget {
           title: '안 되는 공지는 알리지 않기',
           note: '미해당 · 마감 · 다른 전공인 새 공지는 배너와 받은 알림에서 빼요. 판정이 바뀐 공지는 그대로 알려요.',
           value: now.onlyEligible,
-          onChanged: (v) => vm.setAlerts(
-            AlertSettings(onlyEligible: v, hideHiring: now.hideHiring),
-          ),
+          onChanged: (v) => vm.setAlerts(now.copyWith(onlyEligible: v)),
         ),
         _SwitchLine(
           title: '교원 채용 공고 숨기기',
           note: '공지 목록과 알림 모두에서 숨겨요.',
           value: now.hideHiring,
-          onChanged: (v) => vm.setAlerts(
-            AlertSettings(onlyEligible: now.onlyEligible, hideHiring: v),
-          ),
+          onChanged: (v) => vm.setAlerts(now.copyWith(hideHiring: v)),
         ),
         // 되돌아간 스위치 바로 아래에서 이유를 알린다
         if (vm.saveFailed)

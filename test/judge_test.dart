@@ -170,10 +170,11 @@ void main() {
       final p = _profile(blank: _allBlank);
       final verdicts = _verdicts(p, [for (final n in demoNotices) n.id]);
       expect(verdicts.length, 61);
-      // 남는 2건은 비운 칸이 아니라 소속(글로벌인재대학 제외) 때문이다
+      // 남는 5건은 비운 칸 때문이 아니다
       expect(verdicts.keys.where((id) => verdicts[id] == Verdict.no).toSet(), {
-        1945040,
-        1945071,
+        1945040, 1945071, // 글로벌인재대학 제외
+        2263, 2254, // 교원 채용
+        2247, // 이미 전공이 배정됨
       });
     });
 
@@ -249,6 +250,49 @@ void main() {
     });
   });
 
+  group('안내 · 교원 채용 · 전공 배정 전 (오늘 = 2026-12-23)', () {
+    final today = DateTime(2026, 12, 23);
+
+    test('예시 프로필의 판정과 이유', () {
+      (Verdict, String) of(int id) {
+        final j = _judge(id, null, today);
+        return (j.verdict, j.reason);
+      }
+
+      const raw = (Verdict.raw, '원문에서 조건 확인');
+      expect(of(1945058), (Verdict.info, '신청 없이 확인하는 공지'));
+      expect(of(2263), (Verdict.no, '교원 채용 공고')); // 국제통상 채용이어도 미해당
+      expect(of(2247), (Verdict.no, '이미 전공이 배정됨'));
+      expect(of(1945044).$1, Verdict.check);
+      expect(of(1945045).$1, Verdict.no);
+      expect(of(1945086).$1, Verdict.all);
+      expect(of(1944832), (Verdict.closed, '접수 12/14 마감'));
+      expect(of(2259), raw);
+      expect(of(2251), raw);
+    });
+
+    test('2247: 전공 배정 전이고 2학기를 마쳤으면 지원 가능', () {
+      expect(_judge(2247, _profile(major: ''), today).verdict, Verdict.ok);
+      final one = _judge(2247, _profile(major: '', semesters: 1), today);
+      expect((one.verdict, one.reason), (Verdict.no, '이수 2학기 이상 필요'));
+    });
+
+    test('안내 공지도 다른 전공 것이거나 행사가 끝났으면 그 판정이 먼저다', () {
+      Verdict of(Notice n) =>
+          judge(n, null, const [], _profile(), today).verdict;
+      const info = NoticeKind.info;
+      expect(of(const Notice(id: 1, kind: info)), Verdict.info);
+      expect(
+        of(const Notice(id: 1, kind: info, majors: '국제통상')),
+        Verdict.other,
+      );
+      expect(
+        of(const Notice(id: 1, kind: info, eventEnd: '2026-12-22')),
+        Verdict.closed,
+      );
+    });
+  });
+
   group('조건을 정리하지 않은 공지의 마감', () {
     (Verdict, String) on(Notice notice, int day) {
       final j = judge(
@@ -317,7 +361,7 @@ void main() {
     expect(on(1945043, 12, 23), ('D-5', true));
   });
 
-  test('안 되는 공지 = 미해당 · 마감 · 다른 전공', () {
+  test('안 되는 공지 = 미해당 · 마감 · 다른 전공 (안내는 아니다)', () {
     expect(Verdict.values.where((v) => v.isBlocked), {
       Verdict.no,
       Verdict.closed,

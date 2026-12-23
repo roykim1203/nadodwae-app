@@ -2,6 +2,7 @@
 // (시드와 글자까지 같은지는 node tool/make_demo_data.js --check로 본다)
 import 'package:final_starter/data/memory_notice_repository.dart';
 import 'package:final_starter/main.dart';
+import 'package:final_starter/models/notice.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
@@ -20,10 +21,15 @@ void main() {
 
   test('조건은 정리한 공지에만 있고, 전공은 5개다', () async {
     final repo = MemoryNoticeRepository();
-    final ids = (await repo.fetchNotices()).map((n) => n.id).toSet();
+    final notices = await repo.fetchNotices();
+    final ids = notices.map((n) => n.id).toSet();
     final details = (await repo.fetchDetails()).map((d) => d.id).toSet();
     final conditions = await repo.fetchConditions();
-    expect(details, hasLength(11));
+    expect(details, hasLength(30));
+    expect(notices.expand((n) => n.summary), isNot(isEmpty));
+    expect(notices.where((n) => n.summary.isEmpty), isEmpty); // 핵심 내용은 모두 있다
+    int kinds(NoticeKind k) => notices.where((n) => n.kind == k).length;
+    expect([for (final k in NoticeKind.values) kinds(k)], [47, 12, 2]);
     expect(ids, containsAll(details));
     expect(details, containsAll({for (final c in conditions) c.noticeId}));
     expect(await repo.fetchMajors(), hasLength(5));
