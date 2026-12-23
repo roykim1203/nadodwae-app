@@ -90,7 +90,8 @@ class _StartGateState extends State<StartGate>
     final still = reduceMotion(context);
     return Stack(
       children: [
-        widget.child,
+        // 덮여 있는 동안에는 아래 화면의 움직임(새 공지 배너)을 시작하지 않는다
+        TickerMode(enabled: !_show, child: widget.child),
         if (_show)
           Positioned.fill(
             // 화면 낭독기는 기다리지 않고 바로 아래 화면을 읽는다

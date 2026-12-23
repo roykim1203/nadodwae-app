@@ -147,10 +147,10 @@ void main() {
     expect(findText('새 공지'), findsOneWidget);
   });
 
-  testWidgets('배너의 보기로 연 공지는 읽은 것으로 한다', (tester) async {
+  testWidgets('배너를 눌러 연 공지는 읽은 것으로 한다', (tester) async {
     await pumpSeedApp(tester);
     await _demoArrival(tester);
-    await tester.tap(findText('보기').first);
+    await tester.tap(find.byType(NewNoticeBanner));
     await tester.pumpAndSettle();
     await _tapTooltip(tester, '뒤로');
     expect(find.byTooltip('받은 알림'), findsOneWidget);
@@ -233,6 +233,9 @@ void main() {
     expect(repository.settings.hideHiring, isFalse);
 
     await openTab(tester, '공지');
+    expect(find.byType(NewNoticeBanner), findsOneWidget); // 가려 두었던 배너가 나와
+    await tester.pump(NewNoticeBanner.stay); // 목록으로 합쳐진다
+    await tester.pumpAndSettle();
     expect(findTextContaining('교원 채용 공고'), findsNothing);
     expect(
       find.byWidgetPredicate((w) => w is NoticeCard && w.notice.id == 2271),

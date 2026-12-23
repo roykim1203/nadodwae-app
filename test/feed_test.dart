@@ -205,8 +205,10 @@ void main() {
 
     web.reply = _feed([1, 2, 3], minute: 9);
     await launch(2);
-    expect(fresh(), [3]);
     expect(find.byType(NewNoticeBanner), findsOneWidget);
+    await tester.pump(NewNoticeBanner.stay); // 배너가 카드로 합쳐진다
+    await tester.pumpAndSettle();
+    expect(fresh(), [3]);
     expect(find.byTooltip('받은 알림, 읽지 않은 알림 1건'), findsOneWidget);
 
     await launch(3); // 이미 본 번호다
@@ -216,6 +218,8 @@ void main() {
     // 켜 둔 동안에도 주기마다 받는다
     web.reply = _feed([1, 2, 3, 4], minute: 20);
     await tester.pump(const Duration(seconds: pollSeconds));
+    await tester.pumpAndSettle();
+    await tester.pump(NewNoticeBanner.stay);
     await tester.pumpAndSettle();
     expect(fresh(), [4]);
   });

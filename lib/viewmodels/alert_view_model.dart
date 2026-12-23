@@ -55,14 +55,26 @@ class AlertViewModel extends ChangeNotifier {
   int _bannerNo = 0;
   int get bannerNo => _bannerNo;
 
-  /// 배너의 "보기": 배너를 닫고, 연 공지의 알림은 읽은 것으로 한다
-  void openBanner(Notice notice) {
+  /// 배너를 다 보여 줬다 (목록의 카드로 합쳐졌거나 접혔다)
+  void closeBanner() {
+    if (_banner.isEmpty) return;
     _banner = const [];
+    notifyListeners();
+  }
+
+  /// 새 공지의 상세를 열었다: 새 공지 표시를 지우고, 그 공지의 "새 공지" 알림을 읽은 것으로 한다.
+  /// 배너가 아직 기다리고 있으면(다른 탭에서 열었을 때) 이미 읽은 공지는 뺀다
+  void openNotice(Notice notice) {
+    _banner = [
+      for (final n in _banner)
+        if (n.id != notice.id) n,
+    ];
     for (final a in _alerts) {
       if (a.kind == AlertKind.arrival && a.notice.id == notice.id) {
         _unread.remove(a.no);
       }
     }
+    _notices.markRead(notice);
     notifyListeners();
   }
 

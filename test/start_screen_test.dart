@@ -5,6 +5,7 @@ import 'package:final_starter/logic/feed.dart';
 import 'package:final_starter/main.dart';
 import 'package:final_starter/models/notice.dart';
 import 'package:final_starter/screens/start_screen.dart';
+import 'package:final_starter/widgets/new_notice_banner.dart';
 import 'package:final_starter/widgets/notice_card.dart';
 import 'package:final_starter/widgets/state_views.dart';
 import 'package:flutter/material.dart';
@@ -122,6 +123,8 @@ void main() {
       const Notice(id: 2270, title: '견본 새 공지', date: '2026-12-21'),
     );
     refresh.complete();
+    await tester.pumpAndSettle();
+    await tester.pump(NewNoticeBanner.stay); // 배너로 알린 뒤 목록에 합쳐진다
     await tester.pumpAndSettle();
     expect(find.byType(NoticeCard), findsNWidgets(7));
     expect(findText('12/23 09:05 확인'), findsOneWidget);

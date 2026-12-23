@@ -20,7 +20,8 @@ abstract final class AppColors {
   static const snack = Color(0xFF1A1C20); // 스낵바 배경
   static const unreadBg = Color(0xFFF5F8FF); // 읽지 않은 알림 줄
   static const unreadLine = Color(0xFFBEDBFF);
-  static const newRing = Color(0xFFEEF4FF); // 새 공지 카드 바깥 테두리
+  static const newBg = Color(0xFFDCFCE7); // "새 공지" 알약 바탕 · 고른 칸의 새 공지 점
+  static const newText = Color(0xFF166534); // "새 공지" 알약 글자 · 칸 이름 옆 새 공지 점
   static const dashLine = Color(0xFFC9CAD3); // 점선 카드 테두리
   static const switchOff = Color(0xFF8B8C94);
 

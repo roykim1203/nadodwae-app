@@ -152,7 +152,14 @@ class NoticeViewModel extends ChangeNotifier {
     _notices = fetched.notices;
     _details = {for (final d in fetched.details) d.id: d};
     _conditions = fetched.conditions;
-    _arrivals = [..._arrivals, ...firstSeen(_notices, _seen)];
+    final arrived = firstSeen(_notices, _seen);
+    _arrivals = [..._arrivals, ...arrived];
+    final ids = [for (final n in arrived) n.id];
+    _pinned = _unread = [
+      ...ids,
+      for (final id in _unread)
+        if (!ids.contains(id)) id,
+    ];
     final seen = _seen = {...?_seen, for (final n in _notices) n.id};
     unawaited(_repo.saveSeen(seen));
   }
@@ -163,7 +170,24 @@ class NoticeViewModel extends ChangeNotifier {
   /// 앱을 켠 뒤에 처음 본 공지 (도착한 순서)
   List<Notice> _arrivals = const [];
   List<Notice> get arrivals => _arrivals;
-  bool isNew(Notice notice) => _arrivals.any((n) => n.id == notice.id);
+
+  /// 아직 상세를 열지 않은 새 공지의 번호 (나중에 온 것이 앞). "새 공지" 알약이 붙는다
+  List<int> _unread = const [];
+  bool isNew(Notice notice) => _unread.contains(notice.id);
+
+  /// 목록 맨 위에 둘 번호: 목록을 읽은 때에 아직 열지 않았던 새 공지.
+  /// 그 뒤에 읽어도 보고 있는 목록의 순서는 그대로 두고, 다음에 새로 읽을 때 날짜 순서로 돌아간다
+  List<int> _pinned = const [];
+  List<int> get pinned => _pinned;
+
+  /// 상세를 열었다
+  void markRead(Notice notice) {
+    _unread = [
+      for (final id in _unread)
+        if (id != notice.id) id,
+    ];
+    notifyListeners();
+  }
 
   Future<void>? _checking;
 

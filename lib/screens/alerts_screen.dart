@@ -315,7 +315,7 @@ class _AlertCard extends StatelessWidget {
                     NoticePill(
                       alert.kind.label,
                       tone: alert.kind == AlertKind.arrival
-                          ? PillTone.strong
+                          ? PillTone.fresh
                           : PillTone.warn,
                     ),
                     if (unread)

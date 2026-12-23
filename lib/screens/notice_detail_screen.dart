@@ -15,6 +15,7 @@ import '../models/notice.dart';
 import '../models/period.dart';
 import '../models/profile.dart';
 import '../theme.dart';
+import '../viewmodels/alert_view_model.dart';
 import '../viewmodels/notice_view_model.dart';
 import '../viewmodels/plan_view_model.dart';
 import '../viewmodels/profile_view_model.dart';
@@ -36,6 +37,13 @@ class NoticeDetailScreen extends StatelessWidget {
     final vm = context.watch<NoticeViewModel>();
     final profile = context.watch<ProfileViewModel>().profile;
     if (profile == null) return const Scaffold(body: LoadingView());
+
+    // 상세를 열면 읽은 것이다: 카드의 "새 공지" 알약과 읽지 않은 알림이 사라진다
+    if (vm.isNew(notice)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) context.read<AlertViewModel>().openNotice(notice);
+      });
+    }
 
     final judgement = vm.judgementOf(notice, profile);
     final detail = vm.detailOf(notice);

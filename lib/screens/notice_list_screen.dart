@@ -2,10 +2,13 @@
 // 맨 위 4칸(전체 · 연세대 · GLC · 내 전공)으로 올라온 곳을 나눠 본다(규칙은 logic/scope.dart).
 // 카드마다 내 조건으로 판정한 배지를 보여 준다. 판정 규칙은 여기 쓰지 않는다(logic/judge.dart).
 // 오른쪽 위 종은 받은 알림으로 간다. (모양 기준: docs/design.md 5절)
+// 새 공지는 배너로 내려왔다가 목록 첫 카드 자리로 합쳐지고, 상세를 열 때까지 맨 위에 있다(6절).
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:provider/provider.dart';
 
 import '../config.dart';
+import '../logic/alerts.dart';
 import '../logic/judge.dart';
 import '../logic/scope.dart';
 import '../models/notice.dart';
@@ -43,22 +46,74 @@ class NoticeListScreen extends StatefulWidget {
   State<NoticeListScreen> createState() => _NoticeListScreenState();
 }
 
-class _NoticeListScreenState extends State<NoticeListScreen> {
+class _NoticeListScreenState extends State<NoticeListScreen>
+    with SingleTickerProviderStateMixin {
   NoticeScope _scope = NoticeScope.all; // 맨 위 4칸 중 고른 칸
   String? _category; // null = 전체
   bool _showHiring = false; // 숨긴 채용 공고를 잠깐 펼쳐 봄
   bool? _hideHiring; // 알림 설정의 "교원 채용 공고 숨기기"
+  bool _onlyEligible = true; // 알림 설정의 "안 되는 공지는 알리지 않기"
   bool _hideBlocked = false; // 안 되는 공지(미해당 · 마감 · 다른 전공) 숨기기
 
   /// 아직 뒤집지 않은 배지: 공지 번호 → 이전 판정. 뒤집기 시작하면 빼서 반복하지 않는다
   Map<int, Verdict> _toFlip = {};
   List<VerdictChange> _seenChanges = const [];
 
+  // ── 새 공지가 목록으로 합쳐지는 움직임 (모양은 widgets/new_notice_banner.dart) ──
+  late final AnimationController _merge;
+  late final CurvedAnimation _mergeCurve;
+  final _stackKey = GlobalKey(); // 자리를 재는 기준
+  final _bannerKey = GlobalKey();
+  final _slotKey = GlobalKey(); // 카드가 들어갈 자리. 합쳐지기 전에는 높이가 0이다
+  final _cardKey = GlobalKey();
+  int _bannerNo = 0;
+  _Flight? _flight; // 배너가 카드로 바뀌며 내려가는 중
+  bool _folding = false; // 목록에 자리가 없어서 배너가 위로 접히는 중
+  _Item? _landing; // 배너의 공지가 들어갈 카드. 지금 목록에 없으면 null
+  Set<int> _shown = const {}; // 지금 목록에 있는 공지 번호
+
+  /// 지금 목록에 없어서 보여 주지 못한 새 공지 → 점을 보일 칸. 칸을 열거나 목록에 나오면 뺀다
+  final _missed = <Notice, Set<NoticeScope>>{};
+
+  bool get _moving => _flight != null || _folding;
+
+  @override
+  void initState() {
+    super.initState();
+    _merge = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 650),
+    );
+    _merge.addStatusListener((status) {
+      if (status.isCompleted) _finishArrival();
+    });
+    _mergeCurve = CurvedAnimation(parent: _merge, curve: Curves.easeInOutCubic);
+  }
+
+  @override
+  void dispose() {
+    _mergeCurve.dispose();
+    _merge.dispose();
+    super.dispose();
+  }
+
   /// 내 조건을 저장해 판정이 바뀌거나 설정이 바뀌면 불린다
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final visible = listIsVisible(context);
+    final bannerNo = context.watch<AlertViewModel>().bannerNo;
+    if (bannerNo != _bannerNo) {
+      _bannerNo = bannerNo; // 움직이는 도중에 또 오면 새 배너부터 다시 보여 준다
+      _merge.stop();
+      _flight = null;
+      _folding = false;
+    } else if (_moving && !visible) {
+      _afterBuild(_finishArrival); // 움직이는 도중에 탭을 바꿨다
+    }
+
     final hideHiring = context.watch<SettingsViewModel>().alerts.hideHiring;
+    _onlyEligible = context.watch<SettingsViewModel>().alerts.onlyEligible;
     if (hideHiring != _hideHiring) {
       _hideHiring = hideHiring;
       _showHiring = false; // 스위치를 다시 켜면 펼쳐 둔 것도 접는다
@@ -89,22 +144,148 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
           onRefresh: () async => reloadAll(context), // 아래로 당겨 새로고침
           child: FutureBuilder<List<Notice>>(
             future: vm.noticesFuture,
-            builder: (context, snapshot) => CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                SliverToBoxAdapter(
-                  child: _Header(
-                    profile: profileVm.profile,
-                    onProfile: () => tabs.go(HomeTab.profile),
-                  ),
+            builder: (context, snapshot) => Listener(
+              onPointerDown: (_) => _interrupt(),
+              child: NotificationListener<ScrollUpdateNotification>(
+                onNotification: (_) {
+                  _interrupt();
+                  return false;
+                },
+                child: Stack(
+                  key: _stackKey,
+                  fit: StackFit.expand,
+                  children: [
+                    CustomScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      slivers: [
+                        SliverToBoxAdapter(
+                          child: _Header(
+                            profile: profileVm.profile,
+                            onProfile: () => tabs.go(HomeTab.profile),
+                          ),
+                        ),
+                        ..._content(snapshot, vm, profileVm),
+                      ],
+                    ),
+                    if ((_flight, _landing) case (final f?, final item?))
+                      ArrivalFlight(
+                        progress: _mergeCurve,
+                        from: f.from,
+                        to: f.to,
+                        notice: item.notice,
+                        count: f.count,
+                        judgement: item.judgement,
+                        card: _card(item, vm),
+                      ),
+                  ],
                 ),
-                ..._content(snapshot, vm, profileVm),
-              ],
+              ),
             ),
           ),
         ),
       ),
     );
+  }
+
+  // ── 새 공지가 목록으로 합쳐지는 움직임 ──
+
+  void _afterBuild(VoidCallback action) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) action();
+      });
+
+  /// 움직임 줄이기나 화면 낭독기를 쓰면 배너 없이 카드만 바로 보여 준다
+  bool _still(BuildContext context) =>
+      reduceMotion(context) || MediaQuery.accessibleNavigationOf(context);
+
+  /// 배너를 다 보여 줬다: 카드 자리로 합치거나, 지금 목록에 없는 공지면 위로 접는다
+  void _startMerge() {
+    if (!mounted || _moving) return;
+    if (_landing == null) {
+      setState(() {
+        _folding = true;
+        _noteMissed();
+      });
+      _merge.forward(from: 0);
+      return;
+    }
+    final banner = _rectOf(_bannerKey);
+    final slot = _rectOf(_slotKey);
+    final card = _rectOf(_cardKey);
+    // 목록을 내려서 배너가 보이지 않으면 따라갈 눈길이 없다
+    if (banner == null ||
+        slot == null ||
+        card == null ||
+        banner.bottom <= MediaQuery.paddingOf(context).top) {
+      return _finishArrival();
+    }
+    setState(() {
+      _flight = (
+        from: NewNoticeBanner.margin.deflateRect(banner),
+        // 배너 자리가 접히는 만큼 카드 자리도 위로 올라온다
+        to: Offset(card.left, slot.top - banner.height) & card.size,
+        bannerSpace: banner.height,
+        count: context.read<AlertViewModel>().banner.length,
+      );
+    });
+    _merge.forward(from: 0);
+  }
+
+  Rect? _rectOf(GlobalKey key) {
+    final stack = _stackKey.currentContext?.findRenderObject();
+    final box = key.currentContext?.findRenderObject();
+    if (stack is! RenderBox || box is! RenderBox || !box.hasSize) return null;
+    return box.localToGlobal(Offset.zero, ancestor: stack) & box.size;
+  }
+
+  /// 움직이는 도중에 누르거나 스크롤하면 바로 끝난 상태로 간다
+  void _interrupt() {
+    if (_moving) _finishArrival();
+  }
+
+  /// 끝난 상태: 배너가 없고, 카드는 목록의 제자리에 있다
+  void _finishArrival() {
+    _merge.stop();
+    setState(() {
+      _flight = null;
+      _folding = false;
+      _noteMissed();
+    });
+    context.read<AlertViewModel>().closeBanner();
+  }
+
+  /// 방금 온 공지 중 지금 목록에 없는 것은, 그 공지가 있는 칸에 점을 남긴다
+  void _noteMissed() {
+    final profile = context.read<ProfileViewModel>().profile;
+    if (profile == null) return;
+    final vm = context.read<NoticeViewModel>();
+    for (final n in context.read<AlertViewModel>().banner) {
+      if (_shown.contains(n.id)) continue;
+      _missed.putIfAbsent(
+        n,
+        () => {
+          for (final s in NoticeScope.values)
+            if (vm.isIn(s, n, profile)) s,
+        },
+      );
+    }
+  }
+
+  /// 배너 없이 바로 끝낸다. 화면 낭독기에는 어디에 있는지 말로 알린다
+  void _arriveStill() {
+    final banner = context.read<AlertViewModel>().banner;
+    if (banner.isEmpty) return;
+    if (MediaQuery.accessibleNavigationOf(context)) {
+      final where = _shown.contains(banner.first.id)
+          ? '목록 맨 위에 있어요'
+          : '왔어요. 지금 보는 목록에는 없어요';
+      SemanticsService.sendAnnouncement(
+        View.of(context),
+        '새 공지 ${banner.length}건이 $where. ${banner.first.titleOrPlaceholder}',
+        Directionality.of(context),
+      );
+    }
+    _finishArrival();
   }
 
   /// 남색 띠 아래 내용 — 4상태 중 하나
@@ -116,6 +297,7 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
     Widget fill(Widget child) =>
         SliverFillRemaining(hasScrollBody: false, child: child);
 
+    _landing = null;
     final profile = profileVm.profile;
     final error = snapshot.error ?? profileVm.error;
     // ① 로딩 (공지와 내 조건 중 하나라도 기다리는 중)
@@ -135,8 +317,12 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
 
     final alerts = context.watch<AlertViewModel>();
     final arrived = alerts.banner.firstOrNull;
+    final still = _still(context);
+    if (arrived != null && still && listIsVisible(context)) {
+      _afterBuild(_arriveStill);
+    }
     final feedText = vm.feedText;
-    final top = [
+    List<Widget> top() => [
       // 데모 모드: 언제 최신 공지를 확인했는지
       if (feedText != null)
         SliverToBoxAdapter(
@@ -148,25 +334,43 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
             ),
           ),
         ),
-      if (arrived != null)
+      if (arrived != null && !still)
         SliverToBoxAdapter(
-          child: NewNoticeBanner(
-            arrived,
-            key: ValueKey(alerts.bannerNo),
-            count: alerts.banner.length,
-            judgement: vm.judgementOf(arrived, profile),
-            onOpen: () {
-              alerts.openBanner(arrived);
-              _open(arrived);
-            },
-          ),
+          child: _flight != null
+              // 배너가 떠난 자리가 카드가 내려가는 것과 같은 시간에 접힌다
+              ? _space(_flight!.bannerSpace, 0)
+              : AnimatedBuilder(
+                  animation: _mergeCurve,
+                  builder: (context, banner) => ClipRect(
+                    key: _bannerKey,
+                    clipBehavior: _folding ? Clip.hardEdge : Clip.none,
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      heightFactor: _folding ? 1 - _mergeCurve.value : 1,
+                      child: banner,
+                    ),
+                  ),
+                  child: NewNoticeBanner(
+                    arrived,
+                    key: ValueKey(alerts.bannerNo),
+                    count: alerts.banner.length,
+                    judgement: vm.judgementOf(arrived, profile),
+                    onOpen: () {
+                      _finishArrival();
+                      _open(arrived);
+                    },
+                    onTime: _startMerge,
+                    onLeave: _finishArrival,
+                  ),
+                ),
         ),
       SliverToBoxAdapter(child: _scopeButtons()),
     ];
     final isMajorScope = _scope == NoticeScope.major;
     // 전공 배정 전이면 "내 전공"에 보여 줄 공지를 정할 수 없다
     if (isMajorScope && profile.major.isEmpty) {
-      return [...top, const SliverToBoxAdapter(child: _PickMajor())];
+      _shown = const {};
+      return [...top(), const SliverToBoxAdapter(child: _PickMajor())];
     }
 
     final hideHiring = _hideHiring ?? true;
@@ -177,7 +381,8 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
     ];
     // 고른 전공의 공지가 하나도 없으면 0건 줄 대신 까닭을 알린다
     if (isMajorScope && scoped.isEmpty) {
-      return [...top, const SliverToBoxAdapter(child: _NoMajorNotice())];
+      _shown = const {};
+      return [...top(), const SliverToBoxAdapter(child: _NoMajorNotice())];
     }
     final inCategory = [
       for (final n in scoped)
@@ -190,13 +395,29 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
       for (final item in inCategory)
         if (!_hideBlocked || !item.judgement.verdict.isBlocked) item,
     ];
+    // 새 공지는 읽을 때까지 맨 위에 둔다. 알리지 않는 새 공지(안 되는 공지)는 알린 것 다음이다
+    final byId = {for (final i in visible) i.notice.id: i};
+    final pinned = [for (final id in vm.pinned) ?byId[id]];
+    bool isTold(_Item i) =>
+        shouldAnnounce(i.judgement.verdict, onlyEligible: _onlyEligible);
     // 끝난 공지는 뒤로 보낸다. "내 전공"을 열었을 때 지난 행사만 먼저 보이지 않게
+    final rest = visible.where((i) => !vm.pinned.contains(i.notice.id));
     bool isPast(_Item item) => item.judgement.verdict == Verdict.closed;
-    final past = visible.where(isPast).toList();
+    final past = rest.where(isPast).toList();
     final open = [
-      for (final i in visible)
-        if (!isPast(i)) i,
+      ...pinned.where(isTold),
+      ...pinned.where((i) => !isTold(i)),
+      ...rest.where((i) => !isPast(i)),
     ];
+    // 배너로 알리는 공지는 합쳐질 때까지 목록에서 자리만 잡아 둔다
+    final landing = _landing = still ? null : byId[arrived?.id];
+    if (landing != null) open.remove(landing);
+
+    _shown = byId.keys.toSet();
+    _missed.removeWhere(
+      (n, scopes) =>
+          scopes.isEmpty || _shown.contains(n.id) || !vm.isNew(n), // 이제 봤다
+    );
     final blockedCount = inCategory.length - visible.length;
     int count(Verdict v) =>
         inCategory.where((item) => item.judgement.verdict == v).length;
@@ -206,7 +427,7 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
         : 0;
 
     return [
-      ...top,
+      ...top(),
       // 전공 공지는 몇 건뿐이라 분류로 더 나누지 않는다
       if (!isMajorScope)
         SliverPadding(
@@ -230,6 +451,7 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
             ].join(' '),
           ),
         ),
+      if (landing != null) _slot(landing, vm, gap: open.isEmpty ? 0 : 12),
       _cards(open, vm),
       if (past.isNotEmpty) ...[
         SliverToBoxAdapter(child: _PastTitle('지난 공지 ${past.length}건')),
@@ -268,10 +490,9 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, i) {
           final (:notice, :judgement) = items[i];
-          return NoticeCard(
-            notice,
-            judgement: judgement,
-            dDay: vm.dDay(notice),
+          return _card(
+            items[i],
+            vm,
             badge: FlipVerdictPill(
               judgement.verdict,
               key: ValueKey(notice.id), // 다른 공지의 배지로 이어지지 않게
@@ -280,13 +501,44 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
               ready: context.read<TabViewModel>().current == HomeTab.notices,
               onFlip: () => _toFlip.remove(notice.id),
             ),
-            isNew: vm.isNew(notice),
-            onTap: () => _open(notice),
           );
         },
       ),
     );
   }
+
+  Widget _card(_Item item, NoticeViewModel vm, {Widget? badge}) => NoticeCard(
+    item.notice,
+    judgement: item.judgement,
+    dDay: vm.dDay(item.notice),
+    badge: badge,
+    isNew: vm.isNew(item.notice),
+    onTap: () => _open(item.notice),
+  );
+
+  /// 배너가 합쳐질 카드 자리. 기다리는 동안에는 크기만 재 두고(높이 0),
+  /// 합쳐지는 동안에는 빈 칸이 벌어진다. 카드 그림은 ArrivalFlight가 그 위에 그린다
+  Widget _slot(_Item item, NoticeViewModel vm, {required double gap}) {
+    final flight = _flight;
+    return SliverToBoxAdapter(
+      child: flight != null
+          ? _space(0, flight.to.height + gap)
+          : Offstage(
+              key: _slotKey,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: KeyedSubtree(key: _cardKey, child: _card(item, vm)),
+              ),
+            ),
+    );
+  }
+
+  /// 합쳐지는 동안 높이가 [from]에서 [to]로 바뀌는 빈 칸
+  Widget _space(double from, double to) => AnimatedBuilder(
+    animation: _mergeCurve,
+    builder: (context, _) =>
+        SizedBox(height: from + (to - from) * _mergeCurve.value),
+  );
 
   void _open(Notice notice) => Navigator.of(
     context,
@@ -294,12 +546,19 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
 
   /// 올라온 곳으로 나누는 4칸
   Widget _scopeButtons() {
+    // 지금 목록에 없는 새 공지가 있는 칸
+    final dots = {for (final scopes in _missed.values) ...scopes};
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: SegmentedButton<NoticeScope>(
         segments: [
           for (final s in NoticeScope.values)
-            ButtonSegment(value: s, label: Text(s.label)),
+            ButtonSegment(
+              value: s,
+              label: dots.contains(s)
+                  ? _DottedLabel(s.label, onNavy: s == _scope)
+                  : Text(s.label),
+            ),
         ],
         selected: {_scope},
         showSelectedIcon: false, // 고른 칸은 남색으로 칠한다
@@ -307,6 +566,9 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
         onSelectionChanged: (picked) => setState(() {
           _scope = picked.first;
           _category = null; // 칸마다 있는 분류가 달라서 처음으로 돌린다
+          for (final scopes in _missed.values) {
+            scopes.remove(_scope); // 칸을 열면 점이 사라진다
+          }
         }),
       ),
     );
@@ -399,6 +661,42 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// 배너가 카드 자리로 가는 길. 화면(Stack) 안의 자리로 적는다
+typedef _Flight = ({
+  Rect from, // 배너
+  Rect to, // 카드. 배너 자리가 다 접힌 뒤의 자리다
+  double bannerSpace, // 배너 자리의 높이 (여백까지)
+  int count, // 배너에 적힌 건수
+});
+
+/// 새 공지가 있는 칸의 이름: 옆에 초록 점. 색만으로 알리지 않게 화면 낭독기에는 말로 읽어 준다
+class _DottedLabel extends StatelessWidget {
+  const _DottedLabel(this.text, {required this.onNavy});
+
+  final String text;
+  final bool onNavy; // 고른 칸은 남색 바탕이라 밝은 초록을 쓴다
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(child: Text(text, semanticsLabel: '$text, 새 공지 있음')),
+        Container(
+          key: const Key('new-dot'),
+          width: 7,
+          height: 7,
+          margin: const EdgeInsets.only(left: 4),
+          decoration: BoxDecoration(
+            color: onNavy ? AppColors.newBg : AppColors.newText,
+            shape: BoxShape.circle,
+          ),
+        ),
+      ],
     );
   }
 }
