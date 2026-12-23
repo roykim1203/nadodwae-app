@@ -40,7 +40,8 @@ void main() {
     expect(findText('지원 가능'), findsOneWidget);
     expect(findText('조건 4개를 모두 충족해요.'), findsOneWidget);
     expect(findText('12/28(월) ~ 1/4(월)'), findsOneWidget);
-    expect(findText('12/28 시작 · D-14'), findsOneWidget);
+    expect(findText('12/28 시작 · 마감 D-14'), findsOneWidget);
+    expect(findTextContaining('AI가 원문을 읽고 짧게 줄였어요'), findsOneWidget);
     expect(findText('서류를 컬러 PDF 한 파일로 묶어 이메일로 제출'), findsOneWidget);
     expect(findText('지원 조건 4개'), findsOneWidget);
     expect(findText('전 학년 평점 2.8/4.3 이상'), findsOneWidget);
@@ -195,7 +196,7 @@ void main() {
       tester.getRect(find.byTooltip('뒤로')).bottom,
       lessThanOrEqualTo(tester.getRect(clip).top),
     );
-    expect(findTextContaining('AI가 원문을 읽고 짧게 줄였어요'), findsOneWidget);
+    expect(findTextContaining('AI가 원문을 읽고'), findsNothing); // 신청할 것이 없다
     expect(_rich('12/29(화)  성적 확인 · 정정 시작'), findsOneWidget);
     expect(findText('원문 링크 복사'), findsOneWidget);
     for (final hidden in ['지원 조건', 'AI로 조건 후보', '지원 예정', '신청 기간']) {

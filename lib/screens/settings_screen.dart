@@ -347,7 +347,7 @@ class _Credits extends StatelessWidget {
         '${savesOnPhone ? '내 조건은 이 휴대폰에만 저장하고 어디로도 보내지 않아요.\n' : ''}'
         '학생 개인 프로젝트 · 학교 공식 앱이 아니에요\n'
         '디자인 참고: 응용정보공학전공 홈페이지 · 글꼴: Paperlogy (SIL OFL 1.1)\n'
-        '공지 조건 요약은 AI가 원문을 읽고 정리했어요. 신청하기 전에 꼭 원문을 확인하세요.',
+        '공지 핵심 내용과 조건은 AI가 원문을 읽고 정리했어요. 중요한 내용은 꼭 원문을 확인하세요.',
         style: const TextStyle(
           fontSize: 11.5,
           height: 1.6,

@@ -377,15 +377,15 @@ void main() {
       return d == null ? null : (d.text, d.urgent);
     }
 
-    expect(on(2261, 12, 21), ('내일 시작 · D-7', true));
-    expect(on(2264, 12, 21), ('12/28 시작 · D-14', false));
+    expect(on(2261, 12, 21), ('내일 시작 · 마감 D-7', true));
+    expect(on(2264, 12, 21), ('12/28 시작 · 마감 D-14', false));
     expect(on(2261, 12, 22), ('D-6', true)); // 시작한 날부터는 마감만
     expect(on(2261, 12, 28), ('오늘 마감', true));
     expect(on(2261, 12, 29), ('마감', false));
     expect(on(2265, 12, 21), isNull); // 원문에 날짜가 없는 공지
     expect(dDayOf(const Notice(id: 1), null, _today), isNull);
     // 조건을 정리하지 않은 공지는 목록에 적힌 기간으로 계산한다
-    expect(on(1945059, 12, 23), ('1/6 시작 · D-23', false));
+    expect(on(1945059, 12, 23), ('1/6 시작 · 마감 D-23', false));
     expect(on(1945043, 12, 23), ('D-5', true));
   });
 

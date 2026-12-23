@@ -124,7 +124,7 @@ class _TopRow extends StatelessWidget {
           IconButton(
             tooltip: '뒤로',
             color: onNavy,
-            icon: const Icon(Icons.arrow_back),
+            icon: const Icon(Icons.arrow_back_ios_new, size: 20),
             onPressed: () => Navigator.of(context).pop(),
           ),
           const Expanded(

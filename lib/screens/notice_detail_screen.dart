@@ -113,11 +113,14 @@ class NoticeDetailScreen extends StatelessWidget {
         const KeepText('아직 내용을 정리하지 않은 공지예요. 원문에서 확인해 주세요.', style: _bodyStyle)
       else ...[
         for (final line in notice.summary) _Bullet(line),
-        const SizedBox(height: 4),
-        const KeepText(
-          'AI가 원문을 읽고 짧게 줄였어요. 신청하기 전에 원문을 꼭 확인하세요.',
-          style: TextStyle(fontSize: 12, height: 1.5, color: AppColors.muted),
-        ),
+        // 안내 공지는 신청할 것이 없어서 적지 않는다. AI가 정리했다는 것은 설정 맨 아래에 있다
+        if (notice.kind != NoticeKind.info) ...[
+          const SizedBox(height: 4),
+          const KeepText(
+            'AI가 원문을 읽고 짧게 줄였어요. 신청하기 전에 원문을 꼭 확인하세요.',
+            style: TextStyle(fontSize: 12, height: 1.5, color: AppColors.muted),
+          ),
+        ],
       ],
       if (notice.dates.isNotEmpty) ...[
         const SizedBox(height: 14),

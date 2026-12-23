@@ -400,14 +400,16 @@ class _NoticeListScreenState extends State<NoticeListScreen>
     final pinned = [for (final id in vm.pinned) ?byId[id]];
     bool isTold(_Item i) =>
         shouldAnnounce(i.judgement.verdict, onlyEligible: _onlyEligible);
-    // 끝난 공지는 뒤로 보낸다. "내 전공"을 열었을 때 지난 행사만 먼저 보이지 않게
+    // 다른 전공 공지는 볼 공지 뒤로, 끝난 공지는 맨 뒤로 보낸다. 앱을 켰을 때 내가 볼 공지가 먼저 보이게
     final rest = visible.where((i) => !vm.pinned.contains(i.notice.id));
-    bool isPast(_Item item) => item.judgement.verdict == Verdict.closed;
+    bool isPast(_Item i) => i.judgement.verdict == Verdict.closed;
+    bool isOther(_Item i) => i.judgement.verdict == Verdict.other;
     final past = rest.where(isPast).toList();
     final open = [
       ...pinned.where(isTold),
       ...pinned.where((i) => !isTold(i)),
-      ...rest.where((i) => !isPast(i)),
+      ...rest.where((i) => !isPast(i) && !isOther(i)),
+      ...rest.where(isOther),
     ];
     // 배너로 알리는 공지는 합쳐질 때까지 목록에서 자리만 잡아 둔다
     final landing = _landing = still ? null : byId[arrived?.id];

@@ -230,7 +230,7 @@ String? expectedGraduation(int semesters) {
   return left.isOdd ? '$year-08' : '${year + 1}-02';
 }
 
-/// 마감까지 남은 날 (예: D-7 · 내일 시작 · D-7)
+/// 마감까지 남은 날 (예: D-7 · 내일 시작 · 마감 D-7)
 class DDay {
   const DDay(this.text, {required this.urgent});
 
@@ -257,10 +257,14 @@ DDay? dDayOf(Notice notice, Detail? detail, DateTime today) {
   final toEnd = _daysUntil(end, today);
   if (toEnd != null && toEnd < 0) return const DDay('마감', urgent: false);
 
+  final notStarted = toStart != null && toStart > 0;
   final parts = [
-    if (toStart == 1) '내일 시작',
-    if (toStart != null && toStart > 1) '${_monthDay(start)} 시작',
-    if (toEnd == 0) '오늘 마감' else if (toEnd != null) 'D-$toEnd',
+    if (notStarted) toStart == 1 ? '내일 시작' : '${_monthDay(start)} 시작',
+    // 시작 날 뒤에 D-day만 쓰면 시작까지 남은 날로 읽힌다
+    if (toEnd == 0)
+      '오늘 마감'
+    else if (toEnd != null)
+      '${notStarted ? '마감 ' : ''}D-$toEnd',
   ];
   if (parts.isEmpty) return null;
   return DDay(parts.join(' · '), urgent: toEnd != null && toEnd <= 7);

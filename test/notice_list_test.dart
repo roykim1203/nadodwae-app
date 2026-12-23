@@ -89,7 +89,7 @@ void main() {
 
     await tester.tap(_chip('전체'));
     await tester.pumpAndSettle();
-    expect(_titles(tester), ['견본 전공 실험', '견본 장학']);
+    expect(_titles(tester), ['견본 장학', '견본 전공 실험']); // 다른 전공은 뒤로
   });
 
   testWidgets('교원 채용 공고: 처음엔 숨기고, 보기를 누르면 날짜순 자리에 보인다', (tester) async {
@@ -103,7 +103,7 @@ void main() {
 
     await tester.tap(findText('보기'));
     await tester.pumpAndSettle();
-    expect(_titles(tester), ['견본 채용', '견본 전공 실험', '견본 장학']);
+    expect(_titles(tester), ['견본 채용', '견본 장학', '견본 전공 실험']);
 
     await tester.tap(findText('숨기기'));
     await tester.pumpAndSettle();
@@ -142,7 +142,7 @@ void main() {
       AppRoot(repository: FakeNoticeRepository(seed: _mixed)),
     );
     await tester.pumpAndSettle(); // 넘치면 여기서 오류가 나 실패한다
-    expect(_titles(tester), ['견본 전공 실험', '견본 장학']);
+    expect(_titles(tester), ['견본 장학', '견본 전공 실험']); // 다른 전공은 뒤로
 
     // 판정 배지 · D-day · 내 조건 카드가 모두 있는 화면도 같다
     await tester.pumpWidget(const SizedBox());
@@ -155,8 +155,8 @@ void main() {
 
     expect(_inCard(2264, '지원 가능'), findsOneWidget);
     expect(_inCard(2264, '학기·평점·TOEFL 충족'), findsOneWidget);
-    expect(_inCard(2264, '12/28 시작 · D-14'), findsOneWidget);
-    expect(_inCard(2261, '내일 시작 · D-7'), findsOneWidget);
+    expect(_inCard(2264, '12/28 시작 · 마감 D-14'), findsOneWidget);
+    expect(_inCard(2261, '내일 시작 · 마감 D-7'), findsOneWidget);
     expect(_inCard(2250, '확인 필요'), findsOneWidget);
     expect(_inCard(2265, '누구나'), findsOneWidget);
     // 마감 배지가 있으면 D-day 자리에 "마감"을 또 쓰지 않는다
@@ -186,6 +186,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(ids(), hasLength(6));
     expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+  });
+
+  testWidgets('다른 전공 공지는 더 최신이어도 볼 공지 뒤, 끝난 공지 앞에 있다', (tester) async {
+    // 3487952: 바이오생활공학 공지(12/22)로 넷 중 가장 최신이다
+    final notices = [
+      for (final id in [3487952, 2265, 2250, 100506]) demoNotice(id),
+    ];
+    List<int> ids() => [
+      for (final c in tester.widgetList<NoticeCard>(find.byType(NoticeCard)))
+        c.notice.id,
+    ];
+    await pumpSeedApp(tester, notices: notices);
+    expect(_inCard(3487952, '다른 전공'), findsOneWidget);
+    expect(ids(), [2265, 2250, 3487952, 100506]);
+    expect(findTextContaining('4건 ·'), findsOneWidget); // 건수는 그대로
+
+    // 그 전공 학생에게는 날짜 순서 그대로 맨 앞이다
+    await tester.pumpWidget(const SizedBox());
+    await pumpSeedApp(
+      tester,
+      notices: notices,
+      profile: const Profile(major: '바이오생활공학'),
+    );
+    expect(ids().first, 3487952);
   });
 
   testWidgets('끝난 공지는 "지난 공지" 제목 아래로 간다', (tester) async {
