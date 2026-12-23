@@ -1,4 +1,4 @@
-// 한 달 달력 — 일요일 시작. 마감이 있는 날에 점을 찍고, 날을 누르면 알려 준다.
+// 한 달 달력 — 일요일 시작. 마감과 일정이 있는 날에 점을 찍고, 날을 누르면 알려 준다.
 // 점의 색만으로 구분하지 않게, 화면 낭독기와 아래 목록에는 글자로도 적는다. (모양 기준: docs/design.md 5절)
 import 'dart:math' as math;
 
@@ -14,6 +14,7 @@ class MonthCalendar extends StatelessWidget {
     required this.today,
     required this.selected,
     required this.days,
+    required this.events,
     required this.onPick,
     required this.onMonth,
     required this.onToday,
@@ -23,6 +24,7 @@ class MonthCalendar extends StatelessWidget {
   final DateTime today;
   final DateTime selected;
   final Map<DateTime, List<DayItem>> days; // 날짜별 마감
+  final Map<DateTime, List<EventItem>> events; // 날짜별 일정
   final ValueChanged<DateTime> onPick;
   final ValueChanged<DateTime> onMonth;
   final VoidCallback onToday;
@@ -111,6 +113,7 @@ class MonthCalendar extends StatelessWidget {
                 final day => _DayCell(
                   day,
                   items: days[day] ?? const [],
+                  events: events[day] ?? const [],
                   isToday: day == today,
                   isPast: day.isBefore(today),
                   isSelected: day == selected,
@@ -124,8 +127,9 @@ class MonthCalendar extends StatelessWidget {
               alignment: WrapAlignment.center,
               spacing: 14,
               children: [
-                _Legend(AppColors.planDot, '담은 공지 마감'),
-                _Legend(AppColors.okText, '그 밖의 마감'),
+                _Legend(DayDot.planned, '담은 공지 마감'),
+                _Legend(DayDot.deadline, '그 밖의 마감'),
+                _Legend(DayDot.event, '안내 · 행사 일정'),
               ],
             ),
           ],
@@ -135,11 +139,12 @@ class MonthCalendar extends StatelessWidget {
   }
 }
 
-/// 하루 한 칸: 숫자 + 마감 점(최대 3개)
+/// 하루 한 칸: 숫자 + 마감과 일정의 점(합쳐서 최대 3개)
 class _DayCell extends StatelessWidget {
   const _DayCell(
     this.day, {
     required this.items,
+    required this.events,
     required this.isToday,
     required this.isPast,
     required this.isSelected,
@@ -149,6 +154,7 @@ class _DayCell extends StatelessWidget {
 
   final DateTime day;
   final List<DayItem> items; // 담은 공지가 먼저
+  final List<EventItem> events;
   final bool isToday;
   final bool isPast;
   final bool isSelected;
@@ -164,8 +170,9 @@ class _DayCell extends StatelessWidget {
       label: [
         '${day.month}월 ${day.day}일',
         if (isToday) '오늘',
-        items.isEmpty ? '마감 없음' : '마감 ${items.length}건',
+        if (items.isEmpty && events.isEmpty) '마감 없음' else '마감 ${items.length}건',
         if (planned > 0) '담은 공지 $planned건',
+        if (events.isNotEmpty) '일정 ${events.length}건',
       ].join(', '),
       onTap: onTap,
       excludeSemantics: true,
@@ -213,8 +220,7 @@ class _DayCell extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 spacing: 3,
                 children: [
-                  for (final i in items.take(3))
-                    _Dot(i.planned ? AppColors.planDot : AppColors.okText),
+                  for (final dot in dotsOf(items, events)) CalendarDot(dot),
                 ],
               ),
             ),
@@ -225,30 +231,41 @@ class _DayCell extends StatelessWidget {
   }
 }
 
-class _Dot extends StatelessWidget {
-  const _Dot(this.color);
+/// 마감은 채운 점, 일정은 회색 테두리만 있는 빈 점
+class CalendarDot extends StatelessWidget {
+  const CalendarDot(this.dot, {super.key});
 
-  final Color color;
+  final DayDot dot;
 
   @override
   Widget build(BuildContext context) => Container(
     width: 6,
     height: 6,
-    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    decoration: BoxDecoration(
+      color: switch (dot) {
+        DayDot.planned => AppColors.planDot,
+        DayDot.deadline => AppColors.okText,
+        DayDot.event => null,
+      },
+      border: dot == DayDot.event
+          ? Border.all(color: AppColors.muted, width: 1.5)
+          : null,
+      shape: BoxShape.circle,
+    ),
   );
 }
 
 class _Legend extends StatelessWidget {
-  const _Legend(this.color, this.text);
+  const _Legend(this.dot, this.text);
 
-  final Color color;
+  final DayDot dot;
   final String text;
 
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      _Dot(color),
+      CalendarDot(dot),
       const SizedBox(width: 5),
       Text(text, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
     ],

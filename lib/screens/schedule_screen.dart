@@ -1,5 +1,5 @@
-// 화면 4 — 일정(탭): 위에 한 달 달력, 아래에 고른 날의 마감과 지원 예정.
-// 달력에는 마감일만 넣는다. 묶고 거르는 규칙은 logic/calendar.dart에 있다. (모양 기준: docs/design.md 5절)
+// 화면 4 — 일정(탭): 위에 한 달 달력, 아래에 고른 날의 마감 · 일정과 지원 예정.
+// 달력에는 마감일과 공지에 적힌 일정(결과 발표 · 성적 확인 등)을 넣는다. 묶고 거르는 규칙은 logic/calendar.dart에 있다. (모양 기준: docs/design.md 5절)
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -17,6 +17,7 @@ import '../viewmodels/tab_view_model.dart';
 import '../widgets/band_card.dart';
 import '../widgets/dashed_box.dart';
 import '../widgets/deadline_card.dart';
+import '../widgets/event_line.dart';
 import '../widgets/month_calendar.dart';
 import '../widgets/plan_card.dart';
 import '../widgets/state_views.dart';
@@ -61,9 +62,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
               slivers: [
                 const SliverToBoxAdapter(
                   child: TitleBand(
-                    pill: '마감일 달력',
+                    pill: '마감 · 일정 달력',
                     title: '일정',
-                    subtitle: '공지 마감을 날짜로 보고, 담은 공지를 챙겨요',
+                    subtitle: '공지 마감과 일정을 날짜로 보고, 담은 공지를 챙겨요',
                   ),
                 ),
                 // 4상태: ① 오류 ② 로딩 ③ 빈(칸마다 안내) ④ 데이터
@@ -121,13 +122,38 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       hideBlocked: _hideBlocked,
       plannedOnly: _plannedOnly,
     );
+    final allEvents = <EventItem>[
+      for (final n in notices)
+        for (final d in n.dates)
+          if (DateTime.tryParse(d.date) case final day?)
+            (
+              notice: n,
+              day: day,
+              label: d.label,
+              planned: planVm.contains(n.id),
+              blocked: eventBlocked(vm.judgementOf(n, profile).verdict),
+            ),
+    ];
+    final shownEvents = visibleEvents(
+      allEvents,
+      hideBlocked: _hideBlocked,
+      plannedOnly: _plannedOnly,
+    );
     final days = groupByDay(shown);
+    final events = groupEvents(shownEvents);
     final ofDay = days[picked] ?? const <DayItem>[];
-    final next = picked == today && ofDay.isEmpty
-        ? upcoming(shown)
-        : const <DayItem>[];
+    final eventsOfDay = events[picked] ?? const <EventItem>[];
+    // 오늘 아무것도 없으면 가까운 것을 대신 보여 준다
+    final nothingToday =
+        picked == today && ofDay.isEmpty && eventsOfDay.isEmpty;
+    final next = nothingToday ? upcoming(shown) : const <DayItem>[];
+    final nextEvents = nothingToday
+        ? upcomingEvents(shownEvents, today)
+        : const <EventItem>[];
     // 스위치 때문에 이 날에서 빠진 공지. 마감이 없는 날로 잘못 알지 않게 적는다
     final hidden = all.where((i) => i.day == picked).length - ofDay.length;
+    final hiddenEvents =
+        allEvents.where((e) => e.day == picked).length - eventsOfDay.length;
     final planned = sortByDeadline([
       for (final n in notices)
         if (planVm.contains(n.id)) vm.dueOf(n),
@@ -143,6 +169,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           today: today,
           selected: picked,
           days: days,
+          events: events,
           onPick: (day) => setState(() => _picked = day),
           onMonth: (month) => setState(() => _month = month),
           onToday: () => setState(() => _month = _picked = null),
@@ -158,9 +185,23 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
               ? '담지 않은 공지 $hidden건은 뺐어요'
               : '안 되는 공지(미해당 · 마감 · 다른 전공) $hidden건은 뺐어요',
         ),
+      if (eventsOfDay.isNotEmpty) ...[
+        _Heading('$dayName 일정 ${eventsOfDay.length}건'),
+        for (final e in eventsOfDay) EventLine(e),
+      ],
+      if (hiddenEvents > 0)
+        _Note(
+          _plannedOnly
+              ? '담지 않은 공지의 일정 $hiddenEvents건은 뺐어요'
+              : '안 되는 공지(미해당 · 다른 전공)의 일정 $hiddenEvents건은 뺐어요',
+        ),
       if (next.isNotEmpty) ...[
         const _Heading('다가오는 마감'),
         for (final item in next) DeadlineCard(item, profile),
+      ],
+      if (nextEvents.isNotEmpty) ...[
+        const _Heading('다가오는 일정'),
+        for (final e in nextEvents) EventLine(e),
       ],
       _Heading(planned.isEmpty ? '지원 예정' : '지원 예정 ${planned.length}건'),
       if (planned.isEmpty) const _Empty(),
