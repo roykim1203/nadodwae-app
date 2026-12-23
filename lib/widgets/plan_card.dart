@@ -26,6 +26,7 @@ class PlanCard extends StatelessWidget {
     final notice = due.notice;
     final period = vm.periodTextOf(notice);
     final how = vm.detailOf(notice)?.how ?? '';
+    final verdict = vm.judgementOf(notice, profile).verdict;
 
     return Material(
       color: Theme.of(context).colorScheme.surface,
@@ -43,7 +44,7 @@ class PlanCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              DdayBox(due.daysLeft),
+              DdayBox(due.daysLeft, verdict),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -64,7 +65,7 @@ class PlanCard extends StatelessWidget {
                       runSpacing: 4,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        VerdictPill(vm.judgementOf(notice, profile).verdict),
+                        VerdictPill(verdict),
                         Text(
                           period.isEmpty ? '신청 기간은 원문에서 확인' : period,
                           style: const TextStyle(

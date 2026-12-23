@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../data/device_bridge.dart';
+import '../logic/deadline.dart';
 import '../logic/judge.dart';
 import '../models/detail.dart';
 import '../models/notice.dart';
@@ -21,6 +22,7 @@ import '../viewmodels/plan_view_model.dart';
 import '../viewmodels/profile_view_model.dart';
 import '../widgets/ai_candidates_card.dart';
 import '../widgets/band_card.dart';
+import '../widgets/due_pill.dart';
 import '../widgets/keep_words.dart';
 import '../widgets/navy_status_bar.dart';
 import '../widgets/plan_toggle.dart';
@@ -86,7 +88,12 @@ class NoticeDetailScreen extends StatelessWidget {
                     if (judgement.verdict == Verdict.raw)
                       AiCandidatesCard(notice),
                     if (detail != null || period.isNotEmpty)
-                      _period(period, detail?.how ?? '', vm.dDay(notice)),
+                      _period(
+                        period,
+                        detail?.how ?? '',
+                        vm.dDay(notice),
+                        judgement.verdict,
+                      ),
                     if (!isInfo && judgement.rows.isNotEmpty)
                       _conditions(judgement.rows),
                     if (detail != null && detail.note.isNotEmpty)
@@ -132,7 +139,7 @@ class NoticeDetailScreen extends StatelessWidget {
   }
 
   /// 신청 기간 · 마감 D-day · 신청 방법
-  Widget _period(String period, String how, DDay? dDay) {
+  Widget _period(String period, String how, DDay? dDay, Verdict verdict) {
     return _Section(
       children: [
         Wrap(
@@ -142,14 +149,7 @@ class NoticeDetailScreen extends StatelessWidget {
           children: [
             const _SectionTitle('신청 기간'),
             if (dDay != null)
-              Text(
-                dDay.text,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w900,
-                  color: dDay.urgent ? AppColors.checkText : AppColors.navy,
-                ),
-              ),
+              DuePill(dDay.text, dueLevelOf(dDay.daysLeft, verdict)),
           ],
         ),
         const SizedBox(height: 6),

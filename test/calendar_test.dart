@@ -234,7 +234,8 @@ void main() {
 
     await _tapSwitch(tester, '안 되는 공지 빼기');
     expect(_day('12월 17일, 마감 1건'), findsOneWidget);
-    expect(findText('12/17(목) 마감 · 지났어요'), findsOneWidget);
+    expect(findText('12/17(목) 마감'), findsOneWidget);
+    expect(findText('지났어요'), findsOneWidget);
   });
 
   testWidgets('달 넘기기: 12월 → 1월, 오늘을 누르면 돌아온다', (tester) async {

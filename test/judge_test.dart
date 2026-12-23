@@ -370,23 +370,23 @@ void main() {
     );
   });
 
-  test('D-day: 시작 전이면 시작 날도 알려 주고, 7일 이내면 급함', () {
-    (String, bool)? on(int id, int month, int day) {
+  test('D-day: 시작 전이면 시작 날도 알려 주고, 남은 날은 마감 기준으로 센다', () {
+    (String, int?)? on(int id, int month, int day) {
       final notice = demoNotices.firstWhere((n) => n.id == id);
       final d = dDayOf(notice, _detail(id), DateTime(2026, month, day, 18));
-      return d == null ? null : (d.text, d.urgent);
+      return d == null ? null : (d.text, d.daysLeft);
     }
 
-    expect(on(2261, 12, 21), ('내일 시작 · 마감 D-7', true));
-    expect(on(2264, 12, 21), ('12/28 시작 · 마감 D-14', false));
-    expect(on(2261, 12, 22), ('D-6', true)); // 시작한 날부터는 마감만
-    expect(on(2261, 12, 28), ('오늘 마감', true));
-    expect(on(2261, 12, 29), ('마감', false));
+    expect(on(2261, 12, 21), ('내일 시작 · 마감 D-7', 7));
+    expect(on(2264, 12, 21), ('12/28 시작 · 마감 D-14', 14));
+    expect(on(2261, 12, 22), ('D-6', 6)); // 시작한 날부터는 마감만
+    expect(on(2261, 12, 28), ('오늘 마감', 0));
+    expect(on(2261, 12, 29), ('마감', -1));
     expect(on(2265, 12, 21), isNull); // 원문에 날짜가 없는 공지
     expect(dDayOf(const Notice(id: 1), null, _today), isNull);
     // 조건을 정리하지 않은 공지는 목록에 적힌 기간으로 계산한다
-    expect(on(1945059, 12, 23), ('1/6 시작 · 마감 D-23', false));
-    expect(on(1945043, 12, 23), ('D-5', true));
+    expect(on(1945059, 12, 23), ('1/6 시작 · 마감 D-23', 23));
+    expect(on(1945043, 12, 23), ('D-5', 5));
   });
 
   test('안 되는 공지 = 미해당 · 마감 · 다른 전공 (안내는 아니다)', () {

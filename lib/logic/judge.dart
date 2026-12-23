@@ -232,10 +232,10 @@ String? expectedGraduation(int semesters) {
 
 /// 마감까지 남은 날 (예: D-7 · 내일 시작 · 마감 D-7)
 class DDay {
-  const DDay(this.text, {required this.urgent});
+  const DDay(this.text, {required this.daysLeft});
 
   final String text;
-  final bool urgent; // 마감 7일 이내
+  final int? daysLeft; // 마감까지 남은 날. 마감일이 없으면 null, 지났으면 음수
 }
 
 /// 신청 기간. 원문을 읽고 정리한 값이 먼저고, 없으면 목록의 공지에 적힌 값을 쓴다
@@ -255,7 +255,7 @@ DDay? dDayOf(Notice notice, Detail? detail, DateTime today) {
   final (:start, :end) = periodOf(notice, detail);
   final toStart = _daysUntil(start, today);
   final toEnd = _daysUntil(end, today);
-  if (toEnd != null && toEnd < 0) return const DDay('마감', urgent: false);
+  if (toEnd != null && toEnd < 0) return DDay('마감', daysLeft: toEnd);
 
   final notStarted = toStart != null && toStart > 0;
   final parts = [
@@ -267,7 +267,7 @@ DDay? dDayOf(Notice notice, Detail? detail, DateTime today) {
       '${notStarted ? '마감 ' : ''}D-$toEnd',
   ];
   if (parts.isEmpty) return null;
-  return DDay(parts.join(' · '), urgent: toEnd != null && toEnd <= 7);
+  return DDay(parts.join(' · '), daysLeft: toEnd);
 }
 
 String _number(num n) => n % 1 == 0 ? '${n.toInt()}' : '$n';

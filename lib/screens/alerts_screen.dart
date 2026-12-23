@@ -81,7 +81,13 @@ class _AlertsScreenState extends State<AlertsScreen> {
                   noticeVm.load();
                 },
               ),
-            for (final due in soon) _DueCard(due),
+            for (final due in soon)
+              _DueCard(
+                due,
+                profile == null
+                    ? null
+                    : noticeVm.judgementOf(due.notice, profile).verdict,
+              ),
             const _SectionTitle('새 공지 · 판정 바뀜'),
             if (vm.alerts.isEmpty || profile == null)
               const _Empty()
@@ -213,9 +219,10 @@ class _Card extends StatelessWidget {
 
 /// ① 담아 둔 공지 중 마감이 7일 안인 것
 class _DueCard extends StatelessWidget {
-  const _DueCard(this.due);
+  const _DueCard(this.due, this.verdict);
 
   final Due due;
+  final Verdict? verdict; // 내 조건을 아직 못 읽었으면 null
 
   @override
   Widget build(BuildContext context) {
@@ -224,7 +231,7 @@ class _DueCard extends StatelessWidget {
       onTap: () => _open(context, due.notice),
       child: Row(
         children: [
-          DdayBox(due.daysLeft),
+          DdayBox(due.daysLeft, verdict),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

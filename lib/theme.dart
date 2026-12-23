@@ -29,7 +29,9 @@ abstract final class AppColors {
   static const okBg = Color(0xFFDBEAFE); // 지원 가능
   static const okText = Color(0xFF1D4ED8);
   static const checkBg = Color(0xFFFEF3C7); // 확인 필요
-  static const checkText = Color(0xFF92400E); // 확인 필요 글자 · 마감 7일 이내 D-day
+  static const checkText = Color(0xFF92400E); // 확인 필요 글자
+  static const soonBg = Color(0xFFFFEDD5); // 마감 D-4~D-7 바탕
+  static const soonText = Color(0xFF9A3412); // 마감 D-4~D-7 글자
   static const endedText = Color(0xFF5E5F64); // 마감 · 조건 미정리 글자
   static const rawLine = Color(0xFFB0B1B7); // 조건 미정리 테두리
   static const planDot = Color(0xFFD97706); // 달력에서 담은 공지의 점

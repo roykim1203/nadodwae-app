@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../logic/calendar.dart';
+import '../logic/deadline.dart';
 import '../models/period.dart';
 import '../models/profile.dart';
 import '../screens/notice_detail_screen.dart';
 import '../theme.dart';
 import '../viewmodels/notice_view_model.dart';
+import 'due_pill.dart';
 import 'keep_words.dart';
 import 'motion.dart';
 import 'notice_card.dart';
@@ -25,6 +27,7 @@ class DeadlineCard extends StatelessWidget {
     final (:notice, :daysLeft) = item.due;
     final left = daysLeft ?? 0;
     final isPast = left < 0;
+    final verdict = vm.judgementOf(notice, profile).verdict;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -49,7 +52,7 @@ class DeadlineCard extends StatelessWidget {
                   runSpacing: 4,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    VerdictPill(vm.judgementOf(notice, profile).verdict),
+                    VerdictPill(verdict),
                     if (item.planned)
                       const NoticePill('담은 공지', tone: PillTone.warn),
                     NoticePill(notice.source),
@@ -68,14 +71,28 @@ class DeadlineCard extends StatelessWidget {
                     color: isPast ? AppColors.muted : AppColors.text,
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  '${dayText(item.day)} 마감 · ${isPast
-                      ? '지났어요'
-                      : left == 0
-                      ? '오늘까지'
-                      : 'D-$left'}',
-                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      '${dayText(item.day)} 마감',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.muted,
+                      ),
+                    ),
+                    DuePill(
+                      isPast
+                          ? '지났어요'
+                          : left == 0
+                          ? '오늘 마감'
+                          : 'D-$left',
+                      dueLevelOf(left, verdict),
+                    ),
+                  ],
                 ),
               ],
             ),

@@ -1,9 +1,11 @@
 // 공지 카드 — 목록에서 공지 한 건을 보여 준다. (모양 기준: docs/design.md 5절 "공지 카드")
 import 'package:flutter/material.dart';
 
+import '../logic/deadline.dart';
 import '../logic/judge.dart';
 import '../models/notice.dart';
 import '../theme.dart';
+import 'due_pill.dart';
 import 'keep_words.dart';
 import 'verdict_pill.dart';
 
@@ -124,7 +126,9 @@ class NoticeCard extends StatelessWidget {
                     Expanded(
                       child: Wrap(
                         alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         spacing: 8,
+                        runSpacing: 4,
                         children: [
                           Text(
                             notice.dateText,
@@ -134,15 +138,9 @@ class NoticeCard extends StatelessWidget {
                             ),
                           ),
                           if (due != null)
-                            Text(
+                            DuePill(
                               due.text,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                                color: due.urgent
-                                    ? AppColors.checkText
-                                    : AppColors.navy,
-                              ),
+                              dueLevelOf(due.daysLeft, judgement.verdict),
                             ),
                         ],
                       ),
