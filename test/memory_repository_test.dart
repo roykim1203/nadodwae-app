@@ -46,6 +46,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 1)); // 숨은 내 조건 탭이 전공 목록을 마저 읽게
 
-    expect(findTextContaining('유한재단 장학생 선발'), findsOneWidget);
+    // 오늘 날짜에 따라 판정과 순서가 달라지므로, 날짜와 상관없는 건수로 확인한다
+    final shown = demoNotices.where((n) => !n.isHiring).length;
+    expect(findText('$shown건'), findsOneWidget);
   });
 }

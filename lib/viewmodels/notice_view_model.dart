@@ -152,6 +152,7 @@ class NoticeViewModel extends ChangeNotifier {
     _notices = fetched.notices;
     _details = {for (final d in fetched.details) d.id: d};
     _conditions = fetched.conditions;
+    _changes = const []; // 새로 읽으면 "방금 바뀐 공지"는 제자리 묶음으로 간다
     final arrived = firstSeen(_notices, _seen);
     _arrivals = [..._arrivals, ...arrived];
     final ids = [for (final n in arrived) n.id];
@@ -267,20 +268,30 @@ class NoticeViewModel extends ChangeNotifier {
   int noticesUsing(String profileField) =>
       countNoticesUsing(profileField, _conditions);
 
-  /// 마지막으로 내 조건을 저장했을 때 판정이 바뀐 공지 (목록 순서).
-  /// 목록의 안내와 배지, "판정 바뀜" 알림이 같이 쓴다
+  /// 마지막으로 내 조건을 저장했을 때 판정이 바뀐 공지 (마감 가까운 순). 목록을 새로 읽으면 비운다.
+  /// 목록의 "방금 바뀐 공지"와 배지, "판정 바뀜" 알림이 같이 쓴다
   List<VerdictChange> _changes = const [];
   List<VerdictChange> get changes => _changes;
 
+  /// 내 조건을 저장한 횟수. 목록이 저장할 때마다 처음 모습("모두", 맨 위)으로 돌아가는 데 쓴다
+  int _saves = 0;
+  int get saves => _saves;
+
   /// 저장 전후의 판정을 비교해 [changes]에 남긴다
   void compareVerdicts(Profile before, Profile after) {
-    final changes = <VerdictChange>[];
+    final changes = <int, VerdictChange>{};
     for (final n in _notices) {
       final from = judgementOf(n, before).verdict;
       final to = judgementOf(n, after).verdict;
-      if (from != to) changes.add(VerdictChange(n, from: from, to: to));
+      if (from != to) changes[n.id] = VerdictChange(n, from: from, to: to);
     }
-    _changes = changes;
+    _changes = [
+      for (final due in sortByDeadline([
+        for (final c in changes.values) dueOf(c.notice),
+      ]))
+        changes[due.notice.id]!,
+    ];
+    _saves++;
     notifyListeners();
   }
 

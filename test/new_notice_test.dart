@@ -223,15 +223,13 @@ void main() {
 
   testWidgets('고른 분류 때문에 안 보이는 공지도 점으로 알리고, 분류를 풀면 점이 사라진다', (tester) async {
     final repository = await pumpSeedApp(tester);
-    await tester.tap(find.widgetWithText(ChoiceChip, '학사'));
-    await tester.pumpAndSettle();
+    await pickCategory(tester, '학사');
     repository.notices.add(_new); // 일반 공지
     await _merged(tester);
     expect(_banner, findsNothing);
     expect(_dotted('전체'), findsOneWidget);
     expect(_dots, findsNWidgets(2)); // 전체 · GLC
-    await tester.tap(find.widgetWithText(ChoiceChip, '전체'));
-    await tester.pumpAndSettle();
+    await pickCategory(tester, '전체');
     expect(_dots, findsNothing);
     expect(_ids(tester).first, 2270);
   });

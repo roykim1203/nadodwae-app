@@ -21,7 +21,7 @@ enum Verdict {
   const Verdict(this.label);
   final String label;
 
-  /// "안 되는 공지"(안내는 아니다) — 목록에서 숨기기와 알림에서 빼기가 이 같은 규칙을 쓴다
+  /// "안 되는 공지"(안내는 아니다) — 목록의 묶음(logic/groups.dart)과 알림에서 빼기가 이 같은 규칙을 쓴다
   bool get isBlocked => this == no || this == closed || this == other;
 }
 

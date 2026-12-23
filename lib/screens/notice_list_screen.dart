@@ -1,5 +1,6 @@
 // 화면 1 — 공지 목록: json-server GET → FutureBuilder로 로딩 · 오류 · 빈 · 데이터 4상태
 // 맨 위 4칸(전체 · 연세대 · GLC · 내 전공)으로 올라온 곳을 나눠 본다(규칙은 logic/scope.dart).
+// 그 아래 칩으로 판정을 골라 보고, "모두"에서는 판정별로 묶어 보여 준다(규칙은 logic/groups.dart).
 // 카드마다 내 조건으로 판정한 배지를 보여 준다. 판정 규칙은 여기 쓰지 않는다(logic/judge.dart).
 // 오른쪽 위 종은 받은 알림으로 간다. (모양 기준: docs/design.md 5절)
 // 새 공지는 배너로 내려왔다가 목록 첫 카드 자리로 합쳐지고, 상세를 열 때까지 맨 위에 있다(6절).
@@ -9,6 +10,7 @@ import 'package:provider/provider.dart';
 
 import '../config.dart';
 import '../logic/alerts.dart';
+import '../logic/groups.dart';
 import '../logic/judge.dart';
 import '../logic/scope.dart';
 import '../models/notice.dart';
@@ -31,13 +33,13 @@ import '../widgets/state_views.dart';
 import 'alerts_screen.dart';
 import 'notice_detail_screen.dart';
 
-/// 분류 칩. 교원 채용 공고(채용)는 학생용이 아니라서 칩에 넣지 않고 숨긴다
-const _filters = ['일반', '학사', '장학', '취업', '모집'];
+/// 분류 메뉴. 교원 채용 공고(채용)는 학생용이 아니라서 메뉴에 넣지 않고 숨긴다
+const _categories = ['일반', '학사', '장학', '취업', '모집'];
 
 /// 목록의 한 줄: 공지와 내 조건으로 본 판정
 typedef _Item = ({Notice notice, Judgement judgement});
 
-/// StatefulWidget: 고른 칸 · 분류 · 숨김 여부는 이 화면에서만 쓰는 값이라 setState로 바꾼다.
+/// StatefulWidget: 고른 칸 · 판정 · 분류는 이 화면에서만 쓰는 값이라 setState로 바꾼다.
 /// 공지 데이터는 여러 화면이 같이 보므로 NoticeViewModel(Provider)에 있다.
 class NoticeListScreen extends StatefulWidget {
   const NoticeListScreen({super.key});
@@ -49,15 +51,18 @@ class NoticeListScreen extends StatefulWidget {
 class _NoticeListScreenState extends State<NoticeListScreen>
     with SingleTickerProviderStateMixin {
   NoticeScope _scope = NoticeScope.all; // 맨 위 4칸 중 고른 칸
+  VerdictGroup? _group; // 고른 판정 칩. null = 모두
   String? _category; // null = 전체
   bool _showHiring = false; // 숨긴 채용 공고를 잠깐 펼쳐 봄
   bool? _hideHiring; // 알림 설정의 "교원 채용 공고 숨기기"
   bool _onlyEligible = true; // 알림 설정의 "안 되는 공지는 알리지 않기"
-  bool _hideBlocked = false; // 안 되는 공지(미해당 · 마감 · 다른 전공) 숨기기
+  bool _showBlocked = false; // "모두"에서 접어 둔 안 되는 공지를 펼쳐 봄
 
   /// 아직 뒤집지 않은 배지: 공지 번호 → 이전 판정. 뒤집기 시작하면 빼서 반복하지 않는다
   Map<int, Verdict> _toFlip = {};
   List<VerdictChange> _seenChanges = const [];
+  int _seenSaves = 0;
+  final _topKey = GlobalKey(); // 목록 맨 위로 올라갈 때 쓴다
 
   // ── 새 공지가 목록으로 합쳐지는 움직임 (모양은 widgets/new_notice_banner.dart) ──
   late final AnimationController _merge;
@@ -119,16 +124,25 @@ class _NoticeListScreenState extends State<NoticeListScreen>
       _showHiring = false; // 스위치를 다시 켜면 펼쳐 둔 것도 접는다
     }
 
-    final changes = context.watch<NoticeViewModel>().changes;
-    if (identical(changes, _seenChanges)) return;
-    _seenChanges = changes;
-    _toFlip = {for (final c in changes) c.notice.id: c.from};
-    // 숨겨 둔 공지의 판정이 바뀌었을 수 있으므로 모두 보이게 한다
-    if (changes.isNotEmpty) {
-      _scope = NoticeScope.all;
-      _category = null;
-      _hideBlocked = false;
+    final vm = context.watch<NoticeViewModel>();
+    if (!identical(vm.changes, _seenChanges)) {
+      _seenChanges = vm.changes;
+      _toFlip = {for (final c in vm.changes) c.notice.id: c.from};
     }
+    // 내 조건을 저장했다: 바뀐 공지가 걸러지거나 화면 밖에 있지 않게 처음 모습으로 돌아간다
+    if (vm.saves != _seenSaves) {
+      _seenSaves = vm.saves;
+      _scope = NoticeScope.all;
+      _group = null;
+      _category = null;
+      _showBlocked = false;
+      _afterBuild(_goTop);
+    }
+  }
+
+  void _goTop() {
+    final top = _topKey.currentContext;
+    if (top != null) Scrollable.maybeOf(top)?.position.jumpTo(0);
   }
 
   @override
@@ -159,6 +173,7 @@ class _NoticeListScreenState extends State<NoticeListScreen>
                       physics: const AlwaysScrollableScrollPhysics(),
                       slivers: [
                         SliverToBoxAdapter(
+                          key: _topKey,
                           child: _Header(
                             profile: profileVm.profile,
                             onProfile: () => tabs.go(HomeTab.profile),
@@ -391,84 +406,116 @@ class _NoticeListScreenState extends State<NoticeListScreen>
             : n.category == _category)
           (notice: n, judgement: vm.judgementOf(n, profile)),
     ];
-    final visible = [
-      for (final item in inCategory)
-        if (!_hideBlocked || !item.judgement.verdict.isBlocked) item,
-    ];
+    // 고른 칩의 공지만 남긴다. 묶는 규칙은 logic/groups.dart
+    VerdictGroup groupIn(_Item i) => groupOf(i.judgement.verdict);
+    final byId = {
+      for (final i in inCategory)
+        if (_group == null || groupIn(i) == _group) i.notice.id: i,
+    };
     // 새 공지는 읽을 때까지 맨 위에 둔다. 알리지 않는 새 공지(안 되는 공지)는 알린 것 다음이다
-    final byId = {for (final i in visible) i.notice.id: i};
-    final pinned = [for (final id in vm.pinned) ?byId[id]];
     bool isTold(_Item i) =>
         shouldAnnounce(i.judgement.verdict, onlyEligible: _onlyEligible);
-    // 다른 전공 공지는 볼 공지 뒤로, 끝난 공지는 맨 뒤로 보낸다. 앱을 켰을 때 내가 볼 공지가 먼저 보이게
-    final rest = visible.where((i) => !vm.pinned.contains(i.notice.id));
-    bool isPast(_Item i) => i.judgement.verdict == Verdict.closed;
-    bool isOther(_Item i) => i.judgement.verdict == Verdict.other;
-    final past = rest.where(isPast).toList();
-    final open = [
-      ...pinned.where(isTold),
-      ...pinned.where((i) => !isTold(i)),
-      ...rest.where((i) => !isPast(i) && !isOther(i)),
-      ...rest.where(isOther),
+    // 방금 저장해 판정이 바뀐 공지는 "모두"의 맨 위 묶음에서 배지를 뒤집는다.
+    // 제자리에 두면 미해당으로 바뀐 공지가 접힌 묶음에 들어가 보이지 않는다
+    final changedIds = {
+      if (_group == null)
+        for (final c in vm.changes) c.notice.id,
+    };
+    final pinned = [
+      for (final id in vm.pinned)
+        if (byId[id] case final i?
+            when vm.isNew(i.notice) || !changedIds.contains(id))
+          i,
     ];
+    final first = [...pinned.where(isTold), ...pinned.where((i) => !isTold(i))];
+    final firstIds = {for (final i in first) i.notice.id};
+    final changed = [
+      for (final id in changedIds)
+        if (!firstIds.contains(id)) ?byId[id],
+    ];
+    List<_Item> inGroup(VerdictGroup group) => [
+      for (final due in orderIn(group, [
+        for (final i in byId.values)
+          if (groupIn(i) == group &&
+              !firstIds.contains(i.notice.id) &&
+              !changedIds.contains(i.notice.id))
+            vm.dueOf(i.notice),
+      ]))
+        byId[due.notice.id]!,
+    ];
+    // 칩을 골랐으면 한 묶음뿐이라 제목 없이 이어서 보여 준다
+    if (_group case final group?) first.addAll(inGroup(group));
+
     // 배너로 알리는 공지는 합쳐질 때까지 목록에서 자리만 잡아 둔다
     final landing = _landing = still ? null : byId[arrived?.id];
-    if (landing != null) open.remove(landing);
+    if (landing != null) first.remove(landing);
 
     _shown = byId.keys.toSet();
     _missed.removeWhere(
       (n, scopes) =>
           scopes.isEmpty || _shown.contains(n.id) || !vm.isNew(n), // 이제 봤다
     );
-    final blockedCount = inCategory.length - visible.length;
-    int count(Verdict v) =>
-        inCategory.where((item) => item.judgement.verdict == v).length;
-    // 분류를 고르면 채용은 어차피 대상이 아니라서, 숨김 안내는 '전체'에서만 보여 준다
-    final hiringCount = _category == null && hideHiring
+    int count(VerdictGroup g) =>
+        inCategory.where((i) => groupIn(i) == g).length;
+    // 채용은 안 되는 공지라, 칩이나 분류를 고르면 어차피 나오지 않는다. 숨김 안내는 다 볼 때만 보여 준다
+    final hiringCount = _group == null && _category == null && hideHiring
         ? scoped.where((n) => n.isHiring).length
         : 0;
 
+    // 묶음 제목. 위에 아무것도 없는 첫 제목은 건수 줄에 붙인다
+    var isFirst = first.isEmpty && landing == null;
+    Widget title(String text, {Widget? action}) {
+      final widget = _GroupTitle(text, isFirst: isFirst, action: action);
+      isFirst = false;
+      return SliverToBoxAdapter(child: widget);
+    }
+
+    final blocked = _group == null ? inGroup(VerdictGroup.blocked) : const [];
     return [
       ...top(),
-      // 전공 공지는 몇 건뿐이라 분류로 더 나누지 않는다
-      if (!isMajorScope)
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          sliver: SliverToBoxAdapter(child: _filterChips()),
-        ),
-      SliverToBoxAdapter(
-        child: _countLine(
-          '${inCategory.length}건 · 지원 가능 ${count(Verdict.ok)}'
-          ' · 확인 필요 ${count(Verdict.check)}',
-        ),
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        sliver: SliverToBoxAdapter(child: _groupChips(count)),
       ),
-      if (visible.isEmpty)
+      SliverToBoxAdapter(child: _countLine(byId.length)),
+      if (byId.isEmpty)
+        SliverToBoxAdapter(child: EmptyView(message: _emptyMessage())),
+      if (landing != null) _slot(landing, vm, gap: first.isEmpty ? 0 : 12),
+      _cards(first, vm),
+      if (changed.isNotEmpty) ...[title('방금 바뀐 공지'), _cards(changed, vm)],
+      if (_group == null)
+        for (final group in VerdictGroup.chips)
+          if (inGroup(group) case final items when items.isNotEmpty) ...[
+            title(group.title),
+            _cards(items, vm),
+          ],
+      if (blocked.isNotEmpty && !_showBlocked)
         SliverToBoxAdapter(
-          child: EmptyView(
-            message: [
-              '지금 볼 수 있는',
-              if (_scope != NoticeScope.all) _scope.label,
-              ?_category,
-              '공지가 없어요.',
-            ].join(' '),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(16, isFirst ? 4 : 24, 16, 0),
+            child: OutlinedButton.icon(
+              onPressed: () => setState(() => _showBlocked = true),
+              icon: const Icon(Icons.expand_more, size: 20),
+              label: Text('안 되는 공지 ${blocked.length}건 보기'),
+            ),
           ),
         ),
-      if (landing != null) _slot(landing, vm, gap: open.isEmpty ? 0 : 12),
-      _cards(open, vm),
-      if (past.isNotEmpty) ...[
-        SliverToBoxAdapter(child: _PastTitle('지난 공지 ${past.length}건')),
-        _cards(past, vm),
+      if (blocked.isNotEmpty && _showBlocked) ...[
+        title(
+          '안 되는 공지 ${blocked.length}건',
+          action: TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(56, 44)),
+            onPressed: () => setState(() => _showBlocked = false),
+            child: const Text(
+              '접기',
+              semanticsLabel: '안 되는 공지 접기',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ),
+        _cards([...blocked], vm),
       ],
       const SliverToBoxAdapter(child: SizedBox(height: 12)),
-      if (blockedCount > 0)
-        SliverToBoxAdapter(
-          child: _hiddenLine(
-            '안 되는 공지 $blockedCount건은 숨겼어요',
-            action: '보기',
-            actionLabel: '안 되는 공지 보기',
-            onPressed: () => setState(() => _hideBlocked = false),
-          ),
-        ),
       if (hiringCount > 0)
         SliverToBoxAdapter(
           child: _hiddenLine(
@@ -477,11 +524,35 @@ class _NoticeListScreenState extends State<NoticeListScreen>
                 : '교원 채용 공고 $hiringCount건은 숨겼어요',
             action: _showHiring ? '숨기기' : '보기',
             actionLabel: '교원 채용 공고 ${_showHiring ? '숨기기' : '보기'}',
-            onPressed: () => setState(() => _showHiring = !_showHiring),
+            onPressed: () => setState(() {
+              _showHiring = !_showHiring;
+              if (_showHiring) _showBlocked = true; // 접힌 묶음에 들어가서 같이 펼친다
+            }),
           ),
         ),
       const SliverToBoxAdapter(child: SizedBox(height: 24)),
     ];
+  }
+
+  /// 보여 줄 공지가 없을 때: 비었다는 사실과 다음에 할 일
+  String _emptyMessage() {
+    final what = switch (_group) {
+      null => '볼 수 있는',
+      VerdictGroup.eligible => '지원할 수 있는',
+      VerdictGroup.check => '확인이 필요한',
+      _ => '안내',
+    };
+    final where = [
+      if (_scope != NoticeScope.all) _scope.label,
+      ?_category,
+    ].map((w) => '$w ').join();
+    final next = switch (_group) {
+      _ when _category != null => ' 분류를 전체로 바꿔 보세요.',
+      null => '',
+      VerdictGroup.eligible => ' 확인 필요도 살펴보세요.',
+      _ => ' 모두에서 다른 공지를 살펴보세요.',
+    };
+    return '지금 $what $where공지가 없어요.$next';
   }
 
   Widget _cards(List<_Item> items, NoticeViewModel vm) {
@@ -576,56 +647,65 @@ class _NoticeListScreenState extends State<NoticeListScreen>
     );
   }
 
-  /// 6개가 폭 360에서도 한 줄에 들어가게 칩의 안쪽 여백을 줄였다
-  Widget _filterChips() {
+  /// 판정 칩: 모두 · 지원 가능 · 확인 필요 · 안내. 하나만 고른다.
+  /// 4개가 폭 360에서도 한 줄에 들어가게 칩의 안쪽 여백을 줄였다
+  Widget _groupChips(int Function(VerdictGroup) count) {
     return Wrap(
       spacing: 4,
       children: [
-        for (final c in [null, ..._filters])
+        for (final g in [null, ...VerdictGroup.chips])
           ChoiceChip(
-            label: Text(c ?? '전체'),
+            label: Text(g == null ? '모두' : '${g.label} ${count(g)}'),
             labelPadding: const EdgeInsets.symmetric(horizontal: 4),
             showCheckmark: false, // 체크 표시가 끼면 칩 너비가 바뀌어 옆 칩이 밀린다
-            selected: _category == c,
-            onSelected: (_) => setState(() => _category = c),
+            selected: _group == g,
+            onSelected: (_) => setState(() => _group = g),
           ),
       ],
     );
   }
 
-  /// 칩 아래 줄: 판정별 건수 · "안 되는 공지 숨기기" 스위치 (이 화면에서만 쓰고 저장하지 않는다)
-  Widget _countLine(String counts) {
-    void toggle(bool value) => setState(() => _hideBlocked = value);
-
+  /// 칩 아래 줄: 건수 · 분류 메뉴 (이 화면에서만 쓰고 저장하지 않는다)
+  Widget _countLine(int count) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 16, 4),
+      padding: const EdgeInsets.fromLTRB(20, 0, 12, 0),
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 8,
         children: [
           Text(
-            counts,
+            '$count건',
             style: const TextStyle(fontSize: 12, color: AppColors.muted),
           ),
-          // 글자를 눌러도 스위치가 바뀌고, 화면 낭독기는 글자와 스위치를 하나로 읽는다
-          MergeSemantics(
-            child: InkWell(
-              onTap: () => toggle(!_hideBlocked),
+          PopupMenuButton<String>(
+            tooltip: '분류 고르기',
+            initialValue: _category ?? '',
+            // 메뉴는 null을 고르지 않은 것으로 여겨서, 전체를 빈 글자로 적는다
+            onSelected: (c) => setState(() => _category = c.isEmpty ? null : c),
+            itemBuilder: (_) => [
+              for (final c in ['', ..._categories])
+                PopupMenuItem(value: c, child: Text(c.isEmpty ? '전체' : c)),
+            ],
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Flexible(
+                  Flexible(
                     child: Text(
-                      '안 되는 공지 숨기기',
-                      style: TextStyle(
+                      '분류: ${_category ?? '전체'}',
+                      style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 4),
-                  Switch(value: _hideBlocked, onChanged: toggle),
+                  const Icon(
+                    Icons.arrow_drop_down,
+                    size: 22,
+                    color: AppColors.navy,
+                  ),
                 ],
               ),
             ),
@@ -703,26 +783,35 @@ class _DottedLabel extends StatelessWidget {
   }
 }
 
-/// 끝난 공지들 위의 제목
-class _PastTitle extends StatelessWidget {
-  const _PastTitle(this.text);
+/// 묶음 제목
+class _GroupTitle extends StatelessWidget {
+  const _GroupTitle(this.text, {required this.isFirst, this.action});
 
   final String text;
+  final bool isFirst; // 위에 다른 카드가 없다
+  final Widget? action; // 접기
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 10),
-      child: Semantics(
-        header: true,
-        child: Text(
-          text,
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w900,
-            letterSpacing: -0.4,
+      padding: EdgeInsets.fromLTRB(20, isFirst ? 4 : 24, 16, 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                text,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -0.4,
+                ),
+              ),
+            ),
           ),
-        ),
+          ?action,
+        ],
       ),
     );
   }

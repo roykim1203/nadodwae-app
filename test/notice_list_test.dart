@@ -1,4 +1,4 @@
-// 목록 화면 테스트 — 4상태 · 최신순 · 분류 칩 · 판정 배지 · 숨기기. 가짜 Repository를 넣어 서버 없이 돈다.
+// 목록 화면 테스트 — 4상태 · 최신순 · 분류 메뉴 · 판정 배지 · 채용 숨기기(묶음은 groups_test.dart). 가짜 Repository를 넣어 서버 없이 돈다.
 import 'package:final_starter/logic/judge.dart';
 import 'package:final_starter/main.dart';
 import 'package:final_starter/models/notice.dart';
@@ -15,7 +15,13 @@ import 'fakes.dart';
 /// 분류가 섞인 공지 (지어낸 값). 일부러 날짜순이 아니게 둔다
 const _mixed = [
   Notice(id: 1, title: '견본 장학', category: '장학', date: '2026-12-10'),
-  Notice(id: 2, title: '견본 채용', category: '채용', date: '2026-12-16'),
+  Notice(
+    id: 2,
+    title: '견본 채용',
+    category: '채용',
+    date: '2026-12-16',
+    kind: NoticeKind.staff,
+  ),
   Notice(
     id: 3,
     title: '견본 전공 실험',
@@ -30,8 +36,6 @@ Finder _inCard(int id, String text) => find.descendant(
   of: find.byWidgetPredicate((w) => w is NoticeCard && w.notice.id == id),
   matching: findText(text),
 );
-
-Finder _chip(String label) => find.widgetWithText(ChoiceChip, label);
 
 /// 지금 보이는 카드의 제목을 위에서부터
 List<String> _titles(WidgetTester tester) => [
@@ -71,28 +75,31 @@ void main() {
     expect(findText('견본 장학 공지'), findsOneWidget);
   });
 
-  testWidgets('분류 칩: 고른 분류만 보이고, 없는 분류는 안내가 보인다', (tester) async {
+  testWidgets('분류 메뉴: 고른 분류만 보이고, 없는 분류는 안내가 보인다', (tester) async {
+    longScreen(tester);
     await tester.pumpWidget(
       AppRoot(repository: FakeNoticeRepository(seed: _mixed)),
     );
     await tester.pumpAndSettle();
-    expect(_chip('채용'), findsNothing); // 채용은 칩으로 두지 않는다
-
-    await tester.tap(_chip('장학'));
+    await tester.tap(findText('분류: 전체'));
     await tester.pumpAndSettle();
+    expect(findText('채용'), findsNothing); // 채용은 메뉴에 두지 않는다
+    await tester.tap(find.widgetWithText(PopupMenuItem<String>, '장학'));
+    await tester.pumpAndSettle();
+    expect(findText('분류: 장학'), findsOneWidget);
     expect(_titles(tester), ['견본 장학']);
     expect(findTextContaining('교원 채용 공고'), findsNothing);
 
-    await tester.tap(_chip('취업'));
-    await tester.pumpAndSettle();
-    expect(findText('지금 볼 수 있는 취업 공지가 없어요.'), findsOneWidget);
+    await pickCategory(tester, '취업');
+    expect(findText('지금 볼 수 있는 취업 공지가 없어요. 분류를 전체로 바꿔 보세요.'), findsOneWidget);
 
-    await tester.tap(_chip('전체'));
-    await tester.pumpAndSettle();
-    expect(_titles(tester), ['견본 장학', '견본 전공 실험']); // 다른 전공은 뒤로
+    await pickCategory(tester, '전체');
+    expect(_titles(tester), ['견본 장학']); // 다른 전공은 접어 둔다
+    await showBlocked(tester);
+    expect(_titles(tester), ['견본 장학', '견본 전공 실험']);
   });
 
-  testWidgets('교원 채용 공고: 처음엔 숨기고, 보기를 누르면 날짜순 자리에 보인다', (tester) async {
+  testWidgets('교원 채용 공고: 처음엔 숨기고, 보기를 누르면 안 되는 공지를 펼쳐 보여 준다', (tester) async {
     longScreen(tester);
     await tester.pumpWidget(
       AppRoot(repository: FakeNoticeRepository(seed: _mixed)),
@@ -103,7 +110,7 @@ void main() {
 
     await tester.tap(findText('보기'));
     await tester.pumpAndSettle();
-    expect(_titles(tester), ['견본 채용', '견본 장학', '견본 전공 실험']);
+    expect(_titles(tester), ['견본 장학', '견본 채용', '견본 전공 실험']);
 
     await tester.tap(findText('숨기기'));
     await tester.pumpAndSettle();
@@ -111,10 +118,12 @@ void main() {
   });
 
   testWidgets('카드: 전공 알약이 보이고, 화면 낭독기는 제목, 판정 순서로 읽는다', (tester) async {
+    longScreen(tester);
     await tester.pumpWidget(
       AppRoot(repository: FakeNoticeRepository(seed: _mixed)),
     );
     await tester.pumpAndSettle();
+    await showBlocked(tester); // 다른 전공 공지는 접어 둔다
 
     expect(findText('바이오생활공학'), findsOneWidget);
     expect(
@@ -127,7 +136,7 @@ void main() {
 
   testWidgets('안내 공지 카드에는 이유 줄 없이 "안내" 배지만 있다', (tester) async {
     await pumpSeedApp(tester, notices: [demoNotice(1945058)]);
-    expect(findText('안내'), findsOneWidget);
+    expect(_inCard(1945058, '안내'), findsOneWidget);
     expect(findTextContaining('신청 없이 확인하는 공지'), findsNothing);
   });
 
@@ -142,7 +151,8 @@ void main() {
       AppRoot(repository: FakeNoticeRepository(seed: _mixed)),
     );
     await tester.pumpAndSettle(); // 넘치면 여기서 오류가 나 실패한다
-    expect(_titles(tester), ['견본 장학', '견본 전공 실험']); // 다른 전공은 뒤로
+    await showBlocked(tester);
+    expect(_titles(tester), ['견본 장학', '견본 전공 실험']);
 
     // 판정 배지 · D-day · 내 조건 카드가 모두 있는 화면도 같다
     await tester.pumpWidget(const SizedBox());
@@ -161,76 +171,10 @@ void main() {
     expect(_inCard(2265, '누구나'), findsOneWidget);
     // 마감 배지가 있으면 D-day 자리에 "마감"을 또 쓰지 않는다
     expect(_inCard(2253, '마감'), findsOneWidget);
-    expect(findText('6건 · 지원 가능 3 · 확인 필요 1'), findsOneWidget);
-  });
-
-  testWidgets('안 되는 공지 숨기기: 켜면 빠지고, 맨 아래 보기를 누르면 돌아온다', (tester) async {
-    // 전공 배정 전: 2258 · 2261은 미해당, 2253은 마감
-    await pumpSeedApp(
-      tester,
-      profile: const Profile(major: '', semesters: 4, gpa: 3.2, korean: true),
-    );
-    List<int> ids() => [
-      for (final c in tester.widgetList<NoticeCard>(find.byType(NoticeCard)))
-        c.notice.id,
-    ];
-    expect(ids(), [2265, 2264, 2261, 2258, 2250, 2253]); // 끝난 2253은 맨 뒤
-    expect(findTextContaining('안 되는 공지 3건'), findsNothing);
-
-    await tester.tap(findText('안 되는 공지 숨기기'));
-    await tester.pumpAndSettle();
-    expect(ids(), [2265, 2264, 2250]); // 누구나 · 확인 필요는 남는다
-    expect(findText('안 되는 공지 3건은 숨겼어요'), findsOneWidget);
-
-    await tester.tap(findText('보기'));
-    await tester.pumpAndSettle();
-    expect(ids(), hasLength(6));
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
-  });
-
-  testWidgets('다른 전공 공지는 더 최신이어도 볼 공지 뒤, 끝난 공지 앞에 있다', (tester) async {
-    // 3487952: 바이오생활공학 공지(12/22)로 넷 중 가장 최신이다
-    final notices = [
-      for (final id in [3487952, 2265, 2250, 100506]) demoNotice(id),
-    ];
-    List<int> ids() => [
-      for (final c in tester.widgetList<NoticeCard>(find.byType(NoticeCard)))
-        c.notice.id,
-    ];
-    await pumpSeedApp(tester, notices: notices);
-    expect(_inCard(3487952, '다른 전공'), findsOneWidget);
-    expect(ids(), [2265, 2250, 3487952, 100506]);
-    expect(findTextContaining('4건 ·'), findsOneWidget); // 건수는 그대로
-
-    // 그 전공 학생에게는 날짜 순서 그대로 맨 앞이다
-    await tester.pumpWidget(const SizedBox());
-    await pumpSeedApp(
-      tester,
-      notices: notices,
-      profile: const Profile(major: '바이오생활공학'),
-    );
-    expect(ids().first, 3487952);
-  });
-
-  testWidgets('끝난 공지는 "지난 공지" 제목 아래로 간다', (tester) async {
-    // 2265(12/18)와 2261(12/15) 사이에 끼는 끝난 공지들
-    final ids = [2265, 2253, 100506, 2250];
-    await pumpSeedApp(tester, notices: [for (final id in ids) demoNotice(id)]);
-    final heading = tester.getTopLeft(findText('지난 공지 2건')).dy;
-    double top(int id) => tester
-        .getTopLeft(
-          find.byWidgetPredicate((w) => w is NoticeCard && w.notice.id == id),
-        )
-        .dy;
-    expect(top(2265), lessThan(top(2250)));
-    expect(top(2250), lessThan(heading));
-    expect(heading, lessThan(top(100506)));
-    expect(top(100506), lessThan(top(2253))); // 그 안에서는 최신순
-
-    // 끝난 공지를 숨기면 제목도 없다
-    await tester.tap(findText('안 되는 공지 숨기기'));
-    await tester.pumpAndSettle();
-    expect(findTextContaining('지난 공지'), findsNothing);
+    expect(findText('6건'), findsOneWidget);
+    for (final label in ['모두', '지원 가능 4', '확인 필요 1', '안내 0']) {
+      expect(groupChip(label), findsOneWidget, reason: label);
+    }
   });
 
   testWidgets('내 조건 카드: 어떤 조건으로 판정했는지 보인다', (tester) async {
@@ -261,7 +205,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(repository.noticeFetches, before + 1);
-    expect(findText(demoFirstTitle), findsOneWidget);
+    expect(find.byType(NoticeCard), findsWidgets);
   });
 
   testWidgets('배지는 판정 7종 모두 글자로 구분된다', (tester) async {

@@ -235,6 +235,8 @@ Future<FakeNoticeRepository> pumpSeedApp(
   bool failMajors = false,
   List<int> planned = const [],
   DeviceBridge? device, // null이면 아이폰이 아닌 가짜 기기
+  DateTime? today, // null이면 12월 21일
+  bool folded = false, // true면 앱을 켠 그대로 "안 되는 공지"를 접어 둔다
 }) async {
   final repository = FakeNoticeRepository(
     seed: notices ?? sixNotices,
@@ -255,13 +257,33 @@ Future<FakeNoticeRepository> pumpSeedApp(
   await tester.pumpWidget(
     AppRoot(
       repository: repository,
-      today: DateTime(2026, 12, 21),
+      today: today ?? DateTime(2026, 12, 21),
       device: device ?? FakeDevice(isIphone: false),
     ),
   );
   await tester.pumpAndSettle();
+  if (!folded) await showBlocked(tester);
   return repository;
 }
+
+/// 접어 둔 "안 되는 공지 N건 보기"를 펼친다. 없으면 그대로 둔다
+Future<void> showBlocked(WidgetTester tester) async {
+  final button = findTextContaining(RegExp(r'^안 되는 공지 \d+건 보기$'));
+  if (button.evaluate().isEmpty) return;
+  await tester.tap(button);
+  await tester.pumpAndSettle();
+}
+
+/// 목록의 "분류: …" 메뉴에서 고른다
+Future<void> pickCategory(WidgetTester tester, String label) async {
+  await tester.tap(findTextContaining('분류: '));
+  await tester.pumpAndSettle();
+  await tester.tap(find.widgetWithText(PopupMenuItem<String>, label));
+  await tester.pumpAndSettle();
+}
+
+/// 목록의 판정 칩. 글자는 "모두" 또는 "지원 가능 6"처럼 건수까지
+Finder groupChip(String label) => find.widgetWithText(ChoiceChip, label);
 
 /// 6건 중 맨 위 공지의 제목
 final demoFirstTitle = sixNotices.first.title;

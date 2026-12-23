@@ -201,8 +201,7 @@ void main() {
     await pumpSeedApp(tester);
     tester.view.physicalSize = const Size(390, 640);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, '학사'));
-    await tester.pumpAndSettle();
+    await pickCategory(tester, '학사');
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -150));
     await tester.pumpAndSettle();
     final before = tester.getTopLeft(_card(2261));

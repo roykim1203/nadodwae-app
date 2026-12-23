@@ -24,6 +24,9 @@ List<Due> sortByDeadline(Iterable<Due> items) {
     if (byGroup != 0) return byGroup;
     // 지난 공지는 최근에 지난 것부터
     final byDay = (a.daysLeft ?? 0).abs().compareTo((b.daysLeft ?? 0).abs());
-    return byDay != 0 ? byDay : b.notice.id.compareTo(a.notice.id);
+    if (byDay != 0) return byDay;
+    // 마감이 같거나 둘 다 없으면 최신순
+    final byDate = b.notice.date.compareTo(a.notice.date);
+    return byDate != 0 ? byDate : b.notice.id.compareTo(a.notice.id);
   });
 }

@@ -1,4 +1,6 @@
 // 배지 뒤집기 테스트 — 판정이 바뀐 배지만, 목록으로 돌아온 뒤에, 한 번만. 움직임 줄이기면 바로 바뀐다.
+import 'package:final_starter/config.dart';
+import 'package:final_starter/data/memory_notice_repository.dart';
 import 'package:final_starter/screens/notice_list_screen.dart';
 import 'package:final_starter/screens/profile_form_screen.dart';
 import 'package:final_starter/viewmodels/settings_view_model.dart';
@@ -66,16 +68,49 @@ void main() {
     expect(seen[2264], closeTo(420, 40));
     expect(_label(2264, '미해당'), findsOneWidget);
 
-    // 분류를 바꿨다 돌아오면 카드를 새로 그리지만 뒤집지 않는다
-    await tester.tap(find.widgetWithText(ChoiceChip, '학사'));
+    // 칩을 바꿨다 돌아오면 카드를 새로 그리지만 뒤집지 않는다
+    await tester.tap(groupChip('지원 가능 3'));
     expect(await _watch(tester), isEmpty);
-    await tester.tap(find.widgetWithText(ChoiceChip, '전체'));
+    await tester.tap(groupChip('모두'));
     expect(await _watch(tester), isEmpty);
 
     // 다시 저장해도 이번에 바뀐 것이 없으면 움직이지 않는다
     await openProfileForm(tester);
     await tapSave(tester);
     expect(await _watch(tester), isEmpty);
+  });
+
+  testWidgets('저장하면 "모두"의 맨 위로 돌아가고, 바뀐 공지가 "방금 바뀐 공지"에서 뒤집힌다', (tester) async {
+    await pumpSeedApp(tester, notices: demoNotices, folded: true);
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pumpAndSettle();
+    await tester.tap(groupChip('확인 필요 26'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -1500));
+    await tester.pumpAndSettle();
+    await openProfileForm(tester);
+    await tester.ensureVisible(profileField('전 학년 평점 (4.3)'));
+    await tester.enterText(profileField('전 학년 평점 (4.3)'), '2.7');
+    await tester.ensureVisible(findText('저장하고 다시 판정'));
+    await tapSave(tester);
+
+    // 실제 공지에서는 두 건이 바뀐다. 마감이 더 가까운 2264가 맨 위다
+    expect((await _watch(tester)).keys.first, 2264);
+    expect(_label(2264, '미해당'), findsOneWidget);
+    expect(tester.widget<ChoiceChip>(groupChip('모두')).selected, isTrue);
+    expect(findText('나도돼').hitTestable(), findsOneWidget); // 목록 맨 위다
+    final top = tester.widget<NoticeCard>(find.byType(NoticeCard).first);
+    expect(top.notice.id, 2264);
+    expect(
+      tester.getTopLeft(findText('방금 바뀐 공지')).dy,
+      lessThan(tester.getTopLeft(find.byType(NoticeCard).first).dy),
+    );
+
+    // 목록을 새로 읽으면 제자리(접어 둔 안 되는 공지)로 간다
+    await tester.pump(const Duration(seconds: pollSeconds));
+    await tester.pumpAndSettle();
+    expect(findText('방금 바뀐 공지'), findsNothing);
+    expect(_label(2264, '미해당'), findsNothing);
   });
 
   testWidgets('화면 밖에 있던 배지는 스크롤해서 보일 때 뒤집힌다', (tester) async {

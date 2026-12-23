@@ -55,8 +55,8 @@ void main() {
 
   testWidgets('네 칸을 누르면 그곳의 공지만 보이고, 카드에 출처가 보인다', (tester) async {
     await pumpSeedApp(tester, notices: _mixed);
-    // 채용 2263은 숨기고, 끝난 100506은 맨 뒤로 간다
-    expect(_shown(tester), [1945086, 2261, 2252, 100506]);
+    // 채용 2263은 숨긴다. 지원 가능(마감 가까운 순) 다음에 안 되는 공지(최신순)
+    expect(_shown(tester), [2261, 1945086, 100506, 2252]);
     expect(find.widgetWithText(NoticePill, '연세대'), findsOneWidget);
     expect(find.widgetWithText(NoticePill, 'GLC'), findsNWidgets(2));
     expect(find.widgetWithText(NoticePill, '응용정보공학'), findsOneWidget);
@@ -70,7 +70,10 @@ void main() {
 
     await _pick(tester, '내 전공');
     expect(_shown(tester), [2261, 100506]); // 끝난 행사가 뒤로
-    expect(find.byType(ChoiceChip), findsNothing); // 분류 칩은 숨긴다
+    expect(find.byType(ChoiceChip), findsNWidgets(4)); // 판정 칩도 똑같이 쓴다
+    await tester.tap(groupChip('지원 가능 1'));
+    await tester.pumpAndSettle();
+    expect(_shown(tester), [2261]);
     expect(findTextContaining('최근 공지가 없어요'), findsNothing);
   });
 
@@ -105,18 +108,24 @@ void main() {
     expect(find.byType(ProfileFormScreen), findsOneWidget);
   });
 
-  testWidgets('폭 360에서도 네 칸과 분류 칩 6개가 각각 한 줄에 들어간다', (tester) async {
-    await pumpSeedApp(tester, notices: _mixed, width: 360);
+  testWidgets('폭 360에서도 네 칸과 판정 칩 4개가 각각 한 줄에 들어간다', (tester) async {
+    // 건수가 두 자리인 실제 데이터로 본다
+    await pumpSeedApp(tester, notices: demoNotices, width: 360, folded: true);
     final chips = find.byType(ChoiceChip);
-    expect(chips, findsNWidgets(6));
-    expect({
-      for (var i = 0; i < 6; i++) tester.getTopLeft(chips.at(i)).dy,
-    }, hasLength(1));
+    expect(chips, findsNWidgets(4));
     expect(tester.getSize(chips.first).height, greaterThanOrEqualTo(44));
     // 글자가 두 줄이 되면 칸이 높아진다
     expect(
       tester.getSize(find.byType(SegmentedButton<NoticeScope>)).height,
       48,
     );
+    // 테스트 글꼴은 글자마다 정사각형이라 실제(글자 크기의 약 0.66배)보다 넓다.
+    // 실제보다 조금 넓은 0.75배로 줄여서 한 줄에 들어가는지 본다
+    tester.platformDispatcher.textScaleFactorTestValue = 0.75;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+    expect({
+      for (var i = 0; i < 4; i++) tester.getTopLeft(chips.at(i)).dy,
+    }, hasLength(1));
   });
 }
