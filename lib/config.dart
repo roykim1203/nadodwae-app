@@ -23,10 +23,28 @@ String get apiBase {
 
 /// 서버 없이 도는 데모 모드. GitHub Pages 데모 사이트가 이 값을 켜고 빌드한다.
 /// 예) flutter build web --dart-define=DEMO=true
-/// 켜면 json-server 대신 메모리 목록(MemoryNoticeRepository)을 쓴다. 새로고침하면 처음으로 돌아간다.
-/// 아이폰 앱에서는 내 조건 · 지원 예정 · 알림 설정만 휴대폰에 저장해서 껐다 켜도 남는다.
+/// 켜면 json-server 대신 메모리 목록(MemoryNoticeRepository)과 인터넷의 최신 공지 자료(feedUri)를 쓴다.
+/// 웹은 새로고침하면 내 조건이 처음으로 돌아간다. 아이폰 앱은 휴대폰에 저장해서 껐다 켜도 남는다.
 /// 수업 기본 실행(json-server)에서는 켜지 않는다.
 const demoMode = bool.fromEnvironment('DEMO');
+
+/// 데모 모드(아이폰 · 웹)가 켤 때 · 5분마다 · 새로고침할 때 읽는 최신 공지 자료의 주소.
+/// main에 push하면 GitHub Pages가 새로 만든다(tool/make_feed.js). 학교 사이트에는 접속하지 않는다.
+/// 예) --dart-define=FEED_URL=http://localhost:8123/feed.json
+Uri feedUri(DateTime now) =>
+    Uri.parse(
+      _feedFromDefine.isNotEmpty
+          ? _feedFromDefine
+          : kIsWeb
+          ? 'feed.json' // 데모 사이트와 같은 주소
+          : 'https://roykim1203.github.io/nadodwae-app/feed.json',
+    ).replace(
+      queryParameters: {'t': '${now.millisecondsSinceEpoch}'},
+    ); // 저장해 둔 오래된 것이 오지 않게
+const _feedFromDefine = String.fromEnvironment('FEED_URL');
+
+/// 앱을 켤 때 최신 공지를 기다리는 가장 긴 시간. 지나면 저장된 공지로 연다
+const latestWait = Duration(seconds: 4);
 
 /// 발표·데모용 시작 상태: normal · slow · error · empty
 /// 예) flutter run -d chrome --dart-define=DEMO_STATE=error

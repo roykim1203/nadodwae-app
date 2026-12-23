@@ -2,6 +2,7 @@
 import 'package:final_starter/data/device_bridge.dart';
 import 'package:final_starter/data/memory_notice_repository.dart';
 import 'package:final_starter/data/notice_repository.dart';
+import 'package:final_starter/logic/feed.dart';
 import 'package:final_starter/logic/reminders.dart';
 import 'package:final_starter/main.dart';
 import 'package:final_starter/models/alert_settings.dart';
@@ -47,6 +48,26 @@ class FakeNoticeRepository implements NoticeRepository {
 
   @override
   final bool savesOnPhone;
+
+  /// 최신 공지를 받는 흉내. 기다리게 하려면 Completer의 future를 넣는다
+  Future<void> Function()? onRefresh;
+  int refreshes = 0; // 최신 공지를 받으려 한 횟수
+  Set<int>? seen; // 저장한 본 번호
+
+  @override
+  FeedCheck? feedCheck; // null이면 json-server처럼 확인한 때를 보이지 않는다
+
+  @override
+  Future<void> refresh() async {
+    refreshes++;
+    await onRefresh?.call();
+  }
+
+  @override
+  Future<Set<int>?> fetchSeen() async => seen;
+
+  @override
+  Future<void> saveSeen(Set<int> ids) async => seen = ids;
 
   @override
   Future<void> resetMine() async {

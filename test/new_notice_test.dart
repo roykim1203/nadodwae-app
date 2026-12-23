@@ -160,8 +160,8 @@ void main() {
   ) async {
     longScreen(tester);
     await tester.pumpWidget(AppRoot(repository: MemoryNoticeRepository()));
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle(); // 시작 화면이 끝날 때까지
+    await tester.pump(const Duration(seconds: 1)); // 전공 목록을 마저 읽게
     await openTab(tester, '설정');
     await tester.tap(find.widgetWithText(ChoiceChip, '오류'));
     await tester.pumpAndSettle();

@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../config.dart';
+import '../logic/feed.dart';
 import '../models/alert_settings.dart';
 import '../models/condition.dart';
 import '../models/detail.dart';
@@ -39,6 +40,17 @@ abstract class NoticeRepository {
 
   /// 내 조건을 이 휴대폰에만 저장하나 (서버로 보내지 않나)
   bool get savesOnPhone;
+
+  // ── 데모 모드의 최신 공지 (json-server는 읽을 때마다 최신이라 할 일이 없다) ──
+  /// 최신 공지를 받아 둔다. 받지 못해도 오류를 내지 않고 [feedCheck]에 남긴다
+  Future<void> refresh();
+
+  /// 최신 공지를 확인한 결과. json-server를 쓰면 null
+  FeedCheck? get feedCheck;
+
+  /// 지난번까지 본 공지 번호. 저장한 것이 없으면 null
+  Future<Set<int>?> fetchSeen();
+  Future<void> saveSeen(Set<int> ids);
 }
 
 /// json-server를 쓰는 실제 구현
@@ -125,6 +137,18 @@ class HttpNoticeRepository implements NoticeRepository {
 
   @override
   bool get savesOnPhone => false;
+
+  @override
+  Future<void> refresh() async {}
+
+  @override
+  FeedCheck? get feedCheck => null;
+
+  @override
+  Future<Set<int>?> fetchSeen() async => null;
+
+  @override
+  Future<void> saveSeen(Set<int> ids) async {}
 
   /// GET /path — await로 응답을 기다린다
   Future<Object?> _get(String path) async =>

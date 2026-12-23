@@ -2,6 +2,7 @@
 # roykim1203/nadodwae-app에서만 돈다. 복사한 다른 저장소에서는 아래 if 조건 때문에 건너뛴다(실패 표시 없음).
 # 서버(json-server)가 없는 Pages용이라 --dart-define=DEMO=true(메모리 Repository)로 빌드한다.
 # 그래서 바꾼 내용은 저장되지 않고, 새로고침하면 처음 데이터로 돌아간다.
+# 공지 자료(feed.json)도 같이 올려서, 이미 설치한 아이폰 앱도 다시 설치하지 않고 새 공지를 받는다.
 # 테스트는 여기서 돌리지 않는다. 커밋 전에 PC에서 tool/test_chrome.ps1로 돌린다.
 name: Deploy demo site (GitHub Pages)
 
@@ -32,6 +33,9 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter build web --release --dart-define=DEMO=true --base-href /nadodwae-app/
+      # 앱이 켤 때마다 읽는 최신 공지 자료. 개인 조건이 들어가지 않는지 먼저 확인한다
+      - run: node --test tool/make_feed.test.js
+      - run: node tool/make_feed.js build/web/feed.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/web

@@ -11,6 +11,7 @@ import '../config.dart';
 import '../data/notice_repository.dart';
 import '../logic/alerts.dart';
 import '../logic/deadline.dart';
+import '../logic/feed.dart';
 import '../logic/judge.dart';
 import '../logic/scope.dart';
 import '../models/condition.dart';
@@ -46,11 +47,24 @@ class NoticeViewModel extends ChangeNotifier {
   NoticeViewModel(this._repo, {DemoState? demoState, this.fixedToday})
     : _demoState = demoState ?? DemoState.fromName(demoStateFromDefine) {
     load();
+    firstCheck = _noticesFuture.then(
+      (_) => (_repo.feedCheck?.state ?? FeedState.latest) == FeedState.latest,
+      onError: (_) => false,
+    );
     _poll = Timer.periodic(
       const Duration(seconds: pollSeconds),
       (_) => checkNew(),
     );
   }
+
+  /// 앱을 켜고 처음 한 확인의 결과. 최신 공지를 확인했으면 true, 못 했으면 false (시작 화면이 기다린다)
+  late final Future<bool> firstCheck;
+
+  /// 언제 최신 공지를 확인했는지. json-server를 쓰면 null이라 보이지 않는다
+  String? get feedText => switch (_repo.feedCheck) {
+    final check? => feedCheckText(check),
+    null => null,
+  };
 
   final NoticeRepository _repo;
   late final Timer _poll;
@@ -94,10 +108,23 @@ class NoticeViewModel extends ChangeNotifier {
       case DemoState.normal:
         break;
     }
+    // 최신 공지를 먼저 받는다. 너무 오래 걸리면 저장된 공지를 먼저 보이고, 받는 대로 바꾼다
+    final refresh = _repo.refresh();
+    var slow = false;
+    await refresh.timeout(latestWait, onTimeout: () => slow = true);
     final fetched = await _fetchAll();
+    final seen = await _repo.fetchSeen();
     if (!_disposed && version == _version) {
+      _seen ??= seen; // 앱을 껐다 켜도 지난번에 본 번호를 안다
       _apply(fetched);
       notifyListeners(); // 공지 수를 보여 주는 내 조건 탭도 다시 그린다
+      if (slow) {
+        unawaited(
+          refresh.then((_) {
+            if (!_disposed && version == _version) _checkOnce(refresh: false);
+          }),
+        );
+      }
     }
     return fetched.notices;
   }
@@ -126,7 +153,8 @@ class NoticeViewModel extends ChangeNotifier {
     _details = {for (final d in fetched.details) d.id: d};
     _conditions = fetched.conditions;
     _arrivals = [..._arrivals, ...firstSeen(_notices, _seen)];
-    _seen = {...?_seen, for (final n in _notices) n.id};
+    final seen = _seen = {...?_seen, for (final n in _notices) n.id};
+    unawaited(_repo.saveSeen(seen));
   }
 
   // ── 새 공지 확인 (앱이 켜져 있는 동안 주기마다) ──
@@ -140,14 +168,18 @@ class NoticeViewModel extends ChangeNotifier {
   Future<void>? _checking;
 
   /// 목록을 로딩 화면으로 바꾸지 않고 다시 읽는다. 실패하면 조용히 다음 주기를 기다린다
-  Future<void> checkNew() =>
-      _checking ??= _check().whenComplete(() => _checking = null);
+  Future<void> checkNew() => _checkOnce();
 
-  Future<void> _check() async {
+  /// [refresh]가 false면 인터넷에서 받지 않고 가진 것만 다시 읽는다
+  Future<void> _checkOnce({bool refresh = true}) =>
+      _checking ??= _check(refresh).whenComplete(() => _checking = null);
+
+  Future<void> _check(bool refresh) async {
     // 일부러 보고 있는 오류 · 빈 목록을 덮지 않는다
     if (_demoState == DemoState.error || _demoState == DemoState.empty) return;
     final version = _version;
     try {
+      if (refresh) await _repo.refresh();
       final fetched = await _fetchAll();
       if (_disposed || version != _version) return;
       _apply(fetched);
@@ -171,7 +203,7 @@ class NoticeViewModel extends ChangeNotifier {
     await _checking; // 이미 하고 있던 확인과 섞이지 않게
     final before = _arrivals.length;
     _seen?.remove(id);
-    await checkNew();
+    await _checkOnce(refresh: false);
     return _arrivals.length > before;
   }
 

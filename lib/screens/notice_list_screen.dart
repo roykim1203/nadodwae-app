@@ -135,7 +135,19 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
 
     final alerts = context.watch<AlertViewModel>();
     final arrived = alerts.banner.firstOrNull;
+    final feedText = vm.feedText;
     final top = [
+      // 데모 모드: 언제 최신 공지를 확인했는지
+      if (feedText != null)
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+            child: KeepText(
+              feedText,
+              style: const TextStyle(fontSize: 12, color: AppColors.muted),
+            ),
+          ),
+        ),
       if (arrived != null)
         SliverToBoxAdapter(
           child: NewNoticeBanner(

@@ -9,6 +9,7 @@
 - 새 패키지 추가 금지: Flutter(pubspec.yaml)와 npm(server/package.json) 둘 다. provider · http · json-server만 쓴다. Firebase 금지.
 - 학교 사이트에는 앱도 스크립트도 프로그램으로 접속하지 않는다(사이트가 403으로 막는다). server/collect.js는 사람이 브라우저로 저장한 server/inbox/glc-list.html만 읽는다. 브라우저인 척 접속 정보를 바꾸는 우회는 하지 않는다. server/inbox/는 커밋하지 않는다(저장한 페이지에 다운로드 보안 토큰이 들어 있다).
 - /notices는 모은 공지다. GLC(source: "GLC")만 수집 스크립트가 새로 넣고, 연세대와 전공 홈페이지 공지는 12/23에 한 번 옮긴 것이다. /details · /conditions와 /notices의 kind · summary · dates는 채팅 AI가 원문을 읽고 정리한 데이터다. 수집 스크립트는 /details · /conditions를 건드리지 않고, 이미 있는 공지도 고치지 않는다. 시드(server/db.seed.json)를 고치면 node tool/make_demo_data.js로 데모 데이터도 다시 만든다.
+- 데모 모드(아이폰 · 웹)는 GitHub Pages의 feed.json에서 최신 공지를 읽는다. tool/make_feed.js가 시드에서 공지 자료 네 가지만 뽑아 만든다. 누구나 볼 수 있는 파일이라 profile · plans · settings는 넣지 않는다(node --test tool/make_feed.test.js로 확인).
 - 판정은 lib/logic/judge.dart의 순수 함수 한 곳에서만 한다. 화면에서 판정 규칙을 다시 쓰지 않는다.
 - AI 기능은 "준비한 답 + 로딩"(lib/config.dart의 aiMockDelay)으로만 보여 주고, 화면에 "AI가 만든 후보 · 준비한 예시 답변"이라고 표시한다. 판정에는 쓰지 않는다. API 키는 앱과 저장소 어디에도 두지 않는다.
 - 실명 · 학번 · 연락처는 코드 · 데이터 · 커밋 어디에도 넣지 않는다.

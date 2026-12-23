@@ -84,7 +84,7 @@ FutureBuilder 4상태 화면입니다. 앱이 지금 무엇을 하고 있는지 
 | Chrome · macOS · iOS 시뮬레이터 | `http://localhost:3000` | 기본값 |
 | Android 에뮬레이터 | `http://10.0.2.2:3000` | 기본값 (자동) |
 | 실기기 (같은 Wi-Fi) | `http://<PC IP>:3000` | `--dart-define=API_BASE=http://192.168.0.10:3000` |
-| 서버 없이 (데모 모드) | 없음 | `--dart-define=DEMO=true` |
+| 서버 없이 (데모 모드) | 없음 (최신 공지는 `feed.json`) | `--dart-define=DEMO=true`, 자료 주소는 `--dart-define=FEED_URL=…` |
 
 막히면 [docs/guide/troubleshooting.md](docs/guide/troubleshooting.md)부터 보세요. 그다음은 [가이드 단계 1](docs/guide/01-run-structure.md)입니다.
 
@@ -219,6 +219,7 @@ flowchart LR
 
 - 앱에 든 공지 80건은 모두 실제 공지입니다: 연세대 공식 30건 · GLC 20건 · 전공 홈페이지 30건(응용정보공학 11 · 문화미디어 9 · 바이오생활공학 7 · 국제통상 3).
 - 저장한 페이지로 새로 모을 수 있는 곳은 GLC뿐입니다(`npm run collect`). 연세대와 전공 홈페이지 공지는 2026-12-23에 한 번 옮긴 것이라, 그 뒤에 올라온 공지는 들어 있지 않습니다.
+- 아이폰 앱과 데모 사이트는 켤 때마다 GitHub Pages의 `feed.json`을 읽어서, 앱을 다시 설치하지 않아도 새 공지가 보입니다. 이 파일은 `tool/make_feed.js`가 시드에서 공지 자료만 뽑아 만들고, 내 조건은 들어 있지 않습니다.
 - 지원 조건은 채팅 AI가 공지 39건의 원문을 읽고 정리했습니다. 앱의 판정은 참고용이니, 신청하기 전에 꼭 원문을 확인하세요.
 
 ## 디자인 참고와 글꼴

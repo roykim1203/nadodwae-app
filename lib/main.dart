@@ -6,9 +6,10 @@
 //   3 내 조건   ProfileFormScreen  — Form 검증 + PATCH /profile → 다시 판정
 //   4 일정     ScheduleScreen     — 마감 · 일정 달력 + 지원 예정(GET · POST · DELETE /plans)
 //   5 받은 알림 AlertsScreen       — 마감 7일 이내 · 새 공지 · 판정 바뀜, 공지 화면의 종에서 연다
-//   시작       StartGate          — 앱을 새로 켤 때 1.15초, 그동안 공지를 미리 읽는다
+//   시작       StartGate          — 앱을 새로 켤 때 "나도 돼?", 최신 공지를 확인하면 체크로 바뀌며 열린다
 //   설정       SettingsScreen     — 알림 설정(PATCH /settings) · 움직임 줄이기 · 다시 불러오기 · 시연 도구 · 출처
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
 import 'config.dart';
@@ -27,11 +28,11 @@ import 'viewmodels/settings_view_model.dart';
 import 'viewmodels/tab_view_model.dart';
 
 void main() {
-  // 기본은 json-server. 데모 사이트(--dart-define=DEMO=true)만 메모리 목록을 쓴다.
+  // 기본은 json-server. 데모 모드(--dart-define=DEMO=true)만 메모리 목록과 최신 공지 자료를 쓴다.
   // 화면 코드는 어느 쪽인지 모른다 — Repository를 바꿔 끼우기만 하면 된다.
   final device = DeviceBridge();
   final NoticeRepository repository = demoMode
-      ? MemoryNoticeRepository(device: device)
+      ? MemoryNoticeRepository(device: device, client: http.Client())
       : HttpNoticeRepository();
   runApp(AppRoot(repository: repository, device: device));
 }
