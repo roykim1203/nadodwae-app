@@ -30,8 +30,8 @@ Future<void> _expectCovered(WidgetTester tester, Finder scroll) async {
 }
 
 void main() {
-  testWidgets('여섯 화면 모두 아래로 내려도 상태 표시줄 자리는 남색이다', (tester) async {
-    await pumpSeedApp(tester);
+  testWidgets('일곱 화면 모두 아래로 내려도 상태 표시줄 자리는 남색이다', (tester) async {
+    await pumpSeedApp(tester, planned: [2265, 2264, 2261, 2250]);
     tester.view.physicalSize = const Size(390, 600);
     tester.view.padding = const FakeViewPadding(top: _statusBar);
     await tester.pumpAndSettle();
@@ -39,6 +39,15 @@ void main() {
     await _expectCovered(tester, find.byType(CustomScrollView));
     await openTab(tester, '일정');
     await _expectCovered(tester, find.byType(CustomScrollView));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 900));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('지원 예정, 4건'));
+    await tester.pumpAndSettle();
+    await _expectCovered(tester, find.byType(CustomScrollView));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 900));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('뒤로'));
+    await tester.pumpAndSettle();
     await openTab(tester, '내 조건');
     await _expectCovered(tester, find.byType(SingleChildScrollView));
     await openTab(tester, '설정');

@@ -28,7 +28,7 @@
 | 1 | 공지 목록 (전체 · 연세대 · GLC · 내 전공 나누기 · 분류 필터 · 판정 배지 · 새 공지 배너 · 종 · 안 되는 공지 숨기기) | 동작 | FutureBuilder 4상태, GET /notices · /conditions, Provider |
 | 2 | 공지 상세 (판정 결과 · 핵심 내용 · 조건 체크 · 원문 근거, 안내 공지는 판정 없이 핵심 내용부터) | 동작 | Navigator(오른쪽에서 밀려 들어오고, 왼쪽 끝을 밀면 뒤로), POST /plans, 원문 열기(아이폰은 MethodChannel, 웹은 dart:js_interop) · 링크 복사 |
 | 3 | 내 조건 (전공은 필수, 학기 · 평점 · 학점 · TOEFL · 국적은 비워도 됨 · 칸마다 쓰는 공지 수) | 동작 | Form + TextFormField validator, DropdownButtonFormField(전공, GET /majors), SegmentedButton(국적), PATCH /profile, 저장하면 배지 다시 판정, 숫자 키패드 위 "확인" 막대 |
-| 4 | 일정 (마감과 안내 · 행사 일정 달력 · 고른 날의 마감과 일정 · 다가오는 것 · 지원 예정) | 동작 | GridView 달력, GET /plans, DELETE /plans/{id} |
+| 4 | 일정 (마감과 안내 · 행사 일정 달력 · 고른 날의 마감과 일정 · 다가오는 것 · 책갈피에서 여는 지원 예정) | 동작 | GridView 달력, GET /plans, DELETE /plans/{id} |
 | 5 | 받은 알림 (공지 화면의 종 → 마감 7일 이내 · 새 공지 · 판정 바뀜) + 앱을 꺼 두어도 오는 마감 알림(아이폰) | 동작 (마감 알림은 맥북에서 확인 예정) | AlertViewModel의 받은 알림(메모리), 설정 탭에서 PATCH /settings, 마감 알림은 MethodChannel로 휴대폰에 예약 |
 
 - 아래 탭은 4개: 공지 · 일정 · 내 조건 · 설정. 받은 알림은 공지 화면 오른쪽 위 종으로 들어간다(탭에 두면 종과 겹친다).

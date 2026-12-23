@@ -145,7 +145,7 @@ void main() {
     expect(dotsOf(const [], const []), isEmpty);
   });
 
-  testWidgets('오늘 마감이 없으면 다가오는 마감 5건이 보이고, 담은 공지는 아래에 늘 보인다', (tester) async {
+  testWidgets('오늘 마감이 없으면 다가오는 마감 5건이 보이고, 담은 공지 수는 책갈피에 있다', (tester) async {
     await _open(tester);
     expect(findText('2026년 12월'), findsOneWidget);
     expect(_day('12월 21일, 오늘, 마감 없음'), findsOneWidget);
@@ -155,8 +155,8 @@ void main() {
     expect(findText('다가오는 일정'), findsOneWidget);
     final next = tester.widgetList<EventLine>(find.byType(EventLine));
     expect(next.map((e) => e.event.notice.id), [1945032, 1945030, 1945075]);
-    expect(findText('지원 예정 1건'), findsOneWidget);
-    expect(find.byType(PlanCard), findsOneWidget);
+    expect(find.byTooltip('지원 예정, 1건'), findsOneWidget);
+    expect(find.byType(PlanCard), findsNothing); // 목록은 책갈피 안에만 있다
   });
 
   testWidgets('날을 누르면 그날의 마감이 보이고, 담은 공지는 글자로도 적는다', (tester) async {
@@ -168,7 +168,6 @@ void main() {
     final cards = tester.widgetList<DeadlineCard>(find.byType(DeadlineCard));
     expect(_ids(cards.map((c) => c.item)), [2259, 1945043, 2261, 2258]);
     expect(findText('담은 공지'), findsOneWidget);
-    expect(findText('지원 예정 1건'), findsOneWidget);
 
     // 점은 3개까지, 담은 공지는 노란 점
     final dots = tester

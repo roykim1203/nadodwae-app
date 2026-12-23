@@ -1,4 +1,4 @@
-// 지원 예정 카드 — 일정 화면 아래쪽. 빼기는 DELETE /plans/{id} (모양 기준: docs/design.md 5절)
+// 지원 예정 카드 — 책갈피에서 여는 지원 예정 화면(plans_screen.dart). 빼기는 DELETE /plans/{id} (모양 기준: docs/design.md 5절)
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 

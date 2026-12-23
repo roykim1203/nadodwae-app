@@ -591,22 +591,10 @@ class _Bell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final unread = context.watch<AlertViewModel>().unread.length;
-    final onNavy = Theme.of(context).colorScheme.onPrimary;
-    return IconButton(
+    return BandButton(
       tooltip: unread == 0 ? '받은 알림' : '받은 알림, 읽지 않은 알림 $unread건',
-      color: onNavy,
-      icon: ExcludeSemantics(
-        child: Badge(
-          isLabelVisible: unread > 0,
-          label: Text('$unread'),
-          backgroundColor: onNavy,
-          textColor: AppColors.navy,
-          textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900),
-          child: Icon(
-            unread > 0 ? Icons.notifications : Icons.notifications_none,
-          ),
-        ),
-      ),
+      icon: unread > 0 ? Icons.notifications : Icons.notifications_none,
+      count: unread,
       onPressed: () => Navigator.of(
         context,
       ).push(motionRoute(context, const AlertsScreen())),

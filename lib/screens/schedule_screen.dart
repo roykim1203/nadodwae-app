@@ -1,10 +1,10 @@
-// 화면 4 — 일정(탭): 위에 한 달 달력, 아래에 고른 날의 마감 · 일정과 지원 예정.
+// 화면 4 — 일정(탭): 위에 한 달 달력, 아래에 고른 날의 마감 · 일정과 다가오는 것.
+// 담아 둔 공지는 오른쪽 위 책갈피에서 모아 본다(plans_screen.dart).
 // 달력에는 마감일과 공지에 적힌 일정(결과 발표 · 성적 확인 등)을 넣는다. 묶고 거르는 규칙은 logic/calendar.dart에 있다. (모양 기준: docs/design.md 5절)
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../logic/calendar.dart';
-import '../logic/deadline.dart';
 import '../models/notice.dart';
 import '../models/period.dart';
 import '../models/profile.dart';
@@ -12,16 +12,15 @@ import '../theme.dart';
 import '../viewmodels/notice_view_model.dart';
 import '../viewmodels/plan_view_model.dart';
 import '../viewmodels/profile_view_model.dart';
-import '../viewmodels/tab_view_model.dart';
 import '../widgets/band_card.dart';
-import '../widgets/dashed_box.dart';
 import '../widgets/deadline_card.dart';
 import '../widgets/event_line.dart';
 import '../widgets/keep_words.dart';
 import '../widgets/month_calendar.dart';
+import '../widgets/motion.dart';
 import '../widgets/navy_status_bar.dart';
-import '../widgets/plan_card.dart';
 import '../widgets/state_views.dart';
+import 'plans_screen.dart';
 
 /// StatefulWidget: 보고 있는 달 · 고른 날 · 스위치 두 개를 기억한다
 class ScheduleScreen extends StatefulWidget {
@@ -63,6 +62,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                 const SliverToBoxAdapter(
                   child: TitleBand(
                     pill: '마감 · 일정 달력',
+                    action: _Bookmark(),
                     title: '일정',
                     subtitle: '공지 마감과 일정을 날짜로 보고, 담은 공지를 챙겨요',
                   ),
@@ -154,10 +154,6 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     final hidden = all.where((i) => i.day == picked).length - ofDay.length;
     final hiddenEvents =
         allEvents.where((e) => e.day == picked).length - eventsOfDay.length;
-    final planned = sortByDeadline([
-      for (final n in notices)
-        if (planVm.contains(n.id)) vm.dueOf(n),
-    ]);
 
     final dayName = picked == today ? '오늘' : dayText(picked);
     return [
@@ -203,13 +199,6 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         const _Heading('다가오는 일정'),
         for (final e in nextEvents) EventLine(e),
       ],
-      _Heading(planned.isEmpty ? '지원 예정' : '지원 예정 ${planned.length}건'),
-      if (planned.isEmpty) const _Empty(),
-      for (final due in planned)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-          child: PlanCard(due, profile),
-        ),
       const SizedBox(height: 16),
     ];
   }
@@ -316,43 +305,25 @@ class _Note extends StatelessWidget {
   }
 }
 
-/// 담아 둔 공지가 없을 때
-class _Empty extends StatelessWidget {
-  const _Empty();
+/// 책갈피: 담은 공지 수를 보여 주고, 누르면 지원 예정이 위로 쌓인다
+class _Bookmark extends StatelessWidget {
+  const _Bookmark();
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: DashedBox(
-        color: AppColors.dashLine,
-        background: Theme.of(context).colorScheme.surface,
-        child: Column(
-          children: [
-            const SizedBox(height: 12),
-            const Text(
-              '담아 둔 공지가 없어요',
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -0.4,
-              ),
-            ),
-            const SizedBox(height: 4),
-            const KeepText(
-              '공지 상세에서 ‘지원 예정에 담기’를 눌러 보세요.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: AppColors.body),
-            ),
-            const SizedBox(height: 18),
-            FilledButton(
-              onPressed: () => context.read<TabViewModel>().go(HomeTab.notices),
-              child: const Text('공지 보러 가기'),
-            ),
-            const SizedBox(height: 12),
-          ],
-        ),
-      ),
+    final planVm = context.watch<PlanViewModel>();
+    // 목록에 있는 공지만 센다. 지원 예정 화면에 보이는 수와 같게
+    final count = context
+        .watch<NoticeViewModel>()
+        .notices
+        .where((n) => planVm.contains(n.id))
+        .length;
+    return BandButton(
+      tooltip: count == 0 ? '지원 예정' : '지원 예정, $count건',
+      icon: count == 0 ? Icons.bookmark_border : Icons.bookmark,
+      count: count,
+      onPressed: () =>
+          Navigator.of(context).push(motionRoute(context, const PlansScreen())),
     );
   }
 }

@@ -272,6 +272,13 @@ Future<void> openTab(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 
+/// 일정 화면의 책갈피를 눌러 지원 예정을 연다. [count]는 낭독기가 읽는 담은 공지 수
+Future<void> openPlans(WidgetTester tester, {required int count}) async {
+  await openTab(tester, '일정');
+  await tester.tap(find.byTooltip(count == 0 ? '지원 예정' : '지원 예정, $count건'));
+  await tester.pumpAndSettle();
+}
+
 Future<void> openProfileForm(WidgetTester tester) => openTab(tester, '내 조건');
 
 /// 설정 탭의 시연 버튼 "새 공지 도착"을 누른다. 화면이 멈출 때까지 기다리지는 않는다

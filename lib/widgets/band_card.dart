@@ -47,23 +47,63 @@ class NavyBand extends StatelessWidget {
   );
 }
 
-/// 알약 라벨 · 큰 제목 · 부제가 있는 남색 띠 (일정 · 내 조건 · 설정 · 받은 알림)
+/// 띠 오른쪽 위의 버튼 (공지의 종 · 일정의 책갈피). [count]가 있으면 흰 원 안에 남색 숫자를 보인다.
+/// 숫자는 그림이라, 화면 낭독기는 [tooltip]만 읽는다
+class BandButton extends StatelessWidget {
+  const BandButton({
+    super.key,
+    required this.tooltip,
+    required this.icon,
+    required this.count,
+    required this.onPressed,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final int count;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final onNavy = Theme.of(context).colorScheme.onPrimary;
+    return IconButton(
+      tooltip: tooltip,
+      color: onNavy,
+      icon: ExcludeSemantics(
+        child: Badge(
+          isLabelVisible: count > 0,
+          label: Text('$count'),
+          backgroundColor: onNavy,
+          textColor: AppColors.navy,
+          textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900),
+          child: Icon(icon),
+        ),
+      ),
+      onPressed: onPressed,
+    );
+  }
+}
+
+/// 알약 라벨 · 큰 제목 · 부제가 있는 남색 띠 (일정 · 지원 예정 · 내 조건 · 설정 · 받은 알림)
 class TitleBand extends StatelessWidget {
   const TitleBand({
     super.key,
     this.pill,
     this.top,
+    this.action,
     required this.title,
     required this.subtitle,
   });
 
   final String? pill;
   final Widget? top; // 제목 위 버튼 줄 (뒤로 · 설정)
+  final Widget? action; // 알약과 같은 줄 오른쪽 끝의 버튼 (일정의 책갈피)
   final String title;
   final String subtitle;
 
   @override
   Widget build(BuildContext context) {
+    final pill = this.pill;
     return NavyBand(
       child: SafeArea(
         bottom: false,
@@ -71,12 +111,37 @@ class TitleBand extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ?top,
+            // 공지 화면의 종과 같은 자리에 오게 여백을 맞춘다
+            if (action case final action?)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 8, 0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: pill == null ? null : BandPill(pill),
+                      ),
+                    ),
+                    action,
+                  ],
+                ),
+              ),
             Padding(
-              padding: EdgeInsets.fromLTRB(20, top == null ? 20 : 4, 20, 20),
+              padding: EdgeInsets.fromLTRB(
+                20,
+                action != null
+                    ? 0
+                    : top != null
+                    ? 4
+                    : 20,
+                20,
+                20,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (pill case final pill?) ...[
+                  if (pill != null && action == null) ...[
                     BandPill(pill),
                     const SizedBox(height: 10),
                   ],
