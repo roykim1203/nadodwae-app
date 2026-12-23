@@ -8,12 +8,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'fakes.dart';
 
 void main() {
-  test('시드와 같은 공지 61건: 연세대 30 · GLC 20 · 응용정보공학 11, 빈 칸이 없다', () async {
+  test('시드와 같은 공지 80건: 연세대 30 · GLC 20 · 전공 홈페이지 네 곳 30, 빈 칸이 없다', () async {
     final notices = await MemoryNoticeRepository().fetchNotices();
     int from(String source) => notices.where((n) => n.source == source).length;
-    expect(notices, hasLength(61));
-    expect([from('연세대'), from('GLC'), from('응용정보공학')], [30, 20, 11]);
-    expect(notices.map((n) => n.id).toSet(), hasLength(61)); // 번호가 겹치지 않는다
+    expect(notices, hasLength(80));
+    expect([from('연세대'), from('GLC')], [30, 20]);
+    expect(
+      [from('응용정보공학'), from('문화미디어'), from('바이오생활공학'), from('국제통상')],
+      [11, 9, 7, 3],
+    );
+    expect(notices.map((n) => n.id).toSet(), hasLength(80)); // 번호가 겹치지 않는다
     for (final n in notices) {
       expect([n.title, n.category, n.date, n.link], everyElement(isNotEmpty));
     }
@@ -25,11 +29,11 @@ void main() {
     final ids = notices.map((n) => n.id).toSet();
     final details = (await repo.fetchDetails()).map((d) => d.id).toSet();
     final conditions = await repo.fetchConditions();
-    expect(details, hasLength(30));
+    expect(details, hasLength(39));
     expect(notices.expand((n) => n.summary), isNot(isEmpty));
     expect(notices.where((n) => n.summary.isEmpty), isEmpty); // 핵심 내용은 모두 있다
     int kinds(NoticeKind k) => notices.where((n) => n.kind == k).length;
-    expect([for (final k in NoticeKind.values) kinds(k)], [47, 12, 2]);
+    expect([for (final k in NoticeKind.values) kinds(k)], [59, 19, 2]);
     expect(ids, containsAll(details));
     expect(details, containsAll({for (final c in conditions) c.noticeId}));
     expect(await repo.fetchMajors(), hasLength(5));

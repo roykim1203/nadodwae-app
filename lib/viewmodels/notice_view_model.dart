@@ -200,9 +200,6 @@ class NoticeViewModel extends ChangeNotifier {
   bool isIn(NoticeScope scope, Notice notice, Profile profile) =>
       inScope(scope, notice, _conditions, profile.major);
 
-  /// 이 전공의 홈페이지 공지를 옮겨 두었나
-  bool hasSource(String major) => _notices.any((n) => n.source == major);
-
   /// 마감까지 남은 날 (지원 예정 · 받은 알림의 순서에 쓴다)
   Due dueOf(Notice notice) =>
       (notice: notice, daysLeft: daysLeftOf(notice, detailOf(notice), now));

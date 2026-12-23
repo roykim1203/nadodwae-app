@@ -1,4 +1,4 @@
-// 공지 나누기 테스트 — 전체 · 연세대 · GLC · 내 전공, 전공 배정 전과 아직 모으지 않은 전공의 안내.
+// 공지 나누기 테스트 — 전체 · 연세대 · GLC · 내 전공, 전공 배정 전과 공지가 없는 전공의 안내.
 import 'package:final_starter/data/memory_notice_repository.dart';
 import 'package:final_starter/logic/scope.dart';
 import 'package:final_starter/models/profile.dart';
@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
 
-/// 세 곳의 공지가 섞인 5건
+/// 연세대 · GLC · 전공 홈페이지 공지가 섞인 5건
 final _mixed = [
   for (final id in [1945086, 100506, 2261, 2252, 2263]) demoNotice(id),
 ];
@@ -36,14 +36,20 @@ Future<void> _pick(WidgetTester tester, String label) async {
 
 void main() {
   test('규칙: 올라온 곳으로 나누고, 내 전공에는 그 전공만 지원할 수 있는 공지도 넣는다', () {
-    expect(_idsIn(NoticeScope.all, ''), hasLength(61));
+    expect(_idsIn(NoticeScope.all, ''), hasLength(80));
     expect(_idsIn(NoticeScope.yonsei, ''), hasLength(30));
     expect(_idsIn(NoticeScope.glc, ''), hasLength(20));
 
     final mine = _idsIn(NoticeScope.major, '응용정보공학');
     expect(mine, hasLength(12)); // 전공 홈페이지 11건 + AI융합심화전공
     expect(mine, contains(2261));
-    expect(_idsIn(NoticeScope.major, '바이오생활공학'), {2252});
+    // 문화미디어 홈페이지 공지는 전공 이름(majors)이 비어 있어도 올라온 곳으로 찾는다
+    expect(
+      _idsIn(NoticeScope.major, '문화미디어'),
+      allOf(hasLength(greaterThanOrEqualTo(9)), contains(2486502)),
+    );
+    expect(_idsIn(NoticeScope.major, '바이오생활공학'), containsAll([2252, 3487952]));
+    expect(_idsIn(NoticeScope.major, '한국언어문화교육'), isEmpty);
     expect(_idsIn(NoticeScope.major, ''), isEmpty); // 배정 전
   });
 
@@ -64,23 +70,24 @@ void main() {
     await _pick(tester, '내 전공');
     expect(_shown(tester), [100506, 2261]);
     expect(find.byType(ChoiceChip), findsNothing); // 분류 칩은 숨긴다
-    expect(find.textContaining('아직 모으지 않아요'), findsNothing);
+    expect(find.textContaining('최근 공지가 없어요'), findsNothing);
   });
 
-  testWidgets('다른 전공: 홈페이지 공지를 아직 모으지 않는다고 알리고 GLC의 전공 공지를 보여 준다', (
-    tester,
-  ) async {
+  testWidgets('공지가 하나도 없는 전공: 목록 대신 까닭을 알린다', (tester) async {
     await pumpSeedApp(
       tester,
       notices: _mixed,
-      profile: const Profile(major: '바이오생활공학'),
+      profile: const Profile(major: '한국언어문화교육'),
     );
     await _pick(tester, '내 전공');
     expect(
-      find.text('이 전공 홈페이지 공지는 아직 모으지 않아요. GLC 공지 중 전공 공지만 보여 줘요.'),
+      find.text(
+        '이 전공 홈페이지에는 최근 공지가 없어요. '
+        'GLC 공지에서 전공 공지가 올라오면 여기에 보여 줘요.',
+      ),
       findsOneWidget,
     );
-    expect(_shown(tester), [2252]);
+    expect(_shown(tester), isEmpty);
   });
 
   testWidgets('전공 배정 전: 안내와 내 조건으로 가는 버튼이 보인다', (tester) async {

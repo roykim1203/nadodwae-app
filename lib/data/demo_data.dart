@@ -6,8 +6,20 @@ import '../models/major.dart';
 import '../models/notice.dart';
 import '../models/profile.dart';
 
-/// 공지 61건
+/// 공지 80건
 const demoNotices = [
+  Notice(
+    id: 3487952,
+    title: '[필독 & 이수] 안전교육 동영상 강의 - 전공실험 실습자 전원',
+    category: '전공',
+    date: '2026-12-22',
+    link:
+        'https://bioliving.yonsei.ac.kr/biolife/board/notice.do?mode=view&articleNo=487952',
+    majors: '바이오생활공학',
+    source: '바이오생활공학',
+    kind: NoticeKind.info,
+    summary: ['연구실 실습을 시작하기 전에 봐야 하는 안전 영상 모음', '시약 처리, 화상 대응, 비상 샤워기 사용법 등'],
+  ),
   Notice(
     id: 1945086,
     title: '[앵커사업단] 2026년 제1회 (예비)스타트업 「i-MAKE7 캠프」 참여자 모집 안내(~1/7)',
@@ -132,6 +144,19 @@ const demoNotices = [
     dates: [(date: '2026-09-18', label: '개강총회 18:00')],
     start: '2026-09-10',
     end: '2026-09-16',
+  ),
+  Notice(
+    id: 3487884,
+    title: '2026-2학기 전공실험(겨울방학인턴) 연구실 배정 및 안전관리 교육 일정 공지',
+    category: '전공',
+    date: '2026-12-21',
+    link:
+        'https://bioliving.yonsei.ac.kr/biolife/board/notice.do?mode=view&articleNo=487884',
+    majors: '바이오생활공학',
+    source: '바이오생활공학',
+    kind: NoticeKind.info,
+    summary: ['겨울방학 연구실 인턴의 배정 결과와 안전교육 안내', '배정 결과와 접속 방법은 원문에서 확인'],
+    dates: [(date: '2026-12-22', label: '연구실 안전교육 13:15')],
   ),
   Notice(
     id: 1945061,
@@ -611,6 +636,52 @@ const demoNotices = [
     summary: ['시험 때 지킬 점과 부정행위 예방 안내', '자세한 내용은 첨부 PDF(국문 · 영문)에 있음'],
   ),
   Notice(
+    id: 2486505,
+    title: '[바이오던스] 영상 디자인 인턴',
+    category: '취업',
+    date: '2026-12-07',
+    link:
+        'https://glccm.yonsei.ac.kr/cm/community/infoNoticeBoard.do?mode=view&articleNo=486505',
+    source: '문화미디어',
+    summary: ['화장품 회사의 영상 디자인 인턴 채용', '마감일 없이 사람을 뽑으면 끝나는 공고'],
+  ),
+  Notice(
+    id: 2486502,
+    title: '[더파운더즈] 프롬랩스 글로벌 인플루언서 마케팅 채용전환형 인턴',
+    category: '취업',
+    date: '2026-12-07',
+    link:
+        'https://glccm.yonsei.ac.kr/cm/community/infoNoticeBoard.do?mode=view&articleNo=486502',
+    source: '문화미디어',
+    start: '2026-12-04',
+    end: '2026-12-23',
+    summary: ['정규직 전환이 가능한 해외 인플루언서 마케팅 인턴', '12/23 23:59 마감'],
+  ),
+  Notice(
+    id: 2486500,
+    title: '[도리당] 닭도리탕은 도리당 연말 사진리뷰 공모전',
+    category: '모집',
+    date: '2026-12-07',
+    link:
+        'https://glccm.yonsei.ac.kr/cm/community/infoNoticeBoard.do?mode=view&articleNo=486500',
+    source: '문화미디어',
+    start: '2026-12-01',
+    end: '2027-01-31',
+    summary: ['음식점 도리당이 여는 사진 리뷰 공모전', '네이버 폼으로 1/31까지 접수'],
+  ),
+  Notice(
+    id: 2486498,
+    title: '[Newtake x AI-Kive] 뉴테이크 AI 영상 공모전 ― NEW TAKE ON AI',
+    category: '모집',
+    date: '2026-12-07',
+    link:
+        'https://glccm.yonsei.ac.kr/cm/community/infoNoticeBoard.do?mode=view&articleNo=486498',
+    source: '문화미디어',
+    start: '2026-12-07',
+    end: '2027-01-05',
+    summary: ['AI로 만든 영상을 내는 공모전', '1/5까지 공모전 홈페이지에서 접수'],
+  ),
+  Notice(
     id: 1944813,
     title: '2027년 제14회 인슐레이션코리아 드림재단 장학생 선발 안내',
     category: '장학',
@@ -657,6 +728,18 @@ const demoNotices = [
       '예전 4구간은 나 구간이 되어 전액 장학금을 받지 못함 (다자녀는 그대로)',
       '해당하면 대학배정장학금이나 교외장학금을 신청하도록 안내',
     ],
+  ),
+  Notice(
+    id: 3486117,
+    title: '자료실 업데이트',
+    category: '전공',
+    date: '2026-12-02',
+    link:
+        'https://bioliving.yonsei.ac.kr/biolife/board/notice.do?mode=view&articleNo=486117',
+    majors: '바이오생활공학',
+    source: '바이오생활공학',
+    kind: NoticeKind.info,
+    summary: ['전공실습발표회와 학술 한국어 강의 자료가 자료실에 올라옴'],
   ),
   Notice(
     id: 2252,
@@ -707,6 +790,22 @@ const demoNotices = [
     link: 'https://glc.yonsei.ac.kr/?kboard_content_redirect=2249',
     source: 'GLC',
     summary: ['공지 본문에 글이 없고 첨부나 이미지로만 올라옴', '홍콩 · 대만 영업 담당자를 뽑는 외부 채용 공고'],
+  ),
+  Notice(
+    id: 3485626,
+    title: '[전문가 특강] 코스맥스(COSMAX) 산업전문가 초청 세미나 안내 (12/7)',
+    category: '전공',
+    date: '2026-11-25',
+    link:
+        'https://bioliving.yonsei.ac.kr/biolife/board/notice.do?mode=view&articleNo=485626',
+    source: '바이오생활공학',
+    eventEnd: '2026-12-07',
+    kind: NoticeKind.info,
+    summary: [
+      '화장품 회사 전문가가 하는 산업 특강, 원하는 학생은 누구나',
+      '12/7 14:00 국제캠퍼스 자유관 B213호',
+    ],
+    dates: [(date: '2026-12-07', label: '코스맥스 특강 14:00')],
   ),
   Notice(
     id: 2248,
@@ -778,6 +877,111 @@ const demoNotices = [
     summary: ['화장품 회사의 해외 인플루언서 마케팅 아르바이트', '공지에는 채용 사이트 링크만 있음'],
   ),
   Notice(
+    id: 3484790,
+    title: '2026-2학기 바이오생활공학 전공실습발표회 및 간담회 안내',
+    category: '전공',
+    date: '2026-11-16',
+    link:
+        'https://bioliving.yonsei.ac.kr/biolife/board/notice.do?mode=view&articleNo=484790',
+    source: '바이오생활공학',
+    eventEnd: '2026-11-30',
+    kind: NoticeKind.info,
+    summary: [
+      '연구실 실습 결과를 발표하고 전공 간담회를 여는 행사',
+      '다른 전공 학생도 참석 가능, 11/30 17:00 새천년관 101호',
+    ],
+    dates: [(date: '2026-11-30', label: '전공실습발표회 17:00')],
+  ),
+  Notice(
+    id: 2484761,
+    title: '[국민건강보험] 건강보험을 RE:BOOM 하라 공모전 2026',
+    category: '모집',
+    date: '2026-11-16',
+    link:
+        'https://glccm.yonsei.ac.kr/cm/community/infoNoticeBoard.do?mode=view&articleNo=484761',
+    source: '문화미디어',
+    start: '2026-11-12',
+    end: '2026-12-04',
+    summary: ['국민건강보험이 여는 공모전', '12/4 18:00에 접수가 끝남'],
+  ),
+  Notice(
+    id: 2484760,
+    title: '내가 다녀온 핫플 영상 공모전 (1차)',
+    category: '모집',
+    date: '2026-11-16',
+    link:
+        'https://glccm.yonsei.ac.kr/cm/community/infoNoticeBoard.do?mode=view&articleNo=484760',
+    source: '문화미디어',
+    end: '2026-11-30',
+    summary: ['다녀온 장소를 영상으로 소개하는 공모전', '11/30에 접수가 끝남'],
+  ),
+  Notice(
+    id: 2484759,
+    title: '[씬SCENE] 2026 SCENE AI·실사 숏드라마 공모전',
+    category: '모집',
+    date: '2026-11-16',
+    link:
+        'https://glccm.yonsei.ac.kr/cm/community/infoNoticeBoard.do?mode=view&articleNo=484759',
+    source: '문화미디어',
+    start: '2026-11-01',
+    end: '2026-12-31',
+    summary: ['AI나 실사로 만든 짧은 드라마 공모전', '12/31까지 공모전 홈페이지에서 접수'],
+  ),
+  Notice(
+    id: 2484758,
+    title: '제3회 매경 AI 광고 공모전 대한민국 AI 광고대상',
+    category: '모집',
+    date: '2026-11-16',
+    link:
+        'https://glccm.yonsei.ac.kr/cm/community/infoNoticeBoard.do?mode=view&articleNo=484758',
+    source: '문화미디어',
+    start: '2026-11-09',
+    end: '2026-11-30',
+    summary: ['AI로 만든 광고를 내는 공모전', '11/30에 접수가 끝남'],
+  ),
+  Notice(
+    id: 2484757,
+    title: '[KPR] 제24회 KPR 대학생 PR 아이디어 공모전',
+    category: '모집',
+    date: '2026-11-16',
+    link:
+        'https://glccm.yonsei.ac.kr/cm/community/infoNoticeBoard.do?mode=view&articleNo=484757',
+    source: '문화미디어',
+    start: '2026-11-09',
+    summary: [
+      '홍보 회사 KPR이 여는 대학생 아이디어 공모전',
+      '원문에 마감이 2026.01.05로 적혀 있어 정확한 날짜는 공모전 홈페이지에서 확인',
+    ],
+  ),
+  Notice(
+    id: 3483550,
+    title: '[특강] 전임교수 중심 한국어학술강의 진행',
+    category: '전공',
+    date: '2026-10-30',
+    link:
+        'https://bioliving.yonsei.ac.kr/biolife/board/notice.do?mode=view&articleNo=483550',
+    majors: '바이오생활공학',
+    source: '바이오생활공학',
+    eventEnd: '2026-11-12',
+    kind: NoticeKind.info,
+    summary: ['논문 읽기, 실험 보고서 쓰기, 발표하기를 배우는 90분 강의', '11/12 오후, 전공 학생 대상'],
+    dates: [(date: '2026-11-12', label: '한국어 학술강의')],
+  ),
+  Notice(
+    id: 3483549,
+    title: '[전문가 특강] 푸드테크 미래 기술 강연 (이화여대 이진규 교수)',
+    category: '전공',
+    date: '2026-10-30',
+    link:
+        'https://bioliving.yonsei.ac.kr/biolife/board/notice.do?mode=view&articleNo=483549',
+    majors: '바이오생활공학',
+    source: '바이오생활공학',
+    eventEnd: '2026-11-04',
+    kind: NoticeKind.info,
+    summary: ['3D 프린팅 음식과 대체육 등 푸드테크 기술 특강', '11/4 9:00 이윤재관 509호, 전공 학생 대상'],
+    dates: [(date: '2026-11-04', label: '푸드테크 특강 9:00')],
+  ),
+  Notice(
     id: 100502,
     title: '응용정보캡스톤디자인 작품 전시회 개최 안내',
     category: '전공',
@@ -820,6 +1024,36 @@ const demoNotices = [
     dates: [(date: '2026-05-02', label: '봄 MT 시작')],
     start: '2026-04-14',
     end: '2026-04-25',
+  ),
+  Notice(
+    id: 4468542,
+    title: '2026학년도 1학기 학부 수강과목 철회 안내',
+    category: '학사',
+    date: '2026-04-08',
+    link:
+        'https://glcic.yonsei.ac.kr/inco/news/notiBoard.do?mode=view&articleNo=468542',
+    source: '국제통상',
+    start: '2026-04-14',
+    end: '2026-04-16',
+    summary: [
+      '듣기 어려운 과목을 철회하는 신청, 4/16에 끝남',
+      '철회한 과목은 성적에 들어가지 않고, 최소 한 과목은 남겨야 함',
+    ],
+  ),
+  Notice(
+    id: 4468541,
+    title: '2026학년도 1학기 학생 선택에 따른 S/U 평가제도 신청 안내',
+    category: '학사',
+    date: '2026-04-08',
+    link:
+        'https://glcic.yonsei.ac.kr/inco/news/notiBoard.do?mode=view&articleNo=468541',
+    source: '국제통상',
+    start: '2026-04-28',
+    end: '2026-04-30',
+    summary: [
+      '다른 전공 과목을 점수 대신 S/U로 평가받는 신청, 4/30에 끝남',
+      '한 학기 6학점, 재학 중 18학점까지',
+    ],
   ),
   Notice(
     id: 100499,
@@ -873,6 +1107,19 @@ const demoNotices = [
     dates: [(date: '2026-03-24', label: '포트폴리오 특강 11:00')],
   ),
   Notice(
+    id: 4466523,
+    title:
+        '2026년 8월 조기졸업 신청 안내(Notice for August 2026 Early Graduation Application)',
+    category: '학사',
+    date: '2026-03-16',
+    link:
+        'https://glcic.yonsei.ac.kr/inco/news/notiBoard.do?mode=view&articleNo=466523',
+    source: '국제통상',
+    start: '2026-03-16',
+    end: '2026-03-20',
+    summary: ['6학기 이상 이수하고 평점 3.75/4.3 이상이면 신청하는 조기졸업', '3/20에 신청이 끝남'],
+  ),
+  Notice(
     id: 100495,
     title: '2026학년도 1학기 개강총회 안내',
     category: '전공',
@@ -888,7 +1135,7 @@ const demoNotices = [
   ),
 ];
 
-/// 공지 원문을 채팅 AI가 읽고 정리한 값 30건
+/// 공지 원문을 채팅 AI가 읽고 정리한 값 39건
 const demoDetails = [
   Detail(
     id: 2247,
@@ -1151,9 +1398,69 @@ const demoDetails = [
     evidence: '창업에 관심 있는 누구나',
     evidenceHl: '누구나',
   ),
+  Detail(
+    id: 2484757,
+    start: '2026-11-09',
+    how: '원문의 지원 링크에서 접수',
+    note:
+        '원문의 접수 기간이 2026.11.09 ~ 2026.01.05로 적혀 있다. 연도를 잘못 적은 것으로 보여 마감일을 비워 두었다.',
+  ),
+  Detail(
+    id: 2484758,
+    start: '2026-11-09',
+    end: '2026-11-30',
+    how: '원문의 지원 링크에서 접수',
+    note: '공지 본문에는 접수 기간과 링크만 있고 자세한 내용은 포스터 이미지에 있다.',
+  ),
+  Detail(
+    id: 2484759,
+    start: '2026-11-01',
+    end: '2026-12-31',
+    how: '원문의 지원 링크에서 접수',
+    note: '공지 본문에는 접수 기간과 링크만 있고 자세한 내용은 포스터 이미지에 있다.',
+  ),
+  Detail(
+    id: 2484760,
+    end: '2026-11-30',
+    how: '원문의 지원 링크에서 접수',
+    note: '공지 본문에는 접수 기간과 링크만 있고 자세한 내용은 포스터 이미지에 있다.',
+  ),
+  Detail(
+    id: 2484761,
+    start: '2026-11-12',
+    end: '2026-12-04',
+    how: '원문의 지원 링크에서 접수',
+    note: '공지 본문에는 접수 기간과 링크만 있고 자세한 내용은 포스터 이미지에 있다.',
+  ),
+  Detail(
+    id: 2486498,
+    start: '2026-12-07',
+    end: '2027-01-05',
+    how: '원문의 지원 링크에서 접수',
+    note: '공지 본문에는 접수 기간과 링크만 있고 자세한 내용은 포스터 이미지에 있다.',
+  ),
+  Detail(
+    id: 2486500,
+    start: '2026-12-01',
+    end: '2027-01-31',
+    how: '원문의 지원 링크에서 접수',
+    note: '공지 본문에는 접수 기간과 링크만 있고 자세한 내용은 포스터 이미지에 있다.',
+  ),
+  Detail(
+    id: 2486502,
+    start: '2026-12-04',
+    end: '2026-12-23',
+    how: '원문의 지원 링크에서 접수',
+    note: '공지 본문에는 접수 기간과 링크만 있고 자세한 내용은 포스터 이미지에 있다.',
+  ),
+  Detail(
+    id: 2486505,
+    how: '원문의 지원 링크에서 접수',
+    note: '공지 본문에는 접수 기간과 링크만 있고 자세한 내용은 포스터 이미지에 있다.',
+  ),
 ];
 
-/// 지원 조건 72줄
+/// 지원 조건 81줄
 const demoConditions = [
   Condition(
     id: 1,
@@ -1606,6 +1913,60 @@ const demoConditions = [
     field: 'semesters',
     min: 2,
     label: '2개 학기 이상 이수',
+  ),
+  Condition(
+    id: 73,
+    noticeId: 2486505,
+    field: 'unknown',
+    label: '자격은 원문의 포스터에서 확인',
+  ),
+  Condition(
+    id: 74,
+    noticeId: 2486502,
+    field: 'unknown',
+    label: '자격은 원문의 포스터에서 확인',
+  ),
+  Condition(
+    id: 75,
+    noticeId: 2486500,
+    field: 'unknown',
+    label: '자격은 원문의 포스터에서 확인',
+  ),
+  Condition(
+    id: 76,
+    noticeId: 2486498,
+    field: 'unknown',
+    label: '자격은 원문의 포스터에서 확인',
+  ),
+  Condition(
+    id: 77,
+    noticeId: 2484761,
+    field: 'unknown',
+    label: '자격은 원문의 포스터에서 확인',
+  ),
+  Condition(
+    id: 78,
+    noticeId: 2484760,
+    field: 'unknown',
+    label: '자격은 원문의 포스터에서 확인',
+  ),
+  Condition(
+    id: 79,
+    noticeId: 2484759,
+    field: 'unknown',
+    label: '자격은 원문의 포스터에서 확인',
+  ),
+  Condition(
+    id: 80,
+    noticeId: 2484758,
+    field: 'unknown',
+    label: '자격은 원문의 포스터에서 확인',
+  ),
+  Condition(
+    id: 81,
+    noticeId: 2484757,
+    field: 'unknown',
+    label: '자격은 원문의 포스터에서 확인',
   ),
 ];
 

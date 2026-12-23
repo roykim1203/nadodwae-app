@@ -180,7 +180,7 @@ void longScreen(WidgetTester tester, {double width = 390}) {
 /// 시드(데모 데이터)의 공지 한 건
 Notice demoNotice(int id) => demoNotices.firstWhere((n) => n.id == id);
 
-/// 화면 테스트에 쓰는 GLC 공지 6건. 61건을 다 그리면 무엇을 확인하는지 흐려져서 줄여 쓴다
+/// 화면 테스트에 쓰는 GLC 공지 6건. 80건을 다 그리면 무엇을 확인하는지 흐려져서 줄여 쓴다
 final sixNotices = [
   for (final id in const [2265, 2264, 2261, 2258, 2253, 2250]) demoNotice(id),
 ];

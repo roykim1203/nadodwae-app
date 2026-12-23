@@ -84,6 +84,34 @@ void main() {
     });
   });
 
+  group('전공 홈페이지 공지', () {
+    test('바이오생활공학 실습 안내는 응용정보공학 학생에게 다른 전공', () {
+      expect(_judge(3487952).verdict, Verdict.other);
+      final bio = _judge(3487952, _profile(major: '바이오생활공학'));
+      expect(bio.verdict, Verdict.info);
+    });
+
+    test('전공이 적혀 있지 않은 공모전 · 특강은 다른 전공으로 막지 않는다', () {
+      final open = demoNotices.where(
+        (n) => !{'연세대', 'GLC'}.contains(n.source) && n.majors.isEmpty,
+      );
+      expect(open, isNotEmpty);
+      expect(
+        open.map((n) => _judge(n.id).verdict),
+        isNot(contains(Verdict.other)),
+      );
+    });
+
+    test('2486502는 12/23에 오늘 마감 · 확인 필요, 다음 날은 마감', () {
+      final day = DateTime(2026, 12, 23);
+      expect(_judge(2486502, null, day).verdict, Verdict.check);
+      final notice = demoNotices.firstWhere((n) => n.id == 2486502);
+      expect(dDayOf(notice, _detail(2486502), day)?.text, '오늘 마감');
+      final next = DateTime(2026, 12, 24);
+      expect(_judge(2486502, null, next).verdict, Verdict.closed);
+    });
+  });
+
   group('경계값', () {
     test('평점 2.7은 미해당, 2.8은 정확히 지원 가능', () {
       final low = _judge(2264, _profile(gpa: 2.7));
@@ -169,7 +197,7 @@ void main() {
     test('전공만 넣고 나머지를 모두 비우면, 비운 칸 때문에 미해당이 되는 공지는 0건', () {
       final p = _profile(blank: _allBlank);
       final verdicts = _verdicts(p, [for (final n in demoNotices) n.id]);
-      expect(verdicts.length, 61);
+      expect(verdicts.length, 80);
       // 남는 5건은 비운 칸 때문이 아니다
       expect(verdicts.keys.where((id) => verdicts[id] == Verdict.no).toSet(), {
         1945040, 1945071, // 글로벌인재대학 제외

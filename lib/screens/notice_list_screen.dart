@@ -160,6 +160,10 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
       for (final n in all)
         if (vm.isIn(_scope, n, profile)) n,
     ];
+    // 고른 전공의 공지가 하나도 없으면 0건 줄 대신 까닭을 알린다
+    if (isMajorScope && scoped.isEmpty) {
+      return [...top, const SliverToBoxAdapter(child: _NoMajorNotice())];
+    }
     final inCategory = [
       for (final n in scoped)
         if (_category == null
@@ -186,10 +190,6 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           sliver: SliverToBoxAdapter(child: _filterChips()),
-        ),
-      if (isMajorScope && !vm.hasSource(profile.major))
-        const SliverToBoxAdapter(
-          child: _InfoBox('이 전공 홈페이지 공지는 아직 모으지 않아요. GLC 공지 중 전공 공지만 보여 줘요.'),
         ),
       SliverToBoxAdapter(
         child: _countLine(
@@ -405,6 +405,17 @@ class _InfoBox extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 고른 전공의 공지가 하나도 없을 때
+class _NoMajorNotice extends StatelessWidget {
+  const _NoMajorNotice();
+
+  @override
+  Widget build(BuildContext context) => const _InfoBox(
+    '이 전공 홈페이지에는 최근 공지가 없어요. '
+    'GLC 공지에서 전공 공지가 올라오면 여기에 보여 줘요.',
+  );
 }
 
 /// 전공 배정 전에 "내 전공"을 골랐을 때
