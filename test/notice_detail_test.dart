@@ -5,7 +5,10 @@ import 'package:final_starter/models/notice.dart';
 import 'package:final_starter/models/period.dart';
 import 'package:final_starter/models/profile.dart';
 import 'package:final_starter/screens/notice_detail_screen.dart';
+import 'package:final_starter/widgets/band_card.dart';
 import 'package:final_starter/widgets/notice_card.dart';
+import 'package:final_starter/widgets/plan_toggle.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,19 +31,19 @@ Future<void> _open(
 }
 
 /// 여러 모양이 섞인 글자(Text.rich)까지 찾는다
-Finder _rich(String text) => find.textContaining(text, findRichText: true);
+Finder _rich(String text) => findTextContaining(text);
 
 void main() {
   testWidgets('지원 가능: 판정 · 조건 줄 · 기간 · 방법 · 참고 · 원문 근거가 보인다', (tester) async {
     await _open(tester, 2264);
 
-    expect(find.text('지원 가능'), findsOneWidget);
-    expect(find.text('조건 4개를 모두 충족해요.'), findsOneWidget);
-    expect(find.text('12/28(월) ~ 1/4(월)'), findsOneWidget);
-    expect(find.text('12/28 시작 · D-14'), findsOneWidget);
-    expect(find.text('서류를 컬러 PDF 한 파일로 묶어 이메일로 제출'), findsOneWidget);
-    expect(find.text('지원 조건 4개'), findsOneWidget);
-    expect(find.text('전 학년 평점 2.8/4.3 이상'), findsOneWidget);
+    expect(findText('지원 가능'), findsOneWidget);
+    expect(findText('조건 4개를 모두 충족해요.'), findsOneWidget);
+    expect(findText('12/28(월) ~ 1/4(월)'), findsOneWidget);
+    expect(findText('12/28 시작 · D-14'), findsOneWidget);
+    expect(findText('서류를 컬러 PDF 한 파일로 묶어 이메일로 제출'), findsOneWidget);
+    expect(findText('지원 조건 4개'), findsOneWidget);
+    expect(findText('전 학년 평점 2.8/4.3 이상'), findsOneWidget);
     expect(_rich('충족 · 내 평점 3.2'), findsOneWidget);
     expect(_rich('JLPT 기준이 따로 있음'), findsOneWidget);
     expect(_rich('전 학년 평점이 2.8/4.3 (백분율 84점)'), findsOneWidget);
@@ -53,22 +56,22 @@ void main() {
       profile: const Profile(major: '국제통상', semesters: 4, gpa: 2.7),
     );
 
-    expect(find.text('미해당'), findsOneWidget);
-    expect(find.text('평점 2.8 이상 필요 · 이 조건이 맞지 않아요.'), findsOneWidget);
+    expect(findText('미해당'), findsOneWidget);
+    expect(findText('전 학년 평점 2.8/4.3 이상 조건이 맞지 않아요.'), findsOneWidget);
     expect(_rich('미충족 · 내 평점 2.7'), findsOneWidget);
     expect(_rich('확인 필요 · TOEFL 점수를 비워 뒀어요'), findsOneWidget);
   });
 
   testWidgets('확인 필요: 충족과 확인 필요 개수를 알려 준다', (tester) async {
     await _open(tester, 2250);
-    expect(find.text('충족 3개 · 확인 필요 2개예요. 아래에서 확인해 주세요.'), findsOneWidget);
+    expect(findText('충족 3개 · 확인 필요 2개예요. 아래에서 확인해 주세요.'), findsOneWidget);
   });
 
   testWidgets('누구나: 원문에 날짜가 없으면 없다고 알려 준다', (tester) async {
     await _open(tester, 2265);
-    expect(find.text('원문에 날짜가 적혀 있지 않아요'), findsOneWidget);
-    expect(find.textContaining('지원 조건'), findsNothing);
-    expect(find.text('원문 근거'), findsNothing);
+    expect(findText('원문에 날짜가 적혀 있지 않아요'), findsOneWidget);
+    expect(findTextContaining('지원 조건'), findsNothing);
+    expect(findText('원문 근거'), findsNothing);
   });
 
   testWidgets('조건 미정리: 지어낸 내용 없이 원문 확인만 안내한다', (tester) async {
@@ -83,28 +86,82 @@ void main() {
     await tester.tap(find.byType(NoticeCard));
     await tester.pumpAndSettle();
 
-    expect(find.text('조건 미정리'), findsOneWidget);
-    expect(find.text('신청 기간'), findsNothing);
+    expect(findText('조건 미정리'), findsOneWidget);
+    expect(findText('신청 기간'), findsNothing);
     // 링크를 읽지 못한 공지는 버튼을 끄고 이유를 보여 준다
-    expect(find.text('원문 링크가 없어요'), findsOneWidget);
-    expect(find.text('원문 열기'), findsNothing);
+    expect(findText('원문 링크가 없어요'), findsOneWidget);
+    expect(findText('원문 열기'), findsNothing);
   });
 
   testWidgets('조건을 정리하지 않은 공지도 목록에 기간이 있으면 보여 주고, 올라온 곳을 적는다', (tester) async {
     await pumpSeedApp(tester, notices: [demoNotice(2259)]);
     await tester.tap(find.byType(NoticeCard));
     await tester.pumpAndSettle();
-    expect(find.text('조건 미정리'), findsOneWidget);
-    expect(find.text('12/22(화) ~ 12/28(월)'), findsOneWidget);
-    expect(find.textContaining('GLC 공지 게시판'), findsOneWidget);
+    expect(findText('조건 미정리'), findsOneWidget);
+    expect(findText('12/22(화) ~ 12/28(월)'), findsOneWidget);
+    expect(findTextContaining('GLC 공지 게시판'), findsOneWidget);
   });
 
   testWidgets('글로벌인재대학 제외: 내 소속과 함께 미충족으로 보인다', (tester) async {
     await pumpSeedApp(tester, notices: [demoNotice(1945040)]);
     await tester.tap(find.byType(NoticeCard));
     await tester.pumpAndSettle();
-    expect(find.text('글로벌인재대학은 대상 아님 · 이 조건이 맞지 않아요.'), findsOneWidget);
+    expect(findText('글로벌인재대학 제외 (소속 대학에서 따로 배정) 조건이 맞지 않아요.'), findsOneWidget);
     expect(_rich('미충족 · 내 소속 글로벌인재대학'), findsOneWidget);
+  });
+
+  testWidgets('위쪽: 분류 알약 하나와 날짜 · 출처만 있고, 아래로 내려도 뒤로 가기가 남는다', (tester) async {
+    await pumpSeedApp(tester, notices: [demoNotice(100506)]);
+    await tester.tap(find.byType(NoticeCard));
+    await tester.pumpAndSettle();
+    expect(findText('전공'), findsOneWidget);
+    expect(find.byType(BandPill), findsOneWidget);
+    expect(findText('2026.12.22 · 응용정보공학전공 홈페이지'), findsOneWidget);
+    expect(findText('판정 결과'), findsNothing);
+
+    tester.view.physicalSize = const Size(390, 500);
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.byTooltip('뒤로')).dy, lessThan(20));
+    await tester.tap(find.byTooltip('뒤로'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NoticeDetailScreen), findsNothing);
+  });
+
+  testWidgets('끝난 공지는 담기를 보이지 않고, 이미 담았으면 뺄 수 있다', (tester) async {
+    await _open(tester, 2253);
+    expect(findText('마감'), findsWidgets);
+    expect(find.byType(PlanButton), findsNothing);
+    expect(findText('원문 열기'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await pumpSeedApp(tester, planned: [2253]);
+    await tester.tap(
+      find.byWidgetPredicate((w) => w is NoticeCard && w.notice.id == 2253),
+    );
+    await tester.pumpAndSettle();
+    expect(findText('지원 예정에서 빼기'), findsOneWidget);
+  });
+
+  testWidgets('지원할 수 없는 공지는 담기 대신 원문 열기를 진하게 권한다', (tester) async {
+    Finder filled(String label) => find.ancestor(
+      of: findText(label),
+      matching: find.byWidgetPredicate((w) => w is FilledButton),
+    );
+    await _open(tester, 2264); // 지원 가능
+    expect(filled('지원 예정에 담기'), findsOneWidget);
+    expect(filled('원문 열기'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await _open(
+      tester,
+      2264,
+      profile: const Profile(major: '국제통상', semesters: 4, gpa: 2.7),
+    );
+    expect(findText('지원 예정에 담기'), findsOneWidget);
+    expect(filled('지원 예정에 담기'), findsNothing);
+    expect(filled('원문 열기'), findsOneWidget);
   });
 
   testWidgets('안내 공지: 핵심 내용과 일정을 보이고, 조건 · AI 후보 · 담기는 보이지 않는다', (
@@ -114,14 +171,14 @@ void main() {
     await tester.tap(find.byType(NoticeCard));
     await tester.pumpAndSettle();
 
-    expect(find.text('안내'), findsOneWidget);
-    expect(find.text('핵심 내용'), findsOneWidget);
-    expect(find.text('강의정보공유설문을 끝내야 성적이 보임'), findsOneWidget);
-    expect(find.textContaining('AI가 원문을 읽고 짧게 줄였어요'), findsOneWidget);
+    expect(findText('안내'), findsOneWidget);
+    expect(findText('핵심 내용'), findsOneWidget);
+    expect(findText('강의정보공유설문을 끝내야 성적이 보임'), findsOneWidget);
+    expect(findTextContaining('AI가 원문을 읽고 짧게 줄였어요'), findsOneWidget);
     expect(_rich('12/29(화)  성적 확인 · 정정 시작'), findsOneWidget);
-    expect(find.text('원문 링크 복사'), findsOneWidget);
+    expect(findText('원문 링크 복사'), findsOneWidget);
     for (final hidden in ['지원 조건', 'AI로 조건 후보', '지원 예정', '신청 기간']) {
-      expect(find.textContaining(hidden), findsNothing, reason: hidden);
+      expect(findTextContaining(hidden), findsNothing, reason: hidden);
     }
   });
 
@@ -129,8 +186,8 @@ void main() {
     await pumpSeedApp(tester, notices: const [Notice(id: 9, title: '견본')]);
     await tester.tap(find.byType(NoticeCard));
     await tester.pumpAndSettle();
-    expect(find.text('아직 내용을 정리하지 않은 공지예요. 원문에서 확인해 주세요.'), findsOneWidget);
-    expect(find.textContaining('AI가 원문을 읽고'), findsNothing);
+    expect(findText('아직 내용을 정리하지 않은 공지예요. 원문에서 확인해 주세요.'), findsOneWidget);
+    expect(findTextContaining('AI가 원문을 읽고'), findsNothing);
   });
 
   group('원문 열기 · 링크 복사', () {
@@ -155,7 +212,7 @@ void main() {
       final copied = mockClipboard(tester);
       final device = FakeDevice();
       await _open(tester, 2264, device: device);
-      await tester.tap(find.text('원문 열기'));
+      await tester.tap(findText('원문 열기'));
       await tester.pumpAndSettle();
 
       expect(device.opened, [
@@ -167,33 +224,33 @@ void main() {
     testWidgets('원문을 열지 못하면 링크를 복사하고 알려 준다', (tester) async {
       final copied = mockClipboard(tester);
       await _open(tester, 2264, device: FakeDevice(canOpen: false));
-      await tester.tap(find.text('원문 열기'));
+      await tester.tap(findText('원문 열기'));
       await tester.pumpAndSettle();
 
       expect(copied, hasLength(1));
-      expect(find.textContaining('열지 못해서 링크를 복사했어요'), findsOneWidget);
+      expect(findTextContaining('열지 못해서 링크를 복사했어요'), findsOneWidget);
     });
 
     testWidgets('누르면 그 공지의 주소가 복사되고 알려 준다', (tester) async {
       final copied = mockClipboard(tester);
       await _open(tester, 2264);
-      await tester.tap(find.text('원문 링크 복사'));
+      await tester.tap(findText('원문 링크 복사'));
       await tester.pumpAndSettle();
 
       expect(copied, [
         'https://glc.yonsei.ac.kr/?kboard_content_redirect=2264',
       ]);
-      expect(find.textContaining('원문 링크를 복사했어요'), findsOneWidget);
+      expect(findTextContaining('원문 링크를 복사했어요'), findsOneWidget);
     });
 
     testWidgets('복사에 실패하면 복사했다고 하지 않고 주소를 보여 준다', (tester) async {
       mockClipboard(tester, fail: true);
       await _open(tester, 2264);
-      await tester.tap(find.text('원문 링크 복사'));
+      await tester.tap(findText('원문 링크 복사'));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('원문 링크를 복사했어요'), findsNothing);
-      expect(find.textContaining('복사하지 못했어요'), findsOneWidget);
+      expect(findTextContaining('원문 링크를 복사했어요'), findsNothing);
+      expect(findTextContaining('복사하지 못했어요'), findsOneWidget);
     });
   });
 

@@ -63,7 +63,7 @@ Future<void> _open(
 
 /// 버튼을 누르고 로딩이 끝날 때까지 기다린다
 Future<void> _ask(WidgetTester tester, {String button = _button}) async {
-  await tester.tap(find.text(button));
+  await tester.tap(findText(button));
   await tester.pump();
   expect(find.byType(LoadingView), findsOneWidget);
   await tester.pump(aiMockDelay - const Duration(milliseconds: 100));
@@ -77,38 +77,38 @@ void main() {
   testWidgets('로딩 5초 뒤 후보가 보이고, AI가 만든 것이라는 표시가 늘 있다', (tester) async {
     expect(aiMockDelay, const Duration(seconds: 5));
     await _open(tester, _FakeBundle(_file));
-    expect(find.text(_label), findsOneWidget);
-    expect(find.text(_notUsed), findsOneWidget);
+    expect(findText(_label), findsOneWidget);
+    expect(findText(_notUsed), findsOneWidget);
     await _ask(tester);
 
-    expect(find.text(_label), findsOneWidget);
-    expect(find.text(_notUsed), findsOneWidget);
-    expect(find.text('견본 조건 하나'), findsOneWidget);
-    expect(find.text('원문 · “견본 근거 하나”'), findsOneWidget);
-    expect(find.text('확신 높음'), findsOneWidget);
-    expect(find.text('확신 낮음'), findsOneWidget);
-    expect(find.text('주의 · 견본 주의'), findsOneWidget);
-    expect(find.text('받아들임 0 · 버림 0'), findsOneWidget);
+    expect(findText(_label), findsOneWidget);
+    expect(findText(_notUsed), findsOneWidget);
+    expect(findText('견본 조건 하나'), findsOneWidget);
+    expect(findText('원문 · “견본 근거 하나”'), findsOneWidget);
+    expect(findText('확신 높음'), findsOneWidget);
+    expect(findText('확신 낮음'), findsOneWidget);
+    expect(findText('주의 · 견본 주의'), findsOneWidget);
+    expect(findText('받아들임 0 · 버림 0'), findsOneWidget);
   });
 
   testWidgets('받아들여도 판정은 그대로다', (tester) async {
     await _open(tester, _FakeBundle(_file));
-    expect(find.text('조건 미정리'), findsOneWidget);
+    expect(findText('조건 미정리'), findsOneWidget);
     await _ask(tester);
     await tester.tap(find.widgetWithText(ChoiceChip, '받아들임').first);
     await tester.tap(find.widgetWithText(ChoiceChip, '버림').last);
     await tester.pumpAndSettle();
-    expect(find.text('받아들임 1 · 버림 1'), findsOneWidget);
-    expect(find.text('조건 미정리'), findsOneWidget);
+    expect(findText('받아들임 1 · 버림 1'), findsOneWidget);
+    expect(findText('조건 미정리'), findsOneWidget);
 
     // 잘못 눌렀으면 다시 눌러 되돌린다
     await tester.tap(find.widgetWithText(ChoiceChip, '받아들임').first);
     await tester.pumpAndSettle();
-    expect(find.text('받아들임 0 · 버림 1'), findsOneWidget);
+    expect(findText('받아들임 0 · 버림 1'), findsOneWidget);
 
     await tester.tap(find.byTooltip('뒤로'));
     await tester.pumpAndSettle();
-    expect(find.text('조건 미정리'), findsOneWidget);
+    expect(findText('조건 미정리'), findsOneWidget);
   });
 
   testWidgets('준비한 답이 없는 공지는 없다고 알려 준다', (tester) async {
@@ -118,7 +118,7 @@ void main() {
       notice: const Notice(id: 9, title: '견본 공지'),
     );
     await _ask(tester);
-    expect(find.text('이 공지는 준비한 예시 답변이 없어요'), findsOneWidget);
+    expect(findText('이 공지는 준비한 예시 답변이 없어요'), findsOneWidget);
     expect(find.byType(ChoiceChip), findsNothing);
   });
 
@@ -126,11 +126,11 @@ void main() {
     final bundle = _FakeBundle(null);
     await _open(tester, bundle);
     await _ask(tester);
-    expect(find.text('준비한 답을 읽지 못했어요.'), findsOneWidget);
+    expect(findText('준비한 답을 읽지 못했어요.'), findsOneWidget);
 
     bundle.text = _file;
     await _ask(tester, button: '다시 시도');
-    expect(find.text('견본 조건 하나'), findsOneWidget);
+    expect(findText('견본 조건 하나'), findsOneWidget);
   });
 
   testWidgets('조건을 정리한 공지에는 카드가 없다', (tester) async {

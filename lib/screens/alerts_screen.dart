@@ -2,7 +2,6 @@
 //   ① 마감 7일 이내 · 지원 예정  ② 새 공지 · 판정 바뀜(최신이 위)  ③ 알림이 어디까지 오는지 안내
 // (모양 기준: docs/design.md 5절)
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../config.dart';
@@ -21,7 +20,9 @@ import '../viewmodels/tab_view_model.dart';
 import '../widgets/band_card.dart';
 import '../widgets/dashed_box.dart';
 import '../widgets/dday_box.dart';
+import '../widgets/keep_words.dart';
 import '../widgets/motion.dart';
+import '../widgets/navy_status_bar.dart';
 import '../widgets/notice_card.dart';
 import '../widgets/verdict_pill.dart';
 import 'notice_detail_screen.dart';
@@ -61,8 +62,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
     // 못 읽었는데 마감이 없는 것처럼 보이지 않게 한다
     final plansUnknown = planVm.plans == null || noticeVm.notices.isEmpty;
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light, // 남색 띠 위라 상태 표시줄 글자를 밝게
+    return NavyStatusBar(
       child: Scaffold(
         body: ListView(
           padding: EdgeInsets.zero,
@@ -230,7 +230,7 @@ class _DueCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                KeepText(
                   due.notice.titleOrPlaceholder,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -269,7 +269,7 @@ class _PlansUnknown extends StatelessWidget {
       child: Row(
         children: [
           const Expanded(
-            child: Text(
+            child: KeepText(
               '지원 예정을 읽지 못해서 마감을 확인할 수 없어요',
               style: TextStyle(fontSize: 13, color: AppColors.body),
             ),
@@ -335,7 +335,7 @@ class _AlertCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Text(
+          KeepText(
             alert.notice.titleOrPlaceholder,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -387,7 +387,7 @@ class _Empty extends StatelessWidget {
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
             ),
             SizedBox(height: 4),
-            Text(
+            KeepText(
               '새 공지가 오거나, 내 조건을 바꿔 판정이 달라지면 여기에 모여요.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -421,12 +421,12 @@ class _OffNotice extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          KeepText(
             supported ? deadlineAlertsWhenClosed : deadlineAlertsIphoneOnly,
             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
-          Text(
+          KeepText(
             [
               if (supported && !on) '설정에서 ‘마감 알림 받기’를 켜 주세요.',
               appOnlyAlerts,

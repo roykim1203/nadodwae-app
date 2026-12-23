@@ -11,6 +11,7 @@ import 'package:final_starter/models/major.dart';
 import 'package:final_starter/models/notice.dart';
 import 'package:final_starter/models/plan.dart';
 import 'package:final_starter/models/profile.dart';
+import 'package:final_starter/widgets/keep_words.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -170,6 +171,23 @@ const sampleNotices = [
   Notice(id: 2, title: '견본 학사 공지', category: '학사', date: '2026-12-15'),
 ];
 
+/// 글자로 찾는다. 줄바꿈을 막으려고 끼운 보이지 않는 글자(keepWords)는 빼고 비교한다.
+/// find.text는 끼운 글자 때문에 찾지 못하고, findsNothing이 늘 통과해 버릴 수 있어서 이것만 쓴다
+Finder findText(String text) => _findBy((shown) => shown == text, text);
+Finder findTextContaining(Pattern text) =>
+    _findBy((shown) => shown.contains(text), '$text');
+
+Finder _findBy(bool Function(String) matches, String text) =>
+    find.byWidgetPredicate((w) {
+      final shown = switch (w) {
+        Text(:final data?) => data,
+        Text(:final textSpan?) => textSpan.toPlainText(),
+        EditableText(:final controller) => controller.text,
+        _ => null,
+      };
+      return shown != null && matches(shown.replaceAll(wordJoiner, ''));
+    }, description: '"$text"');
+
 /// 내용이 모두 한 화면에 들어오게 화면을 길게 편다 (화면 밖은 찾을 수 없다)
 void longScreen(WidgetTester tester, {double width = 390}) {
   tester.view.physicalSize = Size(width, 3000);
@@ -238,12 +256,13 @@ Future<void> openProfileForm(WidgetTester tester) => openTab(tester, '내 조건
 /// 설정 탭의 시연 버튼 "새 공지 도착"을 누른다. 화면이 멈출 때까지 기다리지는 않는다
 Future<void> tapDemoArrival(WidgetTester tester) async {
   await openTab(tester, '설정');
-  await tester.tap(find.text('새 공지 도착'));
+  await tester.ensureVisible(findText('새 공지 도착')); // 글자를 키우면 화면 밖에 있다
+  await tester.pumpAndSettle();
+  await tester.tap(findText('새 공지 도착'));
 }
 
 /// 내 조건의 칸 (라벨로 찾는다)
 Finder profileField(String label) => find.byKey(Key('field-$label'));
 
 /// "저장하고 다시 판정"을 누른다. 화면이 멈출 때까지 기다리지는 않는다
-Future<void> tapSave(WidgetTester tester) =>
-    tester.tap(find.text('저장하고 다시 판정'));
+Future<void> tapSave(WidgetTester tester) => tester.tap(findText('저장하고 다시 판정'));

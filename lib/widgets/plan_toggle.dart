@@ -26,16 +26,18 @@ Future<void> togglePlan(BuildContext context, Notice notice) async {
 }
 
 class PlanButton extends StatelessWidget {
-  const PlanButton(this.notice, {super.key});
+  const PlanButton(this.notice, {super.key, this.strong = true});
 
   final Notice notice;
+  final bool strong; // 진한 버튼으로 권할지. 지원할 수 없는 공지에서는 false
 
   @override
   Widget build(BuildContext context) {
     final planned = context.watch<PlanViewModel>().contains(notice.id);
     void toggle() => togglePlan(context, notice);
-    return planned
-        ? OutlinedButton(onPressed: toggle, child: const Text('지원 예정에서 빼기'))
-        : FilledButton(onPressed: toggle, child: const Text('지원 예정에 담기'));
+    final label = Text(planned ? '지원 예정에서 빼기' : '지원 예정에 담기');
+    return planned || !strong
+        ? OutlinedButton(onPressed: toggle, child: label)
+        : FilledButton(onPressed: toggle, child: label);
   }
 }

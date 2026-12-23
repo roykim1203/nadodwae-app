@@ -8,6 +8,7 @@ import '../screens/notice_detail_screen.dart';
 import '../theme.dart';
 import '../viewmodels/notice_view_model.dart';
 import 'dday_box.dart';
+import 'keep_words.dart';
 import 'motion.dart';
 import 'plan_toggle.dart';
 import 'verdict_pill.dart';
@@ -48,7 +49,7 @@ class PlanCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    KeepText(
                       notice.titleOrPlaceholder,
                       style: const TextStyle(
                         fontSize: 15,
@@ -74,7 +75,7 @@ class PlanCard extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 7),
-                    Text(
+                    KeepText(
                       '준비 · ${how.isEmpty ? '원문에서 확인' : how}',
                       style: const TextStyle(
                         fontSize: 12.5,

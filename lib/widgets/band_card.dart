@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
+import 'keep_words.dart';
 
 /// 남색 띠 안의 흰 알약 라벨 (예: GLC 학생용 · 내 조건 판정)
 class BandPill extends StatelessWidget {
@@ -29,7 +30,24 @@ class BandPill extends StatelessWidget {
   }
 }
 
-/// 알약 라벨 · 큰 제목 · 부제가 있는 남색 띠 (지원 예정 · 내 조건 · 받은 알림)
+/// 남색 띠의 바탕. 아이폰에서 끝까지 당겨 내리면 상태 표시줄과 띠 사이에 흰 틈이 생기므로
+/// 띠의 위쪽도 남색으로 이어 칠한다
+class NavyBand extends StatelessWidget {
+  const NavyBand({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      color: AppColors.navy,
+      boxShadow: [BoxShadow(color: AppColors.navy, offset: Offset(0, -120))],
+    ),
+    child: Material(type: MaterialType.transparency, child: child),
+  );
+}
+
+/// 알약 라벨 · 큰 제목 · 부제가 있는 남색 띠 (일정 · 내 조건 · 설정 · 받은 알림)
 class TitleBand extends StatelessWidget {
   const TitleBand({
     super.key,
@@ -46,8 +64,7 @@ class TitleBand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.navy,
+    return NavyBand(
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -77,7 +94,7 @@ class TitleBand extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
+                  KeepText(
                     subtitle,
                     style: const TextStyle(fontSize: 13, color: AppColors.sky),
                   ),

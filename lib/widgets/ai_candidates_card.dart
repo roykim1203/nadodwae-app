@@ -7,6 +7,7 @@ import '../data/ai_answer_source.dart';
 import '../models/ai_answer.dart';
 import '../models/notice.dart';
 import '../theme.dart';
+import 'keep_words.dart';
 import 'notice_card.dart';
 import 'state_views.dart';
 
@@ -65,7 +66,7 @@ class _AiCandidatesCardState extends State<AiCandidatesCard> {
           else
             FutureBuilder<AiAnswer?>(future: _answer, builder: _result),
           const SizedBox(height: 12),
-          const Text(
+          const KeepText(
             '판정에는 쓰지 않아요. 원문을 읽고 따로 정리한 조건만 판정에 써요.',
             style: TextStyle(
               fontSize: 12.5,
@@ -102,7 +103,7 @@ class _AiCandidatesCardState extends State<AiCandidatesCard> {
     }
     final answer = snapshot.data;
     if (answer == null || answer.candidates.isEmpty) {
-      return const Text('이 공지는 준비한 예시 답변이 없어요', style: plain);
+      return const KeepText('이 공지는 준비한 예시 답변이 없어요', style: plain);
     }
     int count(bool accepted) =>
         _accepted.values.where((v) => v == accepted).length;
@@ -119,7 +120,7 @@ class _AiCandidatesCardState extends State<AiCandidatesCard> {
         for (final n in answer.notes)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Text('참고 · $n', style: plain),
+            child: KeepText('참고 · $n', style: plain),
           ),
         Semantics(
           liveRegion: true,
@@ -166,7 +167,7 @@ class _CandidateTile extends StatelessWidget {
             ),
             const SizedBox(height: 6),
           ],
-          Text(
+          KeepText(
             c.label,
             style: const TextStyle(
               fontSize: 14.5,
@@ -176,7 +177,7 @@ class _CandidateTile extends StatelessWidget {
           ),
           if (c.evidence.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text(
+            KeepText(
               '원문 · “${c.evidence}”',
               style: const TextStyle(
                 fontSize: 12.5,
@@ -187,7 +188,7 @@ class _CandidateTile extends StatelessWidget {
           ],
           if (c.note.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text(
+            KeepText(
               '주의 · ${c.note}',
               style: const TextStyle(
                 fontSize: 12.5,

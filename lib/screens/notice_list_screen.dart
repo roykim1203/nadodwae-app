@@ -3,7 +3,6 @@
 // 카드마다 내 조건으로 판정한 배지를 보여 준다. 판정 규칙은 여기 쓰지 않는다(logic/judge.dart).
 // 오른쪽 위 종은 받은 알림으로 간다. (모양 기준: docs/design.md 5절)
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../config.dart';
@@ -20,7 +19,9 @@ import '../viewmodels/settings_view_model.dart';
 import '../viewmodels/tab_view_model.dart';
 import '../widgets/band_card.dart';
 import '../widgets/flip_verdict_pill.dart';
+import '../widgets/keep_words.dart';
 import '../widgets/motion.dart';
+import '../widgets/navy_status_bar.dart';
 import '../widgets/new_notice_banner.dart';
 import '../widgets/notice_card.dart';
 import '../widgets/state_views.dart';
@@ -29,6 +30,9 @@ import 'notice_detail_screen.dart';
 
 /// 분류 칩. 교원 채용 공고(채용)는 학생용이 아니라서 칩에 넣지 않고 숨긴다
 const _filters = ['일반', '학사', '장학', '취업', '모집'];
+
+/// 목록의 한 줄: 공지와 내 조건으로 본 판정
+typedef _Item = ({Notice notice, Judgement judgement});
 
 /// StatefulWidget: 고른 칸 · 분류 · 숨김 여부는 이 화면에서만 쓰는 값이라 setState로 바꾼다.
 /// 공지 데이터는 여러 화면이 같이 보므로 NoticeViewModel(Provider)에 있다.
@@ -79,8 +83,7 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
     final profileVm = context.watch<ProfileViewModel>();
     final tabs = context.watch<TabViewModel>();
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light, // 남색 띠 위라 상태 표시줄 글자를 밝게
+    return NavyStatusBar(
       child: Scaffold(
         body: RefreshIndicator(
           onRefresh: () async => reloadAll(context), // 아래로 당겨 새로고침
@@ -175,6 +178,13 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
       for (final item in inCategory)
         if (!_hideBlocked || !item.judgement.verdict.isBlocked) item,
     ];
+    // 끝난 공지는 뒤로 보낸다. "내 전공"을 열었을 때 지난 행사만 먼저 보이지 않게
+    bool isPast(_Item item) => item.judgement.verdict == Verdict.closed;
+    final past = visible.where(isPast).toList();
+    final open = [
+      for (final i in visible)
+        if (!isPast(i)) i,
+    ];
     final blockedCount = inCategory.length - visible.length;
     int count(Verdict v) =>
         inCategory.where((item) => item.judgement.verdict == v).length;
@@ -208,28 +218,11 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
             ].join(' '),
           ),
         ),
-      SliverPadding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        sliver: SliverList.separated(
-          itemCount: visible.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 12),
-          itemBuilder: (context, i) => NoticeCard(
-            visible[i].notice,
-            judgement: visible[i].judgement,
-            dDay: vm.dDay(visible[i].notice),
-            badge: FlipVerdictPill(
-              visible[i].judgement.verdict,
-              key: ValueKey(visible[i].notice.id), // 다른 공지의 배지로 이어지지 않게
-              from: _toFlip[visible[i].notice.id],
-              // 공지 탭이 보일 때 뒤집는다
-              ready: context.read<TabViewModel>().current == HomeTab.notices,
-              onFlip: () => _toFlip.remove(visible[i].notice.id),
-            ),
-            isNew: vm.isNew(visible[i].notice),
-            onTap: () => _open(visible[i].notice),
-          ),
-        ),
-      ),
+      _cards(open, vm),
+      if (past.isNotEmpty) ...[
+        SliverToBoxAdapter(child: _PastTitle('지난 공지 ${past.length}건')),
+        _cards(past, vm),
+      ],
       const SliverToBoxAdapter(child: SizedBox(height: 12)),
       if (blockedCount > 0)
         SliverToBoxAdapter(
@@ -253,6 +246,34 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
         ),
       const SliverToBoxAdapter(child: SizedBox(height: 24)),
     ];
+  }
+
+  Widget _cards(List<_Item> items, NoticeViewModel vm) {
+    return SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      sliver: SliverList.separated(
+        itemCount: items.length,
+        separatorBuilder: (_, _) => const SizedBox(height: 12),
+        itemBuilder: (context, i) {
+          final (:notice, :judgement) = items[i];
+          return NoticeCard(
+            notice,
+            judgement: judgement,
+            dDay: vm.dDay(notice),
+            badge: FlipVerdictPill(
+              judgement.verdict,
+              key: ValueKey(notice.id), // 다른 공지의 배지로 이어지지 않게
+              from: _toFlip[notice.id],
+              // 공지 탭이 보일 때 뒤집는다
+              ready: context.read<TabViewModel>().current == HomeTab.notices,
+              onFlip: () => _toFlip.remove(notice.id),
+            ),
+            isNew: vm.isNew(notice),
+            onTap: () => _open(notice),
+          );
+        },
+      ),
+    );
   }
 
   void _open(Notice notice) => Navigator.of(
@@ -370,6 +391,31 @@ class _NoticeListScreenState extends State<NoticeListScreen> {
   }
 }
 
+/// 끝난 공지들 위의 제목
+class _PastTitle extends StatelessWidget {
+  const _PastTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 10),
+      child: Semantics(
+        header: true,
+        child: Text(
+          text,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w900,
+            letterSpacing: -0.4,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// 목록 위의 안내 상자
 class _InfoBox extends StatelessWidget {
   const _InfoBox(this.text, {this.action});
@@ -389,7 +435,7 @@ class _InfoBox extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
+          KeepText(
             text,
             style: const TextStyle(
               fontSize: 13,
@@ -446,8 +492,7 @@ class _Header extends StatelessWidget {
     final onNavy = Theme.of(context).colorScheme.onPrimary;
     final profile = this.profile;
 
-    final band = Material(
-      color: AppColors.navy,
+    final band = NavyBand(
       child: SafeArea(
         bottom: false,
         child: Column(

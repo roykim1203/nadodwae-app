@@ -72,23 +72,23 @@ void main() {
     // 12월 21일 기준: 2261은 12/28, 2250은 1/5, 2253은 12/15에 끝남, 2265는 날짜 없음
     final boxes = tester.widgetList<DdayBox>(find.byType(DdayBox));
     expect(boxes.map((b) => b.daysLeft), [7, 15, -6, null]);
-    expect(find.text('D-7'), findsOneWidget);
-    expect(find.text('끝'), findsOneWidget);
-    expect(find.text('날짜 미기재'), findsOneWidget);
+    expect(findText('D-7'), findsOneWidget);
+    expect(findText('끝'), findsOneWidget);
+    expect(findText('날짜 미기재'), findsOneWidget);
     expect(
-      find.descendant(of: find.byType(PlanCard), matching: find.text('지원 가능')),
+      find.descendant(of: find.byType(PlanCard), matching: findText('지원 가능')),
       findsOneWidget,
     );
-    expect(find.text('12/22(화) ~ 12/28(월)'), findsOneWidget);
-    expect(find.text('준비 · 온라인 신청서로 지원'), findsOneWidget);
+    expect(findText('12/22(화) ~ 12/28(월)'), findsOneWidget);
+    expect(findText('준비 · 온라인 신청서로 지원'), findsOneWidget);
   });
 
   testWidgets('담기 · 빼기: 상세와 지원 예정이 같은 상태를 본다', (tester) async {
     final repository = await pumpSeedApp(tester);
     await _openDetail(tester, 2264);
-    await tester.tap(find.text('지원 예정에 담기'));
+    await tester.tap(findText('지원 예정에 담기'));
     await tester.pump();
-    expect(find.text('지원 예정에서 빼기'), findsOneWidget); // 서버 답 전에 먼저 바뀐다
+    expect(findText('지원 예정에서 빼기'), findsOneWidget); // 서버 답 전에 먼저 바뀐다
     await tester.pumpAndSettle();
     expect(repository.plans.map((p) => p.noticeId), [2264]);
 
@@ -99,45 +99,45 @@ void main() {
     await tester.tap(find.byTooltip('지원 예정에서 빼기'));
     await tester.pumpAndSettle();
     expect(repository.plans, isEmpty);
-    expect(find.text('담아 둔 공지가 없어요'), findsOneWidget);
+    expect(findText('담아 둔 공지가 없어요'), findsOneWidget);
 
     // 비었을 때의 버튼은 공지 탭으로 간다
-    await tester.tap(find.text('공지 보러 가기'));
+    await tester.tap(findText('공지 보러 가기'));
     await tester.pumpAndSettle();
     await _openDetail(tester, 2264);
-    expect(find.text('지원 예정에 담기'), findsOneWidget);
+    expect(findText('지원 예정에 담기'), findsOneWidget);
   });
 
   testWidgets('연달아 눌러도 같은 공지를 두 번 담지 않는다', (tester) async {
     final repository = await pumpSeedApp(tester);
     await _openDetail(tester, 2264);
-    final button = tester.getCenter(find.text('지원 예정에 담기'));
+    final button = tester.getCenter(findText('지원 예정에 담기'));
     await tester.tapAt(button);
     await tester.tapAt(button);
     await tester.pump(const Duration(milliseconds: 20));
     await tester.tapAt(button);
     await tester.pumpAndSettle();
     expect(repository.plans.map((p) => p.noticeId), [2264]);
-    expect(find.text('지원 예정에서 빼기'), findsOneWidget);
+    expect(findText('지원 예정에서 빼기'), findsOneWidget);
   });
 
   testWidgets('담기 · 빼기에 실패하면 화면을 되돌리고 알린다', (tester) async {
     final repository = await pumpSeedApp(tester);
     repository.failPlanWrite = true;
     await _openDetail(tester, 2264);
-    await tester.tap(find.text('지원 예정에 담기'));
+    await tester.tap(findText('지원 예정에 담기'));
     await tester.pumpAndSettle();
-    expect(find.text('지원 예정에 담기'), findsOneWidget);
-    expect(find.textContaining('지원 예정에 담지 못했어요'), findsOneWidget);
+    expect(findText('지원 예정에 담기'), findsOneWidget);
+    expect(findTextContaining('지원 예정에 담지 못했어요'), findsOneWidget);
 
     repository.failPlanWrite = false;
-    await tester.tap(find.text('지원 예정에 담기'));
+    await tester.tap(findText('지원 예정에 담기'));
     await tester.pumpAndSettle();
     repository.failPlanWrite = true;
-    await tester.tap(find.text('지원 예정에서 빼기'));
+    await tester.tap(findText('지원 예정에서 빼기'));
     await tester.pumpAndSettle();
-    expect(find.text('지원 예정에서 빼기'), findsOneWidget);
-    expect(find.textContaining('지원 예정에서 빼지 못했어요'), findsOneWidget);
+    expect(findText('지원 예정에서 빼기'), findsOneWidget);
+    expect(findTextContaining('지원 예정에서 빼지 못했어요'), findsOneWidget);
     expect(repository.plans, hasLength(1));
   });
 

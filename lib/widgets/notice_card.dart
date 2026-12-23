@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../logic/judge.dart';
 import '../models/notice.dart';
 import '../theme.dart';
+import 'keep_words.dart';
 import 'verdict_pill.dart';
 
 class NoticeCard extends StatelessWidget {
@@ -101,7 +102,7 @@ class NoticeCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   // 2줄: 제목 (최대 2줄)
-                  Text(
+                  KeepText(
                     notice.titleOrPlaceholder,
                     style: const TextStyle(
                       fontSize: 16.5,

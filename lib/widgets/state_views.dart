@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
+import 'keep_words.dart';
 
 /// 로딩 상태 (닐슨 #1 시스템 상태의 가시성)
 class LoadingView extends StatelessWidget {
@@ -85,9 +86,9 @@ class EmptyView extends StatelessWidget {
           children: [
             const Icon(Icons.inbox_outlined, size: 48),
             const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center),
+            KeepText(message, textAlign: TextAlign.center),
             const SizedBox(height: 4),
-            const Text('새 공지가 오면 여기에 모여요.'),
+            const KeepText('새 공지가 오면 여기에 모여요.'),
           ],
         ),
       ),

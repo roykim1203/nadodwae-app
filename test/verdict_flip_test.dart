@@ -51,7 +51,7 @@ Future<List<int>> _scroll(WidgetTester tester, double step) async {
 
 Finder _label(int id, String text) => find.descendant(
   of: find.byWidgetPredicate((w) => w is NoticeCard && w.notice.id == id),
-  matching: find.text(text),
+  matching: findText(text),
 );
 
 void main() {
@@ -85,7 +85,7 @@ void main() {
     await openProfileForm(tester);
     await tester.ensureVisible(profileField('이수한 학기'));
     await tester.enterText(profileField('이수한 학기'), '');
-    await tester.ensureVisible(find.text('저장하고 다시 판정'));
+    await tester.ensureVisible(findText('저장하고 다시 판정'));
     await tapSave(tester);
 
     final first = await _watch(tester);

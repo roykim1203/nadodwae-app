@@ -55,7 +55,7 @@ void main() {
   testWidgets('첫 불러오기와 바뀐 것이 없는 확인에서는 알리지 않는다', (tester) async {
     await pumpSeedApp(tester);
     expect(_banner, findsNothing);
-    expect(find.text('새 공지'), findsNothing);
+    expect(findText('새 공지'), findsNothing);
     await _nextCheck(tester);
     expect(_banner, findsNothing);
   });
@@ -67,9 +67,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_banner, findsOneWidget);
-    expect(find.text('새 공지 · 방금 도착'), findsOneWidget);
+    expect(findText('새 공지 · 방금 도착'), findsOneWidget);
     expect(
-      find.descendant(of: _banner, matching: find.text('조건 미정리')),
+      find.descendant(of: _banner, matching: findText('조건 미정리')),
       findsOneWidget,
     );
     final marked = tester
@@ -77,10 +77,10 @@ void main() {
         .where((c) => c.isNew);
     expect(marked.map((c) => c.notice.id), [2270]);
 
-    await tester.tap(find.text('보기').first);
+    await tester.tap(findText('보기').first);
     await tester.pumpAndSettle();
     expect(find.byType(NoticeDetailScreen), findsOneWidget);
-    expect(find.text('견본 새 공지'), findsOneWidget);
+    expect(findText('견본 새 공지'), findsOneWidget);
     await tester.tap(find.byTooltip('뒤로'));
     await tester.pumpAndSettle();
     expect(_banner, findsNothing); // 배너는 닫혔고, 다음 확인에서 또 뜨지 않는다
@@ -152,7 +152,7 @@ void main() {
     repository.fail = true;
     await tapDemoArrival(tester);
     await tester.pumpAndSettle();
-    expect(find.textContaining('새 공지를 찾지 못했어요'), findsOneWidget);
+    expect(findTextContaining('새 공지를 찾지 못했어요'), findsOneWidget);
   });
 
   testWidgets('시연 "새 공지 도착": 데모 모드(서버 없음)에서도 되고, 오류 상태였으면 정상으로 돌린다', (

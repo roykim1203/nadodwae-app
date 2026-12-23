@@ -1,7 +1,6 @@
 // 설정(탭) — 알림 설정(GET · PATCH /settings) · 움직임 줄이기 · 공지 다시 불러오기 · 시연 도구 · 출처를
 // 한 화면에 모은다. (모양 기준: docs/design.md 5절 "설정")
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../config.dart';
@@ -14,6 +13,8 @@ import '../viewmodels/reminder_view_model.dart';
 import '../viewmodels/settings_view_model.dart';
 import '../viewmodels/tab_view_model.dart';
 import '../widgets/band_card.dart';
+import '../widgets/keep_words.dart';
+import '../widgets/navy_status_bar.dart';
 
 /// 보조 설명 글자
 const _note = TextStyle(fontSize: 12, height: 1.5, color: AppColors.muted);
@@ -44,8 +45,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light, // 남색 띠 위라 상태 표시줄 글자를 밝게
+    return NavyStatusBar(
       child: Scaffold(
         body: ListView(
           padding: const EdgeInsets.only(bottom: 24),
@@ -96,7 +96,7 @@ class _AlertSection extends StatelessWidget {
         else
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 8),
-            child: Text(
+            child: KeepText(
               '$deadlineAlertsIphoneOnly $appOnlyAlerts',
               style: _note,
             ),
@@ -105,7 +105,7 @@ class _AlertSection extends StatelessWidget {
         if (reminders.denied)
           Semantics(
             liveRegion: true,
-            child: const Text(
+            child: const KeepText(
               '알림이 꺼져 있어요 · $_allowGuide',
               style: TextStyle(fontSize: 12.5, color: AppColors.error),
             ),
@@ -126,7 +126,7 @@ class _AlertSection extends StatelessWidget {
         if (vm.saveFailed)
           Semantics(
             liveRegion: true,
-            child: const Text(
+            child: const KeepText(
               '저장하지 못해서 되돌렸어요 · 서버를 확인하고 다시 눌러 주세요.',
               style: TextStyle(fontSize: 12.5, color: AppColors.error),
             ),
@@ -181,7 +181,7 @@ class _ReloadSection extends StatelessWidget {
     return _Section(
       title: '공지',
       children: [
-        const Text('공지 목록을 아래로 당겨도 다시 불러와요.', style: _note),
+        const KeepText('공지 목록을 아래로 당겨도 다시 불러와요.', style: _note),
         const SizedBox(height: 10),
         OutlinedButton(
           onPressed: () => _reload(context),
@@ -202,7 +202,7 @@ class _ResetSection extends StatelessWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('내 조건을 지울까요?'),
-        content: const Text(
+        content: const KeepText(
           '내 조건 · 지원 예정 · 알림 설정이 처음 값(예시)으로 돌아가요. 지운 값은 되살릴 수 없어요.',
         ),
         actions: [
@@ -234,7 +234,7 @@ class _ResetSection extends StatelessWidget {
     return _Section(
       title: '내 조건',
       children: [
-        const Text('내 조건 · 지원 예정 · 알림 설정을 처음 값으로 돌려요.', style: _note),
+        const KeepText('내 조건 · 지원 예정 · 알림 설정을 처음 값으로 돌려요.', style: _note),
         const SizedBox(height: 10),
         OutlinedButton(
           onPressed: () => _reset(context),
@@ -294,7 +294,7 @@ class _DemoSection extends StatelessWidget {
     return _Section(
       title: '시연 도구 · 발표용',
       children: [
-        const Text(
+        const KeepText(
           '누르면 공지 목록으로 가서 보여 줘요. 로딩 · 오류 · 빈 목록은 정상을 고르면 돌아와요.',
           style: _note,
         ),
@@ -343,7 +343,7 @@ class _Credits extends StatelessWidget {
     final savesOnPhone = context.watch<SettingsViewModel>().savesOnPhone;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-      child: Text(
+      child: KeepText(
         '${savesOnPhone ? '내 조건은 이 휴대폰에만 저장하고 어디로도 보내지 않아요.\n' : ''}'
         '학생 개인 프로젝트 · 학교 공식 앱이 아니에요\n'
         '디자인 참고: 응용정보공학전공 홈페이지 · 글꼴: Paperlogy (SIL OFL 1.1)\n'
@@ -423,7 +423,7 @@ class _SwitchLine extends StatelessWidget {
         title,
         style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
       ),
-      subtitle: Text(note, style: _note),
+      subtitle: KeepText(note, style: _note),
       value: value,
       onChanged: onChanged,
     );

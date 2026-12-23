@@ -28,7 +28,7 @@ Future<void> _pick(WidgetTester tester, String label) async {
   await tester.tap(
     find.descendant(
       of: find.byType(SegmentedButton<NoticeScope>),
-      matching: find.text(label),
+      matching: findText(label),
     ),
   );
   await tester.pumpAndSettle();
@@ -55,22 +55,23 @@ void main() {
 
   testWidgets('네 칸을 누르면 그곳의 공지만 보이고, 카드에 출처가 보인다', (tester) async {
     await pumpSeedApp(tester, notices: _mixed);
-    expect(_shown(tester), [1945086, 100506, 2261, 2252]); // 채용 2263은 숨김
+    // 채용 2263은 숨기고, 끝난 100506은 맨 뒤로 간다
+    expect(_shown(tester), [1945086, 2261, 2252, 100506]);
     expect(find.widgetWithText(NoticePill, '연세대'), findsOneWidget);
     expect(find.widgetWithText(NoticePill, 'GLC'), findsNWidgets(2));
     expect(find.widgetWithText(NoticePill, '응용정보공학'), findsOneWidget);
 
     await _pick(tester, '연세대');
     expect(_shown(tester), [1945086]);
-    expect(find.textContaining('교원 채용 공고'), findsNothing); // GLC에만 있다
+    expect(findTextContaining('교원 채용 공고'), findsNothing); // GLC에만 있다
 
     await _pick(tester, 'GLC');
     expect(_shown(tester), [2261, 2252]);
 
     await _pick(tester, '내 전공');
-    expect(_shown(tester), [100506, 2261]);
+    expect(_shown(tester), [2261, 100506]); // 끝난 행사가 뒤로
     expect(find.byType(ChoiceChip), findsNothing); // 분류 칩은 숨긴다
-    expect(find.textContaining('최근 공지가 없어요'), findsNothing);
+    expect(findTextContaining('최근 공지가 없어요'), findsNothing);
   });
 
   testWidgets('공지가 하나도 없는 전공: 목록 대신 까닭을 알린다', (tester) async {
@@ -81,7 +82,7 @@ void main() {
     );
     await _pick(tester, '내 전공');
     expect(
-      find.text(
+      findText(
         '이 전공 홈페이지에는 최근 공지가 없어요. '
         'GLC 공지에서 전공 공지가 올라오면 여기에 보여 줘요.',
       ),
@@ -97,9 +98,9 @@ void main() {
       profile: const Profile(major: ''),
     );
     await _pick(tester, '내 전공');
-    expect(find.text('내 조건에서 전공을 고르면 전공 공지를 보여 줘요'), findsOneWidget);
+    expect(findText('내 조건에서 전공을 고르면 전공 공지를 보여 줘요'), findsOneWidget);
     expect(_shown(tester), isEmpty);
-    await tester.tap(find.text('내 조건에서 전공 고르기'));
+    await tester.tap(findText('내 조건에서 전공 고르기'));
     await tester.pumpAndSettle();
     expect(find.byType(ProfileFormScreen), findsOneWidget);
   });

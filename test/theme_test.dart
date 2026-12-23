@@ -3,6 +3,8 @@ import 'package:final_starter/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'fakes.dart';
+
 /// 위젯 안에서 실제로 색이 칠해지는 상자. (눌리는 영역 48을 뺀 보이는 크기를 잰다)
 Finder _box(Finder of) =>
     find.descendant(of: of, matching: find.byType(Material)).first;
@@ -63,7 +65,7 @@ void main() {
       ),
     );
     TextStyle label(String s) =>
-        DefaultTextStyle.of(tester.element(find.text(s))).style;
+        DefaultTextStyle.of(tester.element(findText(s))).style;
 
     for (final chip in [0, 1]) {
       final box = _box(find.byType(ChoiceChip).at(chip));
@@ -125,8 +127,8 @@ void main() {
       ),
     );
     expect(tester.getSize(find.byType(NavigationBar)).height, 64);
-    final on = tester.widget<Text>(find.text('공지')).style!;
-    final off = tester.widget<Text>(find.text('내 조건')).style!;
+    final on = tester.widget<Text>(findText('공지')).style!;
+    final off = tester.widget<Text>(findText('내 조건')).style!;
     expect((on.color, on.fontWeight), (AppColors.navy, FontWeight.w700));
     expect((off.color, off.fontWeight), (AppColors.muted, FontWeight.w400));
   });

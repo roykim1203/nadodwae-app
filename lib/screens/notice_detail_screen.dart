@@ -15,9 +15,12 @@ import '../models/period.dart';
 import '../models/profile.dart';
 import '../theme.dart';
 import '../viewmodels/notice_view_model.dart';
+import '../viewmodels/plan_view_model.dart';
 import '../viewmodels/profile_view_model.dart';
 import '../widgets/ai_candidates_card.dart';
 import '../widgets/band_card.dart';
+import '../widgets/keep_words.dart';
+import '../widgets/navy_status_bar.dart';
 import '../widgets/plan_toggle.dart';
 import '../widgets/state_views.dart';
 import '../widgets/verdict_pill.dart';
@@ -39,30 +42,39 @@ class NoticeDetailScreen extends StatelessWidget {
     // 안내 공지는 신청하는 것이 아니라서 조건과 지원 예정 담기를 보이지 않는다
     final isInfo = notice.kind == NoticeKind.info;
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light, // 남색 띠 위라 상태 표시줄 글자를 밝게
+    return NavyStatusBar(
       child: Scaffold(
-        body: ListView(
-          padding: const EdgeInsets.only(bottom: 16),
+        body: Column(
           children: [
-            _Band(notice),
-            BandCard(
-              overlap: 30,
-              padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
-              child: _VerdictSummary(notice, judgement, profile),
+            const _TopRow(), // 아래로 내려도 뒤로 가기가 남게 스크롤 밖에 둔다
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.only(bottom: 16),
+                children: [
+                  _Band(notice),
+                  BandCard(
+                    overlap: 30,
+                    padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+                    child: _VerdictSummary(notice, judgement, profile),
+                  ),
+                  const SizedBox(height: 14),
+                  _summary(),
+                  if (judgement.verdict == Verdict.raw)
+                    AiCandidatesCard(notice),
+                  if (detail != null || period.isNotEmpty)
+                    _period(period, detail?.how ?? '', vm.dDay(notice)),
+                  if (!isInfo && judgement.rows.isNotEmpty)
+                    _conditions(judgement.rows),
+                  if (detail != null && detail.note.isNotEmpty)
+                    _note(detail.note),
+                  if (detail != null && detail.evidence.isNotEmpty)
+                    _evidence(detail),
+                ],
+              ),
             ),
-            const SizedBox(height: 14),
-            _summary(),
-            if (judgement.verdict == Verdict.raw) AiCandidatesCard(notice),
-            if (detail != null || period.isNotEmpty)
-              _period(period, detail?.how ?? '', vm.dDay(notice)),
-            if (!isInfo && judgement.rows.isNotEmpty)
-              _conditions(judgement.rows),
-            if (detail != null && detail.note.isNotEmpty) _note(detail.note),
-            if (detail != null && detail.evidence.isNotEmpty) _evidence(detail),
           ],
         ),
-        bottomNavigationBar: _ActionBar(notice, canPlan: !isInfo),
+        bottomNavigationBar: _ActionBar(notice, judgement.verdict),
       ),
     );
   }
@@ -74,11 +86,14 @@ class NoticeDetailScreen extends StatelessWidget {
         const _SectionTitle('핵심 내용'),
         const SizedBox(height: 8),
         if (notice.summary.isEmpty)
-          const Text('아직 내용을 정리하지 않은 공지예요. 원문에서 확인해 주세요.', style: _bodyStyle)
+          const KeepText(
+            '아직 내용을 정리하지 않은 공지예요. 원문에서 확인해 주세요.',
+            style: _bodyStyle,
+          )
         else ...[
           for (final line in notice.summary) _Bullet(line),
           const SizedBox(height: 4),
-          const Text(
+          const KeepText(
             'AI가 원문을 읽고 짧게 줄였어요. 신청하기 전에 원문을 꼭 확인하세요.',
             style: TextStyle(fontSize: 12, height: 1.5, color: AppColors.muted),
           ),
@@ -121,7 +136,7 @@ class NoticeDetailScreen extends StatelessWidget {
         ),
         if (how.isNotEmpty) ...[
           const SizedBox(height: 6),
-          Text(
+          KeepText(
             how,
             style: const TextStyle(
               fontSize: 13,
@@ -157,16 +172,14 @@ class NoticeDetailScreen extends StatelessWidget {
         color: AppColors.bgSoft,
         borderRadius: BorderRadius.all(Radius.circular(16)),
       ),
-      child: Text.rich(
-        TextSpan(
-          children: [
-            const TextSpan(
-              text: '참고  ',
-              style: TextStyle(fontWeight: FontWeight.w700),
-            ),
-            TextSpan(text: note),
-          ],
-        ),
+      child: KeepText.rich(
+        [
+          const TextSpan(
+            text: '참고  ',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+          TextSpan(text: note),
+        ],
         style: const TextStyle(
           fontSize: 13,
           height: 1.6,
@@ -182,18 +195,13 @@ class NoticeDetailScreen extends StatelessWidget {
       children: [
         const _SectionTitle('원문 근거'),
         const SizedBox(height: 8),
-        Text.rich(
-          TextSpan(
-            children: [
-              const TextSpan(text: '“'),
-              ...evidenceSpans(detail.evidence, detail.evidenceHl),
-              const TextSpan(text: '”'),
-            ],
-          ),
-          style: const TextStyle(fontSize: 14, height: 1.7),
-        ),
+        KeepText.rich([
+          const TextSpan(text: '“'),
+          ...evidenceSpans(detail.evidence, detail.evidenceHl),
+          const TextSpan(text: '”'),
+        ], style: const TextStyle(fontSize: 14, height: 1.7)),
         const SizedBox(height: 10),
-        const Text(
+        const KeepText(
           '판정은 참고용이에요. 최종 확인은 원문으로 해 주세요.',
           style: TextStyle(fontSize: 12, color: AppColors.muted),
         ),
@@ -228,7 +236,7 @@ class _Bullet extends StatelessWidget {
               shape: BoxShape.circle,
             ),
           ),
-          Expanded(child: Text(text, style: _bodyStyle)),
+          Expanded(child: KeepText(text, style: _bodyStyle)),
         ],
       ),
     );
@@ -246,21 +254,16 @@ class _DateLine extends StatelessWidget {
     final day = DateTime.tryParse(item.date);
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
-      child: Text.rich(
+      child: KeepText.rich([
         TextSpan(
-          children: [
-            TextSpan(
-              text: '${day == null ? item.date : dayText(day)}  ',
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                color: AppColors.navy,
-              ),
-            ),
-            TextSpan(text: item.label),
-          ],
+          text: '${day == null ? item.date : dayText(day)}  ',
+          style: const TextStyle(
+            fontWeight: FontWeight.w700,
+            color: AppColors.navy,
+          ),
         ),
-        style: _bodyStyle,
-      ),
+        TextSpan(text: item.label),
+      ], style: _bodyStyle),
     );
   }
 }
@@ -284,7 +287,43 @@ List<TextSpan> evidenceSpans(String evidence, String highlight) {
   ];
 }
 
-/// 위쪽 남색 띠: 뒤로 · 분류 · 전공 · 날짜 · 제목
+/// 맨 위에 늘 남아 있는 줄: 뒤로 · "공지 상세"
+class _TopRow extends StatelessWidget {
+  const _TopRow();
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.navy,
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(4, 4, 16, 0),
+          child: Row(
+            children: [
+              IconButton(
+                tooltip: '뒤로',
+                color: Theme.of(context).colorScheme.onPrimary,
+                icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+              const Text(
+                '공지 상세',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.sky,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 위쪽 남색 띠: 분류 · 날짜 · 출처 · 제목
 class _Band extends StatelessWidget {
   const _Band(this.notice);
 
@@ -294,95 +333,40 @@ class _Band extends StatelessWidget {
   Widget build(BuildContext context) {
     final onNavy = Theme.of(context).colorScheme.onPrimary;
 
-    Widget pill(String text, {required bool filled}) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      decoration: ShapeDecoration(
-        color: filled ? onNavy : null,
-        shape: StadiumBorder(
-          side: filled
-              ? BorderSide.none
-              : const BorderSide(color: AppColors.sky),
-        ),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          color: filled ? AppColors.slate : onNavy,
-        ),
-      ),
-    );
-
-    return Material(
-      color: AppColors.navy,
-      child: SafeArea(
-        bottom: false,
+    return NavyBand(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 2, 18, 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 4, 16, 0),
-              child: Row(
-                children: [
-                  IconButton(
-                    tooltip: '뒤로',
-                    color: onNavy,
-                    icon: const Icon(Icons.arrow_back_ios_new, size: 20),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                  const Text(
-                    '공지 상세',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.sky,
-                    ),
-                  ),
-                ],
-              ),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                // 출처가 전공 이름이면 같은 말이 겹치므로 분류만 알약으로 둔다
+                if (notice.category.isNotEmpty) BandPill(notice.category),
+                Text(
+                  [
+                    if (notice.date.isNotEmpty) notice.dateText,
+                    notice.sourceText,
+                  ].join(' · '),
+                  style: const TextStyle(fontSize: 11.5, color: AppColors.sky),
+                ),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 2, 18, 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      if (notice.category.isNotEmpty)
-                        pill(notice.category, filled: true),
-                      if (notice.majors.isNotEmpty)
-                        pill(notice.majors, filled: false),
-                      Text(
-                        [
-                          if (notice.date.isNotEmpty) notice.dateText,
-                          notice.sourceText,
-                        ].join(' · '),
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          color: AppColors.sky,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      notice.titleOrPlaceholder,
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.6,
-                        height: 1.38,
-                        color: onNavy,
-                      ),
-                    ),
-                  ),
-                ],
+            const SizedBox(height: 12),
+            Semantics(
+              header: true,
+              child: KeepText(
+                notice.titleOrPlaceholder,
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -0.6,
+                  height: 1.38,
+                  color: onNavy,
+                ),
               ),
             ),
           ],
@@ -400,6 +384,17 @@ class _VerdictSummary extends StatelessWidget {
   final Judgement judgement;
   final Profile profile;
 
+  /// 맞지 않는 조건 문장 그대로. 여러 개면 첫 줄과 나머지 수 (모두 아래 조건 목록에 있다)
+  String get _unmet {
+    final labels = [
+      for (final r in judgement.rows)
+        if (r.met == Met.no) r.label,
+    ];
+    return labels.length < 2
+        ? labels.join()
+        : '${labels.first} 외 ${labels.length - 1}개';
+  }
+
   /// 판정을 풀어 쓴 문장
   String get _sentence {
     int count(Met met) => judgement.rows.where((r) => r.met == met).length;
@@ -410,7 +405,7 @@ class _VerdictSummary extends StatelessWidget {
         '충족 ${count(Met.yes)}개 · 확인 필요 ${count(Met.unknown)}개예요. 아래에서 확인해 주세요.',
       Verdict.no when notice.kind == NoticeKind.staff =>
         '교원 채용 공고예요. 학생이 지원하는 공고가 아니에요.',
-      Verdict.no => '${judgement.reason} · 이 조건이 맞지 않아요.',
+      Verdict.no => '$_unmet 조건이 맞지 않아요.',
       Verdict.all => '지원 자격 제한이 없어요.',
       Verdict.closed => '${judgement.reason} · 이미 끝난 공지예요.',
       Verdict.raw => '아직 조건을 정리하지 않은 공지예요. 원문에서 확인해 주세요.',
@@ -424,20 +419,13 @@ class _VerdictSummary extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            const Expanded(
-              child: Text(
-                '내 조건으로 보면',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.slate,
-                ),
-              ),
-            ),
-            VerdictPill(judgement.verdict, label: '판정 결과'),
-          ],
+        const Text(
+          '내 조건으로 보면',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: AppColors.slate,
+          ),
         ),
         const SizedBox(height: 4),
         Text(
@@ -451,7 +439,7 @@ class _VerdictSummary extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        Text(
+        KeepText(
           _sentence,
           style: const TextStyle(
             fontSize: 13.5,
@@ -498,7 +486,7 @@ class _ConditionLine extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  KeepText(
                     row.label,
                     style: const TextStyle(
                       fontSize: 14,
@@ -585,10 +573,10 @@ class _SectionTitle extends StatelessWidget {
 /// 맨 아래 "원문 열기" · "원문 링크 복사" · "지원 예정에 담기".
 /// 원문은 기기의 브라우저로 연다(data/device_bridge.dart). 열지 못하면 링크를 복사한다
 class _ActionBar extends StatelessWidget {
-  const _ActionBar(this.notice, {required this.canPlan});
+  const _ActionBar(this.notice, this.verdict);
 
   final Notice notice;
-  final bool canPlan; // 신청하는 공지만 지원 예정에 담는다
+  final Verdict verdict;
 
   String get link => notice.link;
 
@@ -618,6 +606,16 @@ class _ActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final planned = context.watch<PlanViewModel>().contains(notice.id);
+    // 안내와 끝난 공지는 담기를 보이지 않는다. 이미 담았으면 뺄 수 있게 언제나 보인다
+    final canPlan =
+        planned ||
+        (notice.kind != NoticeKind.info && verdict != Verdict.closed);
+    // 지원할 수 없는 공지에서는 담기 대신 원문 확인을 권한다
+    final notForMe = verdict == Verdict.no || verdict == Verdict.other;
+    const openIcon = Icon(Icons.open_in_new, size: 18);
+    const openLabel = Text('원문 열기');
+
     return DecoratedBox(
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
@@ -633,11 +631,18 @@ class _ActionBar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (link.isNotEmpty) ...[
-                OutlinedButton.icon(
-                  onPressed: () => _open(context),
-                  icon: const Icon(Icons.open_in_new, size: 18),
-                  label: const Text('원문 열기'),
-                ),
+                if (notForMe)
+                  FilledButton.icon(
+                    onPressed: () => _open(context),
+                    icon: openIcon,
+                    label: openLabel,
+                  )
+                else
+                  OutlinedButton.icon(
+                    onPressed: () => _open(context),
+                    icon: openIcon,
+                    label: openLabel,
+                  ),
                 const SizedBox(height: 8),
               ],
               Row(
@@ -653,7 +658,7 @@ class _ActionBar extends StatelessWidget {
                   ),
                   if (canPlan) ...[
                     const SizedBox(width: 8),
-                    Expanded(child: PlanButton(notice)),
+                    Expanded(child: PlanButton(notice, strong: !notForMe)),
                   ],
                 ],
               ),

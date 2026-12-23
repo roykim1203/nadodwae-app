@@ -51,10 +51,9 @@ import '../theme.dart';
     };
 
 class VerdictPill extends StatelessWidget {
-  const VerdictPill(this.verdict, {super.key, this.label});
+  const VerdictPill(this.verdict, {super.key});
 
   final Verdict verdict;
-  final String? label; // 판정 글자 대신 쓸 말 (상세의 "판정 결과")
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +78,7 @@ class VerdictPill extends StatelessWidget {
           ],
           Flexible(
             child: Text(
-              label ?? verdict.label,
+              verdict.label,
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w700,

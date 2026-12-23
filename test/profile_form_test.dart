@@ -96,14 +96,14 @@ void main() {
     await pumpSeedApp(tester);
     await openProfileForm(tester);
 
-    expect(find.text('응용정보공학'), findsOneWidget);
+    expect(findText('응용정보공학'), findsOneWidget);
     expect(
       [for (final f in _optional) _textIn(tester, f)],
       ['4', '3.2', '18', '90'],
     );
-    expect(find.text('필수'), findsOneWidget); // 전공만 필수다
-    expect(find.text('공지 4건이 써요'), findsOneWidget); // 이수한 학기
-    expect(find.textContaining('실명과 학번은 받지 않아요'), findsOneWidget);
+    expect(findText('필수'), findsOneWidget); // 전공만 필수다
+    expect(findText('공지 4건이 보는 조건'), findsOneWidget); // 이수한 학기
+    expect(findTextContaining('실명과 학번은 받지 않아요'), findsOneWidget);
   });
 
   testWidgets('평점 4.5는 칸 아래에 안내가 뜨고 저장하지 않는다', (tester) async {
@@ -113,14 +113,14 @@ void main() {
     await tapSave(tester);
     await tester.pumpAndSettle();
 
-    expect(find.text('0.0~4.3 사이로'), findsOneWidget);
+    expect(findText('0.0~4.3 사이로'), findsOneWidget);
     expect(find.byType(ProfileFormScreen), findsOneWidget);
     expect(repository.profile.gpa, 3.2);
 
     // 고치면 안내가 사라진다
     await tester.enterText(profileField('전 학년 평점 (4.3)'), '4.3');
     await tester.pumpAndSettle();
-    expect(find.text('0.0~4.3 사이로'), findsNothing);
+    expect(findText('0.0~4.3 사이로'), findsNothing);
   });
 
   testWidgets('선택 칸을 모두 비워도 저장되고, 비운 칸은 null이다', (tester) async {
@@ -129,7 +129,7 @@ void main() {
     for (final label in _optional) {
       await tester.enterText(profileField(label), '');
     }
-    await tester.tap(find.text('안 적음'));
+    await tester.tap(findText('안 적음'));
     await tapSave(tester);
     await tester.pumpAndSettle();
 
@@ -161,7 +161,7 @@ void main() {
     expect(change.notice.id, 2264);
     expect((change.from, change.to), (Verdict.ok, Verdict.no));
     expect(
-      find.text('판정이 바뀐 공지 1건 · ${change.notice.title} → 미해당'),
+      findText('판정이 바뀐 공지 1건 · ${change.notice.title} → 미해당'),
       findsOneWidget,
     );
   });
@@ -171,7 +171,7 @@ void main() {
     await openProfileForm(tester);
     await tapSave(tester);
     await tester.pumpAndSettle();
-    expect(find.text('다시 판정했어요 · 바뀐 공지는 없어요'), findsOneWidget);
+    expect(findText('다시 판정했어요 · 바뀐 공지는 없어요'), findsOneWidget);
   });
 
   testWidgets('전공을 배정 전으로 바꿔 저장할 수 있다', (tester) async {
@@ -179,7 +179,7 @@ void main() {
     await openProfileForm(tester);
     await tester.tap(profileField('전공'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('아직 배정 전').last);
+    await tester.tap(findText('아직 배정 전').last);
     await tester.pumpAndSettle();
     await tapSave(tester);
     await tester.pumpAndSettle();
@@ -197,17 +197,17 @@ void main() {
 
     expect(find.byType(ProfileFormScreen), findsOneWidget);
     expect(_textIn(tester, '전 학년 평점 (4.3)'), '2.7');
-    expect(find.textContaining('저장하지 못했어요'), findsOneWidget);
-    expect(find.text('저장하고 다시 판정'), findsOneWidget); // 다시 누를 수 있다
+    expect(findTextContaining('저장하지 못했어요'), findsOneWidget);
+    expect(findText('저장하고 다시 판정'), findsOneWidget); // 다시 누를 수 있다
   });
 
   testWidgets('전공 목록을 못 읽으면 알리고, 다시 시도하면 나온다', (tester) async {
     final repository = await pumpSeedApp(tester, failMajors: true);
     await openProfileForm(tester);
-    expect(find.textContaining('전공 목록을 불러오지 못했어요'), findsOneWidget);
+    expect(findTextContaining('전공 목록을 불러오지 못했어요'), findsOneWidget);
 
     repository.failMajors = false;
-    await tester.tap(find.text('다시 시도'));
+    await tester.tap(findText('다시 시도'));
     await tester.pumpAndSettle();
     expect(profileField('전공'), findsOneWidget);
   });
@@ -260,13 +260,13 @@ void main() {
 
     testWidgets('폼을 아래로 끌어도 키보드가 닫힌다', (tester) async {
       await focusField(tester, 'TOEFL iBT');
-      expect(find.text('확인'), findsOneWidget);
+      expect(findText('확인'), findsOneWidget);
       await tester.drag(
         find.byType(SingleChildScrollView).last,
         const Offset(0, 120),
       );
       await tester.pumpAndSettle();
-      expect(find.text('확인'), findsNothing);
+      expect(findText('확인'), findsNothing);
       expect(tester.testTextInput.isVisible, isFalse);
     }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
   });

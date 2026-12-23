@@ -22,11 +22,11 @@ void main() {
   testWidgets('질문이 체크로 바뀌고, 1.2초 뒤에는 공지 화면이다', (tester) async {
     final repository = await _start(tester);
     expect(find.byType(StartScreen), findsOneWidget);
-    expect(find.text('?'), findsOneWidget);
+    expect(findText('?'), findsOneWidget);
     expect(repository.noticeFetches, 1); // 이 동안 공지를 미리 읽는다
 
     await tester.pump(const Duration(milliseconds: 850));
-    expect(find.text('?'), findsNothing);
+    expect(findText('?'), findsNothing);
     expect(find.byIcon(Icons.check_rounded), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 350));

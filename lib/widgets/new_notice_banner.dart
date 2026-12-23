@@ -7,6 +7,7 @@ import '../logic/judge.dart';
 import '../models/notice.dart';
 import '../theme.dart';
 import '../viewmodels/tab_view_model.dart';
+import 'keep_words.dart';
 import 'motion.dart';
 import 'verdict_pill.dart';
 
@@ -91,7 +92,7 @@ class _NewNoticeBannerState extends State<NewNoticeBanner>
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    KeepText(
                       widget.notice.titleOrPlaceholder,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,

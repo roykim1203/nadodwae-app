@@ -99,7 +99,7 @@ void main() {
     Future<void> answer(String label) async {
       await tester.tap(find.widgetWithText(OutlinedButton, '내 조건 지우기'));
       await tester.pumpAndSettle();
-      expect(find.text('내 조건을 지울까요?'), findsOneWidget);
+      expect(findText('내 조건을 지울까요?'), findsOneWidget);
       await tester.tap(find.widgetWithText(TextButton, label));
       await tester.pumpAndSettle();
     }
@@ -110,18 +110,18 @@ void main() {
 
     await answer('지우기');
     expect((repository.profile, repository.plans.length), (demoProfile, 0));
-    expect(find.text('내 조건을 지우고 처음 값으로 돌렸어요'), findsOneWidget);
+    expect(findText('내 조건을 지우고 처음 값으로 돌렸어요'), findsOneWidget);
     await openProfileForm(tester);
-    expect(find.text('응용정보공학'), findsOneWidget); // 화면도 바뀐다
+    expect(findText('응용정보공학'), findsOneWidget); // 화면도 바뀐다
 
     repository.failSettings = true;
     await openTab(tester, '설정');
     await answer('지우기');
-    expect(find.textContaining('지우지 못했어요'), findsOneWidget);
+    expect(findTextContaining('지우지 못했어요'), findsOneWidget);
   });
 
   testWidgets('휴대폰에만 저장한다는 안내는 정말 그럴 때만 보인다', (tester) async {
-    final notice = find.textContaining('이 휴대폰에만 저장하고');
+    final notice = findTextContaining('이 휴대폰에만 저장하고');
     for (final savesOnPhone in [true, false]) {
       longScreen(tester);
       await tester.pumpWidget(

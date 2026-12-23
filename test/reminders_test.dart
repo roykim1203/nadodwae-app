@@ -31,7 +31,7 @@ DateTime _seoul(int day, int hour, [int minute = 0]) =>
 final _before = _seoul(1, 0);
 
 Future<void> _switch(WidgetTester tester) async {
-  await tester.tap(find.text('마감 알림 받기'));
+  await tester.tap(findText('마감 알림 받기'));
   await tester.pumpAndSettle();
 }
 
@@ -113,7 +113,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(NoticeDetailScreen), findsOneWidget);
-    await tester.tap(find.text('지원 예정에 담기'));
+    await tester.tap(findText('지원 예정에 담기'));
     await tester.pumpAndSettle();
     expect(device.scheduled.last, hasLength(first.length + 2));
 
@@ -132,7 +132,7 @@ void main() {
     await _switch(tester);
     expect(_isOn(tester), isFalse);
     expect(repository.settings.deadlineAlert, isFalse);
-    expect(find.textContaining('아이폰 설정 → 알림 → 나도돼에서 켜 주세요'), findsOneWidget);
+    expect(findTextContaining('아이폰 설정 → 알림 → 나도돼에서 켜 주세요'), findsOneWidget);
     expect(device.scheduled.expand((r) => r), isEmpty);
   });
 
@@ -159,17 +159,17 @@ void main() {
     final device = FakeDevice();
     await pumpSeedApp(tester, device: device);
     await openTab(tester, '설정');
-    await tester.tap(find.text('10초 뒤 알림 보내 보기'));
+    await tester.tap(findText('10초 뒤 알림 보내 보기'));
     await tester.pumpAndSettle();
     expect(device.tests, 1);
-    expect(find.textContaining('앱을 닫고 기다려 보세요'), findsOneWidget);
+    expect(findTextContaining('앱을 닫고 기다려 보세요'), findsOneWidget);
   });
 
   testWidgets('아이폰이 아니면 스위치와 시연 버튼 대신 이유를 보인다', (tester) async {
     await pumpSeedApp(tester);
     await openTab(tester, '설정');
-    expect(find.text('마감 알림 받기'), findsNothing);
-    expect(find.text('10초 뒤 알림 보내 보기'), findsNothing);
-    expect(find.textContaining('마감 알림은 아이폰 앱에서만'), findsOneWidget);
+    expect(findText('마감 알림 받기'), findsNothing);
+    expect(findText('10초 뒤 알림 보내 보기'), findsNothing);
+    expect(findTextContaining('마감 알림은 아이폰 앱에서만'), findsOneWidget);
   });
 }

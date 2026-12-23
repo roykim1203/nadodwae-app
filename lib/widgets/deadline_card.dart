@@ -8,6 +8,7 @@ import '../models/profile.dart';
 import '../screens/notice_detail_screen.dart';
 import '../theme.dart';
 import '../viewmodels/notice_view_model.dart';
+import 'keep_words.dart';
 import 'motion.dart';
 import 'notice_card.dart';
 import 'verdict_pill.dart';
@@ -55,7 +56,7 @@ class DeadlineCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text(
+                KeepText(
                   notice.titleOrPlaceholder,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,

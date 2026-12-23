@@ -6,6 +6,7 @@ import '../logic/calendar.dart';
 import '../models/period.dart';
 import '../screens/notice_detail_screen.dart';
 import '../theme.dart';
+import 'keep_words.dart';
 import 'month_calendar.dart';
 import 'motion.dart';
 import 'notice_card.dart';
@@ -45,7 +46,7 @@ class EventLine extends StatelessWidget {
                         const NoticePill('담은 공지', tone: PillTone.warn),
                         const SizedBox(height: 6),
                       ],
-                      Text(
+                      KeepText(
                         event.label.isEmpty ? '일정' : event.label,
                         style: const TextStyle(
                           fontSize: 14.5,
@@ -55,7 +56,7 @@ class EventLine extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      KeepText(
                         '${dayText(event.day)} · ${notice.titleOrPlaceholder}',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,

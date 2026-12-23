@@ -1,7 +1,6 @@
 // 화면 3 — 내 조건(탭): Form + 입력 검증 → PATCH /profile. 저장하면 모든 공지를 다시 판정한다.
 // 전공만 필수이고 나머지는 비워도 된다. 실명과 학번은 받지 않는다. (모양 기준: docs/design.md 5절)
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../logic/judge.dart';
@@ -13,6 +12,8 @@ import '../viewmodels/profile_view_model.dart';
 import '../viewmodels/tab_view_model.dart';
 import '../widgets/band_card.dart';
 import '../widgets/dark_pattern_demo.dart';
+import '../widgets/keep_words.dart';
+import '../widgets/navy_status_bar.dart';
 import '../widgets/number_pad_bar.dart';
 import '../widgets/state_views.dart';
 
@@ -46,8 +47,7 @@ class ProfileFormScreen extends StatelessWidget {
     final vm = context.watch<ProfileViewModel>();
     final profile = vm.profile;
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light, // 남색 띠 위라 상태 표시줄 글자를 밝게
+    return NavyStatusBar(
       child: Scaffold(
         // ListView는 화면 밖 칸을 지워 검증에서 빠지게 하므로, 모든 칸을 그려 두는 스크롤을 쓴다
         body: NumberPadBar(
@@ -184,7 +184,7 @@ class _ProfileFormState extends State<_ProfileForm> {
     /// 칸 아래 작은 글자: 이 칸을 쓰는 공지 수
     String? usedBy(String field) {
       final count = noticeVm.noticesUsing(field);
-      return count == 0 ? null : '공지 $count건이 써요';
+      return count == 0 ? null : '공지 $count건이 보는 조건';
     }
 
     return Column(
@@ -246,12 +246,13 @@ class _ProfileFormState extends State<_ProfileForm> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const DarkPatternDemo(),
-              const SizedBox(height: 12),
               FilledButton(
                 onPressed: _saving ? null : _save,
                 child: Text(_saving ? '저장하는 중…' : '저장하고 다시 판정'),
               ),
+              const SizedBox(height: 24),
+              // 저장하기 전에 진짜 동의로 헷갈리지 않게 저장 버튼 아래에 둔다
+              const DarkPatternDemo(),
             ],
           ),
         ),
@@ -398,26 +399,21 @@ class _Guide extends StatelessWidget {
         color: AppColors.bgSoft,
         borderRadius: BorderRadius.all(Radius.circular(10)),
       ),
-      child: const Text.rich(
+      child: const KeepText.rich([
         TextSpan(
-          children: [
-            TextSpan(
-              text:
-                  '전공 말고는 모두 비워도 돼요. 공지마다 그 공지에 적힌 조건만 보고, '
-                  '비운 칸이 필요한 공지는 ',
-            ),
-            TextSpan(
-              text: '확인 필요',
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: AppColors.checkText,
-              ),
-            ),
-            TextSpan(text: '로 보여 줘요. 실명과 학번은 받지 않아요.'),
-          ],
+          text:
+              '전공 말고는 모두 비워도 돼요. 공지마다 그 공지에 적힌 조건만 보고, '
+              '비운 칸이 필요한 공지는 ',
         ),
-        style: TextStyle(fontSize: 12.5, height: 1.55, color: AppColors.body),
-      ),
+        TextSpan(
+          text: '확인 필요',
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            color: AppColors.checkText,
+          ),
+        ),
+        TextSpan(text: '로 보여 줘요. 실명과 학번은 받지 않아요.'),
+      ], style: TextStyle(fontSize: 12.5, height: 1.55, color: AppColors.body)),
     );
   }
 }

@@ -60,7 +60,7 @@ Future<void> _tapTooltip(WidgetTester tester, String tooltip) async {
 /// 설정 탭에서 [title] 스위치를 누르고 목록으로 돌아온다
 Future<void> _toggleSetting(WidgetTester tester, String title) async {
   await openTab(tester, '설정');
-  await tester.tap(find.text(title));
+  await tester.tap(findText(title));
   await tester.pumpAndSettle();
   await openTab(tester, '공지');
 }
@@ -132,25 +132,25 @@ void main() {
     await _tapTooltip(tester, '받은 알림, 읽지 않은 알림 1건');
 
     expect(find.byType(NavigationBar), findsNothing); // 탭 막대가 가려진다
-    expect(find.text('새 공지'), findsOneWidget);
-    expect(find.text('읽지 않음'), findsOneWidget); // 보는 동안은 표시가 남는다
-    expect(find.text('방금'), findsOneWidget);
-    expect(find.text('지원 가능'), findsOneWidget);
+    expect(findText('새 공지'), findsOneWidget);
+    expect(findText('읽지 않음'), findsOneWidget); // 보는 동안은 표시가 남는다
+    expect(findText('방금'), findsOneWidget);
+    expect(findText('지원 가능'), findsOneWidget);
     // 아이폰이 아니면 꺼 두어도 온다고 하지 않는다
-    expect(find.text('마감 알림은 아이폰 앱에서만 받을 수 있어요.'), findsOneWidget);
+    expect(findText('마감 알림은 아이폰 앱에서만 받을 수 있어요.'), findsOneWidget);
 
     await _tapTooltip(tester, '뒤로');
     expect(find.byTooltip('받은 알림'), findsOneWidget);
     expect(find.byType(NewNoticeBanner), findsNothing); // 이미 봤으니 배너도 닫힌다
     await _tapTooltip(tester, '받은 알림');
-    expect(find.text('읽지 않음'), findsNothing);
-    expect(find.text('새 공지'), findsOneWidget);
+    expect(findText('읽지 않음'), findsNothing);
+    expect(findText('새 공지'), findsOneWidget);
   });
 
   testWidgets('배너의 보기로 연 공지는 읽은 것으로 한다', (tester) async {
     await pumpSeedApp(tester);
     await _demoArrival(tester);
-    await tester.tap(find.text('보기').first);
+    await tester.tap(findText('보기').first);
     await tester.pumpAndSettle();
     await _tapTooltip(tester, '뒤로');
     expect(find.byTooltip('받은 알림'), findsOneWidget);
@@ -161,7 +161,7 @@ void main() {
     await _demoArrival(tester);
     expect(find.byType(NewNoticeBanner), findsNothing);
     expect(find.byTooltip('받은 알림'), findsOneWidget);
-    expect(find.text('새 공지 1건이 왔지만 안 되는 공지라 알리지 않았어요'), findsOneWidget);
+    expect(findText('새 공지 1건이 왔지만 안 되는 공지라 알리지 않았어요'), findsOneWidget);
 
     await _toggleSetting(tester, '안 되는 공지는 알리지 않기');
     expect(repository.settings.onlyEligible, isFalse);
@@ -175,12 +175,12 @@ void main() {
     await _saveLowGpa(tester);
     await _tapTooltip(tester, '받은 알림, 읽지 않은 알림 1건');
 
-    expect(find.text('판정 바뀜'), findsOneWidget);
-    expect(find.text('지원 가능 →'), findsOneWidget);
-    expect(find.text('미해당'), findsOneWidget);
-    expect(find.textContaining('평점 2.8 이상 필요'), findsOneWidget);
+    expect(findText('판정 바뀜'), findsOneWidget);
+    expect(findText('지원 가능 →'), findsOneWidget);
+    expect(findText('미해당'), findsOneWidget);
+    expect(findTextContaining('평점 2.8 이상 필요'), findsOneWidget);
 
-    await tester.tap(find.text('판정 바뀜')); // 카드 어디를 눌러도 상세로 간다
+    await tester.tap(findText('판정 바뀜')); // 카드 어디를 눌러도 상세로 간다
     await tester.pumpAndSettle();
     expect(find.byType(NoticeDetailScreen), findsOneWidget);
     await _tapTooltip(tester, '뒤로');
@@ -210,8 +210,8 @@ void main() {
     await _tapTooltip(tester, '받은 알림');
     // 12월 21일 기준 2261(12/28)만 7일 안이다
     expect(tester.widget<DdayBox>(find.byType(DdayBox)).daysLeft, 7);
-    expect(find.text('마감 7일 이내 · 지원 예정'), findsOneWidget);
-    expect(find.text('아직 받은 알림이 없어요'), findsOneWidget);
+    expect(findText('마감 7일 이내 · 지원 예정'), findsOneWidget);
+    expect(findText('아직 받은 알림이 없어요'), findsOneWidget);
   });
 
   testWidgets('교원 채용 공고 숨기기: 목록과 알림 모두 숨기고, 끄면 모두 보인다', (tester) async {
@@ -220,33 +220,33 @@ void main() {
     await tester.pump(const Duration(seconds: pollSeconds));
     await tester.pumpAndSettle();
     expect(find.byType(NewNoticeBanner), findsNothing);
-    expect(find.text('교원 채용 공고 1건은 숨겼어요'), findsOneWidget);
+    expect(findText('교원 채용 공고 1건은 숨겼어요'), findsOneWidget);
 
     await _tapTooltip(tester, '받은 알림');
-    expect(find.text('견본 교원 채용'), findsNothing);
+    expect(findText('견본 교원 채용'), findsNothing);
     // 받은 알림의 설정 버튼은 설정 탭으로 간다
     await _tapTooltip(tester, '알림 설정');
     expect(find.byType(AlertsScreen), findsNothing);
     expect(find.byType(SettingsScreen), findsOneWidget);
-    await tester.tap(find.text('교원 채용 공고 숨기기'));
+    await tester.tap(findText('교원 채용 공고 숨기기'));
     await tester.pumpAndSettle();
     expect(repository.settings.hideHiring, isFalse);
 
     await openTab(tester, '공지');
-    expect(find.textContaining('교원 채용 공고'), findsNothing);
+    expect(findTextContaining('교원 채용 공고'), findsNothing);
     expect(
       find.byWidgetPredicate((w) => w is NoticeCard && w.notice.id == 2271),
       findsOneWidget,
     );
     await _tapTooltip(tester, '받은 알림, 읽지 않은 알림 1건');
-    expect(find.text('견본 교원 채용'), findsOneWidget);
+    expect(findText('견본 교원 채용'), findsOneWidget);
   });
 
   testWidgets('알림 설정: 저장에 실패하면 스위치를 되돌리고 바로 아래에서 알린다', (tester) async {
     final repository = await pumpSeedApp(tester);
     repository.failSettings = true;
     await openTab(tester, '설정');
-    await tester.tap(find.text('교원 채용 공고 숨기기'));
+    await tester.tap(findText('교원 채용 공고 숨기기'));
     await tester.pumpAndSettle();
     expect(
       tester
@@ -255,7 +255,7 @@ void main() {
           .map((s) => s.value),
       everyElement(isTrue),
     );
-    expect(find.textContaining('저장하지 못해서 되돌렸어요'), findsOneWidget);
+    expect(findTextContaining('저장하지 못해서 되돌렸어요'), findsOneWidget);
   });
 
   testWidgets('좁은 화면에서 글자를 2배로 키워도 넘치지 않는다', (tester) async {

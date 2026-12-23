@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 import 'dashed_box.dart';
+import 'keep_words.dart';
 
 class DarkPatternDemo extends StatefulWidget {
   const DarkPatternDemo({super.key});
@@ -62,7 +63,7 @@ class _DarkPatternDemoState extends State<DarkPatternDemo> {
           const SizedBox(height: 4),
           ...(_showHonest ? _honest() : _dark()),
           const SizedBox(height: 6),
-          const Text(
+          const KeepText(
             '학습용 예시라서 실제로 보내는 곳은 없어요',
             style: TextStyle(fontSize: 11.5, color: AppColors.muted),
           ),
@@ -79,12 +80,12 @@ class _DarkPatternDemoState extends State<DarkPatternDemo> {
       controlAffinity: ListTileControlAffinity.leading,
       contentPadding: EdgeInsets.zero,
       horizontalTitleGap: 4,
-      title: const Text(
+      title: const KeepText(
         '제휴 장학재단에 내 조건(학기·평점·어학) 제공에 동의합니다 (선택)',
         style: TextStyle(fontSize: 11, height: 1.45, color: AppColors.muted),
       ),
     ),
-    const Text(
+    const KeepText(
       '문제: 기본으로 체크돼 있고 글씨가 작아서 동의한 줄 모르고 넘어가요.',
       style: TextStyle(fontSize: 12, height: 1.5, color: AppColors.body),
     ),
@@ -92,12 +93,12 @@ class _DarkPatternDemoState extends State<DarkPatternDemo> {
 
   /// 정직한 버전: 물어보고, 기본값과 "보내지 않아도 같다"는 걸 읽기 쉬운 크기로 알린다
   List<Widget> _honest() => [
-    const Text(
+    const KeepText(
       '내 조건을 제휴 장학재단에 보낼까요?',
       style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
     ),
     const SizedBox(height: 4),
-    const Text(
+    const KeepText(
       '기본은 보내지 않아요. 보내지 않아도 판정은 똑같아요.',
       style: TextStyle(fontSize: 12.5, height: 1.5, color: AppColors.body),
     ),

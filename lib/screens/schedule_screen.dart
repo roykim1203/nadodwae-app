@@ -1,7 +1,6 @@
 // 화면 4 — 일정(탭): 위에 한 달 달력, 아래에 고른 날의 마감 · 일정과 지원 예정.
 // 달력에는 마감일과 공지에 적힌 일정(결과 발표 · 성적 확인 등)을 넣는다. 묶고 거르는 규칙은 logic/calendar.dart에 있다. (모양 기준: docs/design.md 5절)
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../logic/calendar.dart';
@@ -18,7 +17,9 @@ import '../widgets/band_card.dart';
 import '../widgets/dashed_box.dart';
 import '../widgets/deadline_card.dart';
 import '../widgets/event_line.dart';
+import '../widgets/keep_words.dart';
 import '../widgets/month_calendar.dart';
+import '../widgets/navy_status_bar.dart';
 import '../widgets/plan_card.dart';
 import '../widgets/state_views.dart';
 
@@ -42,8 +43,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     final profileVm = context.watch<ProfileViewModel>();
     final planVm = context.watch<PlanViewModel>();
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light, // 남색 띠 위라 상태 표시줄 글자를 밝게
+    return NavyStatusBar(
       child: Scaffold(
         body: FutureBuilder<List<Notice>>(
           future: noticeVm.noticesFuture,
@@ -308,7 +308,7 @@ class _Note extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Text(
+      child: KeepText(
         text,
         style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
       ),
@@ -339,7 +339,7 @@ class _Empty extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
+            const KeepText(
               '공지 상세에서 ‘지원 예정에 담기’를 눌러 보세요.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13, color: AppColors.body),
