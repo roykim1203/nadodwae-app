@@ -41,7 +41,7 @@
 
 | 기준 | 지금 |
 |---|---|
-| 사용자 3명 중 2명이 공지 5개의 지원 가능 여부를 앱으로 1분 안에 말한다 | 후기를 받은 2명(사용자 A · B) 모두 1분 안에 5개 중 4개 정도를 알 수 있었음. 5개 전부는 아님 |
+| 사용자 3명 중 2명이 공지 5개의 지원 가능 여부를 앱으로 1분 안에 말한다 | 2명이 써 봤고 두 명 모두 1분 안에 5개 중 4개 정도. 목표는 3명 중 2명이 5개 모두였으므로 다 이루지는 못함 |
 | 비워 둔 칸 때문에 "미해당"이 되는 공지가 0건이다 | 0건 ([판정 테스트](test/judge_test.dart#L197-L207)로 확인) |
 
 기준 전체는 [goal.md](docs/goal.md) 3절에 있습니다.
@@ -63,12 +63,12 @@ Flutter 3.47.8 · Dart 3.13. 앱에 더한 패키지는 [`provider`와 `http`](p
 | Future · async/await | [notice_repository.dart 154~155줄](lib/data/notice_repository.dart#L154-L155) | 서버 응답을 `await`로 기다립니다. 5초가 넘으면 오류로 봅니다 |
 | | [notice_view_model.dart 133~148줄](lib/viewmodels/notice_view_model.dart#L133-L148) | 공지 · 정리 · 조건을 `Future.wait`로 한꺼번에 읽습니다 |
 | StatelessWidget | [notice_detail_screen.dart 32줄](lib/screens/notice_detail_screen.dart#L32) | 상세 화면. 받은 공지와 공유 상태를 그리기만 합니다 |
-| StatefulWidget | [notice_list_screen.dart 53~65줄](lib/screens/notice_list_screen.dart#L53-L65) | 고른 칸 · 판정 칩 · 분류처럼 이 화면에서만 바뀌는 값을 가집니다 |
+| StatefulWidget | [notice_list_screen.dart 53~66줄](lib/screens/notice_list_screen.dart#L53-L66) | 고른 칸 · 판정 칩 · 정렬 · 분류처럼 이 화면에서만 바뀌는 값을 가집니다 |
 | Form 검증 | [profile_form_screen.dart 20~39줄](lib/screens/profile_form_screen.dart#L20-L39) | 검증 규칙. 평점은 0.0~4.3, 비운 칸은 통과합니다 |
 | | [같은 파일 196~200줄](lib/screens/profile_form_screen.dart#L196-L200) · [122~129줄](lib/screens/profile_form_screen.dart#L122-L129) | `Form`과 저장할 때의 검사. 틀린 칸이 보이게 올려 줍니다 |
-| FutureBuilder 4상태 | [notice_list_screen.dart 159~160줄](lib/screens/notice_list_screen.dart#L159-L160) · [318~331줄](lib/screens/notice_list_screen.dart#L318-L331) | 로딩 · 오류 · 빈 목록 · 데이터를 나눠 그립니다 |
+| FutureBuilder 4상태 | [notice_list_screen.dart 160~161줄](lib/screens/notice_list_screen.dart#L160-L161) · [319~332줄](lib/screens/notice_list_screen.dart#L319-L332) | 로딩 · 오류 · 빈 목록 · 데이터를 나눠 그립니다 |
 | Provider | [main.dart 57~88줄](lib/main.dart#L57-L88) | 상태를 앱 맨 위에 한 번 올립니다 |
-| | [notice_list_screen.dart 151~153줄](lib/screens/notice_list_screen.dart#L151-L153) · [profile_view_model.dart 42~46줄](lib/viewmodels/profile_view_model.dart#L42-L46) | 화면은 `watch`로 읽고, 바꾸는 일은 ViewModel이 하고 `notifyListeners()`로 알립니다 |
+| | [notice_list_screen.dart 152~154줄](lib/screens/notice_list_screen.dart#L152-L154) · [profile_view_model.dart 42~46줄](lib/viewmodels/profile_view_model.dart#L42-L46) | 화면은 `watch`로 읽고, 바꾸는 일은 ViewModel이 하고 `notifyListeners()`로 알립니다 |
 | json-server GET | [notice_repository.dart 68~87줄](lib/data/notice_repository.dart#L68-L87) | 공지 · 정리 · 조건 · 전공 · 내 조건 · 설정 읽기 |
 | json-server POST | [notice_repository.dart 110~122줄](lib/data/notice_repository.dart#L110-L122) | 지원 예정에 담기 |
 | json-server PATCH | [notice_repository.dart 89~105줄](lib/data/notice_repository.dart#L89-L105) | 내 조건 · 알림 설정 고치기 |
@@ -135,7 +135,7 @@ flowchart LR
 
 | 화면 | 할 수 있는 일 | 쓰는 데이터 | 파일 |
 |---|---|---|---|
-| 1 공지 | 전체 · 연세대 · GLC · 내 전공으로 나누기, 지원 가능 · 확인 필요 · 안내만 골라 보기, 분류로 거르기, 새 공지 배너 | GET /notices · /details · /conditions · /profile | [notice_list_screen.dart](lib/screens/notice_list_screen.dart) |
+| 1 공지 | 전체 · 연세대 · GLC · 내 전공으로 나누기, 지원 가능 · 확인 필요 · 안내만 골라 보기, 마감순 · 최신순으로 보기, 분류로 거르기, 새 공지 배너 | GET /notices · /details · /conditions · /profile | [notice_list_screen.dart](lib/screens/notice_list_screen.dart) |
 | 2 상세 | 판정과 이유, 핵심 내용, 조건 체크, 원문 근거, 원문 열기, 지원 예정에 담기 | POST /plans, DELETE /plans/{id} | [notice_detail_screen.dart](lib/screens/notice_detail_screen.dart) |
 | 3 내 조건 | 전공 · 학기 · 평점 · 학점 · TOEFL · 국적 고치기, 저장하면 다시 판정 | GET /profile · /majors, PATCH /profile | [profile_form_screen.dart](lib/screens/profile_form_screen.dart) |
 | 4 일정 | 한 달 달력에서 마감과 일정 보기, 책갈피에서 담은 공지 모아 보기 | GET /plans, DELETE /plans/{id} | [schedule_screen.dart](lib/screens/schedule_screen.dart) · [plans_screen.dart](lib/screens/plans_screen.dart) |
@@ -181,7 +181,7 @@ flowchart LR
 
 | 검사 | 결과 |
 |---|---|
-| 앱 테스트 (`tool/test_chrome.ps1`) | 파일 24개, **233개 모두 통과** |
+| 앱 테스트 (`tool/test_chrome.ps1`) | 파일 24개, **237개 모두 통과** |
 | 공지 수집 · 자료 만들기 테스트 (`node --test`) | **8개 모두 통과** |
 | `flutter analyze` | 0 issue |
 | `flutter build web` | 성공 |
@@ -244,7 +244,7 @@ flowchart LR
 |---|---|---|---|
 | 나 (만든 사람) | 아이폰에 설치해 공지 보기 · 내 조건 적기 · 마감 보기 | 숫자 키패드를 닫을 수 없음, 앱 안에서 공지 내용을 볼 수 없음, 앱을 꺼 두면 알림이 오지 않음 | **반영:** 위 표의 여덟 가지. **안 함:** 꺼진 앱에 새 공지를 바로 알리는 푸시 (서버와 유료 개발자 계정이 필요함) |
 | 사용자 A (국제통상 전공) | 웹 데모에 내 조건을 넣고, 공지 5개의 지원 가능 여부를 1분 안에 확인하기. 4개 정도 알 수 있었음 | 대체로 쉬웠지만, 안 되는 공지를 숨겨도 안내와 확인 필요가 섞여 나옴 | **반영:** "지원 가능"만 보는 칸을 만들고 판정별로 묶음 ([58cd39b](https://github.com/roykim1203/nadodwae-app/commit/58cd39b)). 원하는 답을 바로 보게 하려는 앱의 목적과 맞아서 |
-| 사용자 B (바이오생활공학 전공) | 웹 데모를 직접 써 보고, 공지 5개의 지원 가능 여부를 1분 안에 확인하기. 4개 정도 알 수 있었음 | 막힌 곳은 없음. 최근 공지와 마감이 가까운 공지가 맨 위에 있으면 좋겠다고 함 | **마감: 이미 반영.** 지원 가능과 확인 필요 묶음은 마감이 가까운 순 ([58cd39b](https://github.com/roykim1203/nadodwae-app/commit/58cd39b)). **최근 공지를 맨 위로 올리는 정렬: 보류.** 최신순과 마감순을 한 목록에 섞으면 무엇이 급한지 알기 어려워지기 때문. 새로 온 공지는 읽을 때까지 맨 위에 있고, 정렬을 고르는 버튼은 다음 버전에서 붙임 |
+| 사용자 B (바이오생활공학 전공) | 웹 데모에 내 조건을 넣고, 공지 5개의 지원 가능 여부를 1분 안에 확인하기. 4개 정도 알 수 있었음 | 막힌 곳은 없음. 최근 공지와 마감이 가까운 공지가 맨 위에 있으면 좋겠다고 함 | **반영:** 마감이 가까운 순서를 기본으로 두고, 최신순으로도 볼 수 있게 정렬 버튼을 넣음 ([b9d02a8](https://github.com/roykim1203/nadodwae-app/commit/b9d02a8)). 두 순서를 한 목록에 섞으면 무엇이 급한지 알기 어려워져서 하나를 고르게 함 |
 
 ### 알려진 한계
 
