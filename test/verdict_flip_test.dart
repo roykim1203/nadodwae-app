@@ -113,6 +113,25 @@ void main() {
     expect(_label(2264, '미해당'), findsNothing);
   });
 
+  testWidgets('최신순에서 저장해도 정렬은 그대로고, 2264가 맨 위에서 뒤집힌다', (tester) async {
+    await pumpSeedApp(tester, notices: demoNotices, folded: true);
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pumpAndSettle();
+    await pickSort(tester, '최신순');
+    await openProfileForm(tester);
+    await tester.ensureVisible(profileField('전 학년 평점 (4.3)'));
+    await tester.enterText(profileField('전 학년 평점 (4.3)'), '2.7');
+    await tester.ensureVisible(findText('저장하고 다시 판정'));
+    await tapSave(tester);
+
+    expect((await _watch(tester)).keys.first, 2264);
+    expect(findText('정렬: 최신순'), findsOneWidget);
+    expect(findText('방금 바뀐 공지'), findsOneWidget);
+    final top = tester.widget<NoticeCard>(find.byType(NoticeCard).first);
+    expect(top.notice.id, 2264);
+    expect(_label(2264, '미해당'), findsOneWidget);
+  });
+
   testWidgets('화면 밖에 있던 배지는 스크롤해서 보일 때 뒤집힌다', (tester) async {
     await pumpSeedApp(tester);
     tester.view.physicalSize = const Size(390, 740);

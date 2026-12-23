@@ -1,6 +1,6 @@
 // 화면 1 — 공지 목록: json-server GET → FutureBuilder로 로딩 · 오류 · 빈 · 데이터 4상태
 // 맨 위 4칸(전체 · 연세대 · GLC · 내 전공)으로 올라온 곳을 나눠 본다(규칙은 logic/scope.dart).
-// 그 아래 칩으로 판정을 골라 보고, "모두"에서는 판정별로 묶어 보여 준다(규칙은 logic/groups.dart).
+// 그 아래 칩으로 판정을 골라 보고, "모두"에서는 판정별로 묶어 보여 준다. 최신순으로도 볼 수 있다(규칙은 logic/groups.dart).
 // 카드마다 내 조건으로 판정한 배지를 보여 준다. 판정 규칙은 여기 쓰지 않는다(logic/judge.dart).
 // 오른쪽 위 종은 받은 알림으로 간다. (모양 기준: docs/design.md 5절)
 // 새 공지는 배너로 내려왔다가 목록 첫 카드 자리로 합쳐지고, 상세를 열 때까지 맨 위에 있다(6절).
@@ -39,7 +39,7 @@ const _categories = ['일반', '학사', '장학', '취업', '모집'];
 /// 목록의 한 줄: 공지와 내 조건으로 본 판정
 typedef _Item = ({Notice notice, Judgement judgement});
 
-/// StatefulWidget: 고른 칸 · 판정 · 분류는 이 화면에서만 쓰는 값이라 setState로 바꾼다.
+/// StatefulWidget: 고른 칸 · 판정 · 정렬 · 분류는 이 화면에서만 쓰는 값이라 setState로 바꾼다.
 /// 공지 데이터는 여러 화면이 같이 보므로 NoticeViewModel(Provider)에 있다.
 class NoticeListScreen extends StatefulWidget {
   const NoticeListScreen({super.key});
@@ -52,6 +52,7 @@ class _NoticeListScreenState extends State<NoticeListScreen>
     with SingleTickerProviderStateMixin {
   NoticeScope _scope = NoticeScope.all; // 맨 위 4칸 중 고른 칸
   VerdictGroup? _group; // 고른 판정 칩. null = 모두
+  NoticeSort _sort = NoticeSort.deadline; // 내 조건을 저장해도 고른 그대로 둔다
   String? _category; // null = 전체
   bool _showHiring = false; // 숨긴 채용 공고를 잠깐 펼쳐 봄
   bool? _hideHiring; // 알림 설정의 "교원 채용 공고 숨기기"
@@ -433,18 +434,27 @@ class _NoticeListScreenState extends State<NoticeListScreen>
       for (final id in changedIds)
         if (!firstIds.contains(id)) ?byId[id],
     ];
-    List<_Item> inGroup(VerdictGroup group) => [
-      for (final due in orderIn(group, [
-        for (final i in byId.values)
-          if (groupIn(i) == group &&
-              !firstIds.contains(i.notice.id) &&
-              !changedIds.contains(i.notice.id))
-            vm.dueOf(i.notice),
-      ]))
-        byId[due.notice.id]!,
+    // 맨 위에 둔 것을 뺀 나머지 (최신순)
+    final rest = [
+      for (final i in byId.values)
+        if (!firstIds.contains(i.notice.id) &&
+            !changedIds.contains(i.notice.id))
+          i,
     ];
-    // 칩을 골랐으면 한 묶음뿐이라 제목 없이 이어서 보여 준다
-    if (_group case final group?) first.addAll(inGroup(group));
+    final sections = [
+      for (final s in sectionsBy(_sort, [
+        for (final i in rest) vm.dueOf(i.notice),
+      ], (due) => groupIn(byId[due.notice.id]!)))
+        (
+          title: s.title,
+          items: [for (final due in s.items) byId[due.notice.id]!],
+        ),
+    ];
+    // 칩을 골랐거나 최신순이면 한 줄뿐이라 제목 없이 이어서 보여 준다
+    if (_group != null || (_sort == NoticeSort.newest && changed.isEmpty)) {
+      first.addAll([for (final s in sections) ...s.items]);
+      sections.clear();
+    }
 
     // 배너로 알리는 공지는 합쳐질 때까지 목록에서 자리만 잡아 둔다
     final landing = _landing = still ? null : byId[arrived?.id];
@@ -470,7 +480,10 @@ class _NoticeListScreenState extends State<NoticeListScreen>
       return SliverToBoxAdapter(child: widget);
     }
 
-    final blocked = _group == null ? inGroup(VerdictGroup.blocked) : const [];
+    final blocked = [
+      for (final i in rest)
+        if (groupIn(i) == VerdictGroup.blocked) i,
+    ];
     return [
       ...top(),
       SliverPadding(
@@ -483,12 +496,11 @@ class _NoticeListScreenState extends State<NoticeListScreen>
       if (landing != null) _slot(landing, vm, gap: first.isEmpty ? 0 : 12),
       _cards(first, vm),
       if (changed.isNotEmpty) ...[title('방금 바뀐 공지'), _cards(changed, vm)],
-      if (_group == null)
-        for (final group in VerdictGroup.chips)
-          if (inGroup(group) case final items when items.isNotEmpty) ...[
-            title(group.title),
-            _cards(items, vm),
-          ],
+      for (final s in sections) ...[
+        // 최신순은 묶음 제목이 없지만, 위에 "방금 바뀐 공지"가 있으면 거기까지인지 알 수 있게 나눈다
+        title(s.title ?? '나머지 공지'),
+        _cards(s.items, vm),
+      ],
       if (blocked.isNotEmpty && !_showBlocked)
         SliverToBoxAdapter(
           child: Padding(
@@ -513,7 +525,7 @@ class _NoticeListScreenState extends State<NoticeListScreen>
             ),
           ),
         ),
-        _cards([...blocked], vm),
+        _cards(blocked, vm),
       ],
       const SliverToBoxAdapter(child: SizedBox(height: 12)),
       if (hiringCount > 0)
@@ -665,7 +677,7 @@ class _NoticeListScreenState extends State<NoticeListScreen>
     );
   }
 
-  /// 칩 아래 줄: 건수 · 분류 메뉴 (이 화면에서만 쓰고 저장하지 않는다)
+  /// 칩 아래 줄: 건수 · 정렬 메뉴 · 분류 메뉴 (이 화면에서만 쓰고 저장하지 않는다)
   Widget _countLine(int count) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 12, 0),
@@ -678,39 +690,64 @@ class _NoticeListScreenState extends State<NoticeListScreen>
             '$count건',
             style: const TextStyle(fontSize: 12, color: AppColors.muted),
           ),
-          PopupMenuButton<String>(
-            tooltip: '분류 고르기',
-            initialValue: _category ?? '',
-            // 메뉴는 null을 고르지 않은 것으로 여겨서, 전체를 빈 글자로 적는다
-            onSelected: (c) => setState(() => _category = c.isEmpty ? null : c),
-            itemBuilder: (_) => [
-              for (final c in ['', ..._categories])
-                PopupMenuItem(value: c, child: Text(c.isEmpty ? '전체' : c)),
-            ],
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 44),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: Text(
-                      '분류: ${_category ?? '전체'}',
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  const Icon(
-                    Icons.arrow_drop_down,
-                    size: 22,
-                    color: AppColors.navy,
-                  ),
-                ],
+          Wrap(
+            spacing: 8,
+            children: [
+              _menu(
+                '정렬',
+                value: _sort,
+                options: {for (final s in NoticeSort.values) s: s.label},
+                onSelected: (s) => setState(() => _sort = s),
               ),
-            ),
+              _menu(
+                '분류',
+                // 메뉴는 null을 고르지 않은 것으로 여겨서, 전체를 빈 글자로 적는다
+                value: _category ?? '',
+                options: {'': '전체', for (final c in _categories) c: c},
+                onSelected: (c) =>
+                    setState(() => _category = c.isEmpty ? null : c),
+              ),
+            ],
           ),
         ],
+      ),
+    );
+  }
+
+  /// "정렬: 마감순"처럼 지금 고른 것을 적은 메뉴 버튼. 화면 낭독기는 "정렬, 마감순"으로 읽는다
+  Widget _menu<T>(
+    String name, {
+    required T value,
+    required Map<T, String> options,
+    required ValueChanged<T> onSelected,
+  }) {
+    final picked = options[value] ?? '';
+    return PopupMenuButton<T>(
+      tooltip: '$name 고르기',
+      initialValue: value,
+      onSelected: onSelected,
+      itemBuilder: (_) => [
+        for (final MapEntry(:key, value: label) in options.entries)
+          PopupMenuItem(value: key, child: Text(label)),
+      ],
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                '$name: $picked',
+                semanticsLabel: '$name, $picked',
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            const Icon(Icons.arrow_drop_down, size: 22, color: AppColors.navy),
+          ],
+        ),
       ),
     );
   }

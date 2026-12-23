@@ -3,6 +3,7 @@ import 'package:final_starter/data/device_bridge.dart';
 import 'package:final_starter/data/memory_notice_repository.dart';
 import 'package:final_starter/data/notice_repository.dart';
 import 'package:final_starter/logic/feed.dart';
+import 'package:final_starter/logic/groups.dart';
 import 'package:final_starter/logic/reminders.dart';
 import 'package:final_starter/main.dart';
 import 'package:final_starter/models/alert_settings.dart';
@@ -279,6 +280,14 @@ Future<void> pickCategory(WidgetTester tester, String label) async {
   await tester.tap(findTextContaining('분류: '));
   await tester.pumpAndSettle();
   await tester.tap(find.widgetWithText(PopupMenuItem<String>, label));
+  await tester.pumpAndSettle();
+}
+
+/// 목록의 "정렬: …" 메뉴에서 고른다 (마감순 · 최신순)
+Future<void> pickSort(WidgetTester tester, String label) async {
+  await tester.tap(findTextContaining('정렬: '));
+  await tester.pumpAndSettle();
+  await tester.tap(find.widgetWithText(PopupMenuItem<NoticeSort>, label));
   await tester.pumpAndSettle();
 }
 

@@ -1,4 +1,4 @@
-// 판정 묶음 테스트 — 실제 시드의 건수, 한 공지는 한 묶음, 묶음 안의 순서, 칩과 접어 둔 안 되는 공지.
+// 판정 묶음과 정렬 테스트 — 실제 시드의 건수, 한 공지는 한 묶음, 마감순 · 최신순, 칩과 접어 둔 안 되는 공지.
 import 'package:final_starter/data/memory_notice_repository.dart';
 import 'package:final_starter/logic/groups.dart';
 import 'package:final_starter/logic/judge.dart';
@@ -83,6 +83,116 @@ void main() {
     expect(order(VerdictGroup.check), [3, 2, 9, 1, 8]);
     expect(order(VerdictGroup.info), [1, 9, 2, 3, 8]);
     expect(order(VerdictGroup.blocked), [1, 9, 2, 3, 8]);
+  });
+
+  test('정렬: 마감순은 판정별로 묶고, 최신순은 제목 없이 받은 순서 그대로 한 줄로 합친다', () {
+    final groups = {
+      1: VerdictGroup.info,
+      2: VerdictGroup.eligible,
+      3: VerdictGroup.blocked,
+      4: VerdictGroup.check,
+      5: VerdictGroup.eligible,
+    };
+    final items = [
+      (notice: const Notice(id: 1, date: '2026-12-22'), daysLeft: null),
+      (notice: const Notice(id: 2, date: '2026-12-21'), daysLeft: 9),
+      (notice: const Notice(id: 3, date: '2026-12-20'), daysLeft: 1),
+      (notice: const Notice(id: 4, date: '2026-12-19'), daysLeft: 2),
+      (notice: const Notice(id: 5, date: '2026-12-18'), daysLeft: 3),
+    ];
+    List<(String?, List<int>)> by(NoticeSort sort) => [
+      for (final s in sectionsBy(sort, items, (d) => groups[d.notice.id]!))
+        (s.title, [for (final d in s.items) d.notice.id]),
+    ];
+    // 안 되는 공지(3)는 두 정렬 모두 여기에 넣지 않는다. 화면이 맨 아래에 접어 둔다
+    expect(
+      by(NoticeSort.deadline).toString(),
+      [
+        ('지원할 수 있는 공지', [5, 2]),
+        ('확인이 필요한 공지', [4]),
+        ('안내', [1]),
+      ].toString(),
+    );
+    expect(
+      by(NoticeSort.newest).toString(),
+      [
+        (null, [1, 2, 4, 5]),
+      ].toString(),
+    );
+    expect(
+      sectionsBy(NoticeSort.newest, [], (_) => VerdictGroup.info),
+      isEmpty,
+    );
+  });
+
+  testWidgets('정렬 고르기: 처음은 마감순, 최신순은 날짜가 내려가는 한 줄. 안 되는 공지는 늘 접혀 있다', (
+    tester,
+  ) async {
+    await pumpSeedApp(
+      tester,
+      notices: demoNotices,
+      today: _today,
+      folded: true,
+    );
+    tester.view.physicalSize = const Size(390, 8000); // 39건도 한 화면에
+    await tester.pumpAndSettle();
+    void expectNewestFirst() {
+      final dates = [for (final c in _cards(tester)) c.notice.date];
+      expect(dates, [...dates]..sort((a, b) => b.compareTo(a)));
+    }
+
+    final titles = [
+      for (final g in [VerdictGroup.eligible, VerdictGroup.check]) g.title,
+    ];
+    expect(findText('정렬: 마감순'), findsOneWidget);
+    expect(find.bySemanticsLabel('정렬, 마감순'), findsOneWidget);
+    for (final t in titles) {
+      expect(findText(t), findsOneWidget);
+    }
+    expect(findText('안 되는 공지 39건 보기'), findsOneWidget);
+    final byDeadline = _ids(tester);
+    expect(byDeadline, hasLength(39));
+    expect(byDeadline.take(2), [2261, 2258]);
+
+    await pickSort(tester, '최신순');
+    expect(findText('정렬: 최신순'), findsOneWidget);
+    for (final t in [...titles, '나머지 공지']) {
+      expect(findText(t), findsNothing);
+    }
+    expect(findText('안 되는 공지 39건 보기'), findsOneWidget);
+    expect(_ids(tester), unorderedEquals(byDeadline)); // 빠지거나 더해진 공지가 없다
+    expect(_ids(tester), isNot(byDeadline));
+    expectNewestFirst();
+
+    // 칩을 골라도 그 묶음 안에서 최신순이다
+    await tester.tap(groupChip('확인 필요 26'));
+    await tester.pumpAndSettle();
+    expect(_cards(tester), hasLength(26));
+    expectNewestFirst();
+
+    await tester.tap(groupChip('모두'));
+    await tester.pumpAndSettle();
+    await pickSort(tester, '마감순');
+    expect(_ids(tester), byDeadline); // 돌아오면 처음과 똑같다
+  });
+
+  testWidgets('폭 390과 360에서 건수 · 정렬 · 분류가 한 줄에 들어간다', (tester) async {
+    await pumpSeedApp(tester, notices: demoNotices, today: _today);
+    for (final width in [390.0, 360.0]) {
+      tester.view.physicalSize = Size(width, 844);
+      await tester.pumpAndSettle();
+      final count = tester.getCenter(findText('78건'));
+      final sort = tester.getCenter(findText('정렬: 마감순'));
+      final category = tester.getCenter(findText('분류: 전체'));
+      expect(sort.dy, moreOrLessEquals(count.dy, epsilon: 1));
+      expect(category.dy, moreOrLessEquals(count.dy, epsilon: 1));
+      expect(
+        [count.dx, sort.dx, category.dx],
+        [
+          ...[count.dx, sort.dx, category.dx]..sort(),
+        ],
+      );
+    }
   });
 
   testWidgets('칩: 고른 묶음의 공지만 보이고, 다른 묶음은 한 건도 섞이지 않는다', (tester) async {
