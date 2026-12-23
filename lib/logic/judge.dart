@@ -170,6 +170,12 @@ ConditionRow _checkCondition(Condition c, Profile p) {
     case 'toefl':
       final mine = p.toefl;
       if (mine == null) return blank('TOEFL 점수를', 'TOEFL');
+      // 다른 어학 성적으로 대신할 수 있는 공지: 그 성적이 있는지 앱은 모르므로 미충족이라고 하지 않는다
+      final min = c.min;
+      if (value is String && value.isNotEmpty && min != null && mine < min) {
+        final other = value.split(' ').first; // 예: JLPT N2 이상이면 가능 → JLPT
+        return row(Met.unknown, '내 TOEFL $mine · $value', '$other 확인');
+      }
       return range(mine, (n) => 'TOEFL ${_number(n)}');
     case 'korean' when value is bool:
       final mine = p.korean;

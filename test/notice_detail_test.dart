@@ -46,7 +46,7 @@ void main() {
     expect(findText('지원 조건 4개'), findsOneWidget);
     expect(findText('전 학년 평점 2.8/4.3 이상'), findsOneWidget);
     expect(_rich('충족 · 내 평점 3.2'), findsOneWidget);
-    expect(_rich('JLPT 기준이 따로 있음'), findsOneWidget);
+    expect(_rich('오사카대는 JLPT N1만 인정'), findsOneWidget);
     expect(_rich('전 학년 평점이 2.8/4.3 (백분율 84점)'), findsOneWidget);
   });
 

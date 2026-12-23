@@ -15,13 +15,14 @@ Profile _profile({
   String major = '응용정보공학',
   int semesters = 4,
   num gpa = 3.2,
+  int toefl = 90,
   Set<String> blank = const {},
 }) => Profile(
   major: major,
   semesters: blank.contains('semesters') ? null : semesters,
   gpa: blank.contains('gpa') ? null : gpa,
   credits: blank.contains('credits') ? null : 18,
-  toefl: blank.contains('toefl') ? null : 90,
+  toefl: blank.contains('toefl') ? null : toefl,
   korean: blank.contains('korean') ? null : true,
 );
 
@@ -209,6 +210,37 @@ void main() {
     test('비운 칸이 있어도 미충족이 하나라도 있으면 미해당', () {
       final j = _judge(2264, _profile(gpa: 2.7, blank: {'toefl'}));
       expect(j.verdict, Verdict.no);
+    });
+  });
+
+  group('다른 어학 성적으로 대신할 수 있으면 미해당이 아니라 확인 필요', () {
+    test('TOEFL 70 → 2264 확인 필요 (JLPT N2가 있으면 지원할 수 있다)', () {
+      final j = _judge(2264, _profile(toefl: 70));
+      expect((j.verdict, j.reason), (Verdict.check, '확인 1개 · JLPT 확인'));
+      expect(j.rows[2].label, 'TOEFL iBT 79점 이상 (또는 JLPT N2 이상)');
+      expect(j.rows[2].mine, '내 TOEFL 70 · JLPT N2 이상이면 가능');
+    });
+
+    test('TOEFL 78은 확인 필요, 79와 90은 지원 가능', () {
+      Verdict at(int toefl) => _judge(2264, _profile(toefl: toefl)).verdict;
+      expect([at(78), at(79), at(90)], [Verdict.check, Verdict.ok, Verdict.ok]);
+    });
+
+    test('TOEFL이 되든 모자라든 평점 2.7이면 미해당', () {
+      for (final toefl in [90, 70]) {
+        final j = _judge(2264, _profile(toefl: toefl, gpa: 2.7));
+        expect((j.verdict, j.reason), (Verdict.no, '평점 2.8 이상 필요'));
+      }
+    });
+
+    test('대신할 성적이 적혀 있지 않으면 미충족 그대로', () {
+      for (final value in [null, '']) {
+        final j = _judgeWith([
+          Condition(id: 1, noticeId: 1, field: 'toefl', min: 79, value: value),
+        ], _profile(toefl: 70));
+        expect((j.verdict, j.reason), (Verdict.no, 'TOEFL 79 이상 필요'));
+        expect(j.rows.single.mine, '내 TOEFL 70');
+      }
     });
   });
 

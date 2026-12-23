@@ -48,6 +48,7 @@
 - `/details` (채팅 AI가 원문을 읽고 정리) — id(공지 번호와 같음), openToAll, start, end, how, note, evidence, evidenceHl
 - `/conditions` (채팅 AI가 원문을 읽고 정리) — id, noticeId, field(semesters · gpa · credits · toefl · korean · majorAssigned · majorIn · gradNot · glc · unknown), min, max, value, label
   - glc는 value가 false면 글로벌인재대학 학생은 대상이 아니라는 뜻이다. 이 앱의 사용자는 모두 GLC 학생이라 항상 미충족이다.
+  - toefl은 value에 대신할 수 있는 어학 성적(예: JLPT N2 이상이면 가능)을 적는다. 적혀 있으면 점수가 모자라도 미충족이 아니라 확인 필요다. 내 조건에서 JLPT는 묻지 않기 때문이다.
   - majorAssigned는 value가 false면 전공 배정 전인 학생만 충족한다.
   - 조건을 정리한 공지는 39건이다(GLC 8 · 연세대 공식 22 · 문화미디어 9). `/details`가 없는 공지는 "조건 미정리"로 보여 준다.
 - `/majors` — id, name (GLC 홈페이지 전공 소개 기준 5개: 국제통상 · 한국언어문화교육 · 문화미디어 · 바이오생활공학 · 응용정보공학)
